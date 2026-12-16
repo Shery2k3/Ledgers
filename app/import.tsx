@@ -53,6 +53,9 @@ export function Importer({ b, save }: Props) {
   const inflows = sum(valid.map((e) => Math.max(e.cash, 0)));
   const outflows = sum(valid.map((e) => Math.max(-e.cash, 0)));
   const existing = sum(Object.keys(b.accounts).map((k) => balance(b, k)));
+  const teaCount = valid.filter(
+    (e) => e.source[3].trim().toLowerCase() === "social",
+  ).length;
   const fuelCount = valid.filter(
     (e) => e.source[3].trim().toLowerCase() === "transportation",
   ).length;
@@ -247,6 +250,7 @@ export function Importer({ b, save }: Props) {
               </small>
             </>
           )}
+          {!!teaCount && <small>Social → Tea · {teaCount} rows</small>}
           {!!fuelCount && (
             <small>Transportation → Fuel · {fuelCount} rows</small>
           )}
@@ -296,7 +300,11 @@ export function Importer({ b, save }: Props) {
                       {skip ? "Include" : "Skip"}
                     </button>
                   </div>
-                  <small>{r.fields.join(" · ")}</small>
+                  <small>
+                    {r.fields
+                      .map((v, j) => (j === 2 && item ? money(parse(v)) : v))
+                      .join(" · ")}
+                  </small>
                   {item && item.category !== r.fields[3].trim() && (
                     <small className="green">Import as {item.category}</small>
                   )}

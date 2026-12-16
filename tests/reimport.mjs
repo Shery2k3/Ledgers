@@ -11,7 +11,7 @@ const expected = rows.reduce(
 );
 const formatted =
   "Rs " +
-  (expected / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  Math.round(expected / 100).toLocaleString("en-US");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({

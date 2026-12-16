@@ -33,9 +33,7 @@ export function report(
       inflows += Math.max(0, e.cash);
       outflows += Math.max(0, -e.cash);
     }
-    const categoryName = (e.source?.[3] || e.category || "")
-      .trim()
-      .toLowerCase();
+    const categoryName = (e.category || "").trim().toLowerCase();
     if (categoryName === "opening balance") {
       opening += e.cash || 0;
       continue;

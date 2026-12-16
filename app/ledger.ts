@@ -12,6 +12,8 @@ export type Entry = {
   payments?: Record<string, number>;
   to?: string;
   source?: string[];
+  correctedAmount?: number;
+  historyAccount?: string;
   archive?: boolean;
   kind: string;
 };
@@ -35,6 +37,7 @@ export const initial: Book = {
     "Transportation",
     "Shopping",
     "Social",
+    "Tea",
     "Health",
     "Salary",
     "Other",
@@ -118,6 +121,24 @@ export function balance(b: Book, a: string) {
       ),
     )
   );
+}
+export function checkAllocations(b: Book, next: Entry) {
+  const applied = new Map<string, number>();
+  for (const payment of b.entries) {
+    const amount = payment.payments?.[next.id];
+    if (!amount) continue;
+    const person = Object.keys(payment.debts)[0];
+    applied.set(person, (applied.get(person) || 0) + amount);
+  }
+  for (const [person, paid] of applied) {
+    const share = next.debts[person] || 0;
+    if (share * paid <= 0 || Math.abs(share) < Math.abs(paid))
+      throw Error(
+        "Keep " +
+          person +
+          "’s share at least as large as their recorded payments, or edit those payments first.",
+      );
+  }
 }
 export function dues(b: Book, p: string) {
   const paid = new Map<string, number>();
@@ -226,6 +247,7 @@ function csvDate(s: string) {
 }
 const aliases = new Map([
   ["transportation", "Fuel"],
+  ["social", "Tea"],
   ["opening balance", "Opening Balance"],
   ["balance adjustment", "Balance Adjustment"],
   ["project income", "Project Income"],
@@ -235,6 +257,76 @@ export function importCategory(raw: string) {
 }
 export function isReconciliation(category: string) {
   return category === "Opening Balance" || category === "Balance Adjustment";
+}
+export function normalizeImports(book: Book): Book {
+  let changed = false;
+  const entries = book.entries.map((e) => {
+    if (
+      !e.source ||
+      e.correctedAmount !== undefined ||
+      e.category.toLowerCase() !== "social" ||
+      e.source[3].trim().toLowerCase() !== "social"
+    )
+      return e;
+    changed = true;
+    return {
+      ...e,
+      category: "Tea",
+      title: e.title === "Social" ? "Tea" : e.title,
+    };
+  });
+  return changed
+    ? { ...book, categories: unique([...book.categories, "Tea"]), entries }
+    : book;
+}
+export function signedImport(e: Entry) {
+  if (!e.source) throw Error("Select an imported entry.");
+  return (
+    e.correctedAmount ??
+    (e.source[1].includes("+") ? 1 : -1) * parse(e.source[2])
+  );
+}
+export function correctImport(
+  old: Entry,
+  values: {
+    amount: string;
+    income: boolean;
+    archive: boolean;
+    account: string;
+    historyAccount: string;
+    date: string;
+    title: string;
+    category: string;
+  },
+): Entry {
+  if (!old.source) throw Error("Select an imported entry.");
+  const { income, archive, category, date } = values;
+  const amount = parse(values.amount);
+  const correctedAmount = income ? amount : -amount;
+  const adjustment = isReconciliation(category);
+  const personal = !archive && !adjustment;
+  return {
+    ...old,
+    archive,
+    category,
+    correctedAmount,
+    date,
+    title: values.title.trim() || category,
+    historyAccount: name(values.historyAccount),
+    account: values.account,
+    kind: adjustment
+      ? category
+      : archive
+        ? income
+          ? "Past repayment"
+          : "Past advance"
+        : income
+          ? "Income"
+          : "Expense",
+    cash: old.cash === 0 ? 0 : correctedAmount,
+    spend: personal && !income ? amount : 0,
+    income: personal && income ? amount : 0,
+  };
 }
 // A destination means all source accounts represent movements of one bank balance.
 // Archive determines personal reporting independently of the bank movement.

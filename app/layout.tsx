@@ -1,5 +1,6 @@
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/outfit";
 import "./style.css";
+import "./polish.css";
 export const metadata = {
   title: "Ledgers",
   description: "Personal spending and shared bills",

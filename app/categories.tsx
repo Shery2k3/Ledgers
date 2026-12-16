@@ -60,6 +60,7 @@ const icons = {
   Books: BookOpen,
   Clothing: Shirt,
   Internet: Wifi,
+  Tea: Coffee,
 };
 const colors = [
   "#ffad69",

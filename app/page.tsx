@@ -24,11 +24,16 @@ import {
   ChartPie,
 } from "lucide-react";
 import { Analytics } from "./analytics";
+import { useLedgerMotion } from "./motion";
+import { Choice } from "./forms";
+import { Correction } from "./correction";
 import { Badge, CategoryFields } from "./categories";
 import {
   Book,
   Entry,
   initial,
+  normalizeImports,
+  signedImport,
   balance,
   sum,
   dues,
@@ -87,7 +92,7 @@ export default function Page() {
     books
       .get("main")
       .then((x) => {
-        set(x || initial);
+        set(normalizeImports(x || initial));
         R("");
       })
       .catch(() => R("Local storage unavailable. Allow site data and reload."));
@@ -107,7 +112,7 @@ export default function Page() {
     if (busy.current) return;
     busy.current = true;
     try {
-      const updated = { ...next, revision: b.revision + 1 };
+      const updated = { ...normalizeImports(next), revision: b.revision + 1 };
       await db.transaction("rw", books, async () => {
         if (((await books.get("main"))?.revision || 0) !== b.revision)
           throw Error("Another tab changed the ledger. Reload first.");
@@ -140,6 +145,9 @@ export default function Page() {
       busy.current = false;
     }
   }
+  const [scope, setScope] = useState("All");
+  const [limit, setLimit] = useState(40);
+  useLedgerMotion(tab, ready, modal);
   if (ready) return <main>{ready}</main>;
   const accounts = Object.keys(b.accounts),
     people = Object.keys(b.people);
@@ -159,6 +167,9 @@ export default function Page() {
   const locked = entries.some((e) => e.payments?.[id]);
   const fmt = (n: number) => (hidden ? "••••" : money(n));
   function go(i: number, p = "") {
+    setScope("All");
+    setLimit(40);
+    window.scrollTo(0, 0);
     T(i);
     F(p);
     Q("");
@@ -239,7 +250,7 @@ export default function Page() {
               ? ArrowDownLeft
               : ReceiptText;
         const amount = e.source
-          ? (e.source[1].includes("+") ? 1 : -1) * Number(e.source[2]) * 100
+          ? signedImport(e)
           : e.cash || -e.spend || sum(Object.values(e.debts));
         return (
           <button
@@ -261,7 +272,9 @@ export default function Page() {
               {e.title}
               <small>
                 {day(e.date)} ·{" "}
-                {e.archive ? e.source?.[4] : e.category || e.kind}
+                {e.archive
+                  ? (e.historyAccount ?? e.source?.[4])
+                  : e.category || e.kind}
               </small>
             </div>
             <strong className={e.archive ? "muted" : amount > 0 ? "green" : ""}>
@@ -390,7 +403,7 @@ export default function Page() {
                 })
               )}
             </small>
-            <h1>{friend || tabs[tab]}</h1>
+            <h1 className="max-w-6xl">{friend || tabs[tab]}</h1>
           </div>
           <div className="quickActions">
             <button
@@ -498,7 +511,7 @@ export default function Page() {
                 </div>
                 {activity(entries.slice(0, 6))}
               </div>
-              <div className="stack">
+              <div className="stack overviewSide">
                 <div className="card">
                   <div className="row">
                     <h3>Accounts</h3>
@@ -547,28 +560,82 @@ export default function Page() {
           />
         )}
         {tab === 1 && (
-          <div className="card">
+          <div className="card activityPanel">
             <input
-              placeholder="Search activity, notes, dates or people"
+              type="search"
+              placeholder="Search amount, notes, date or person"
               value={query}
-              onChange={(e) => Q(e.target.value)}
+              onChange={(e) => {
+                Q(e.target.value);
+                setLimit(40);
+              }}
             />
-            {activity(
-              entries.filter((e) =>
-                [
-                  e.title,
-                  e.category,
-                  e.date,
-                  e.account,
-                  e.kind,
-                  ...Object.keys(e.debts),
-                  ...(e.source || []),
-                ]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(query.toLowerCase()),
-              ),
-            )}
+            <Choice
+              items={["All", "Expenses", "Income", "Imported", "Archived"]}
+              value={scope}
+              set={(s) => {
+                setScope(s);
+                setLimit(40);
+              }}
+            />
+            {(() => {
+              const filtered = entries.filter(
+                (e) =>
+                  (scope === "All" ||
+                    (scope === "Expenses" && e.spend > 0) ||
+                    (scope === "Income" && e.income > 0) ||
+                    (scope === "Imported" && !!e.source) ||
+                    (scope === "Archived" && e.archive)) &&
+                  [
+                    e.title,
+                    e.historyAccount,
+                    fmt(
+                      Math.abs(
+                        e.source
+                          ? signedImport(e)
+                          : e.cash || e.spend || sum(Object.values(e.debts)),
+                      ),
+                    ).replaceAll(",", ""),
+                    e.category,
+                    e.date,
+                    e.account,
+                    e.kind,
+                    ...Object.keys(e.debts),
+                    ...(e.source || []),
+                  ]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(query.trim().toLowerCase().replaceAll(",", "")),
+              );
+              return (
+                <>
+                  <small>{filtered.length} matching entries</small>
+                  {filtered.length ? (
+                    activity(filtered.slice(0, limit))
+                  ) : (
+                    <div className="empty">
+                      No matching entries
+                      <button
+                        onClick={() => {
+                          Q("");
+                          setScope("All");
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    </div>
+                  )}
+                  {filtered.length > limit && (
+                    <button
+                      className="wide"
+                      onClick={() => setLimit(limit + 60)}
+                    >
+                      Show more
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
         )}
         {tab === 3 && (
@@ -647,7 +714,9 @@ export default function Page() {
                   entries.filter(
                     (e) =>
                       Object.hasOwn(e.debts, friend) ||
-                      (e.archive && e.source?.[4] === "Debt " + friend),
+                      (e.archive &&
+                        (e.historyAccount ?? e.source?.[4]) ===
+                          "Debt " + friend),
                   ),
                 )}
               </div>
@@ -757,7 +826,22 @@ export default function Page() {
           />
         )}
         {modal === "MyMoney setup" && <Importer {...props} />}
-        {(modal === "New transaction" || modal === "Edit transaction") && (
+        {modal === "Edit transaction" && item?.source && (
+          <Correction {...props} old={item} />
+        )}
+        {modal === "Edit transaction" && item?.payments && (
+          <Payment
+            {...props}
+            old={item}
+            p={Object.keys(item.debts)[0]}
+            id=""
+            dir={Math.sign(item.cash)}
+          />
+        )}
+        {(modal === "New transaction" ||
+          (modal === "Edit transaction" &&
+            !item?.source &&
+            !item?.payments)) && (
           <Add
             {...props}
             friend={friend}
@@ -777,7 +861,28 @@ export default function Page() {
             <small>
               {item.date.replace("T", " ")} · {item.kind} · {item.category}
             </small>
-            {item.source && <aside>{item.source.join(" · ")}</aside>}
+            {item.source && (
+              <aside className="stack">
+                <div className="row">
+                  {item.historyAccount ?? item.source[4]}
+                  <strong>{fmt(signedImport(item))}</strong>
+                </div>
+                <small>
+                  {item.archive
+                    ? "Archived · excluded from personal reports"
+                    : "Imported"}{" "}
+                  · {item.cash ? "Included in balance" : "History only"}
+                </small>
+                <details>
+                  <summary>Original CSV entry</summary>
+                  <small>
+                    {item.source
+                      .map((v, i) => (i === 2 ? fmt(parse(v)) : v))
+                      .join(" · ")}
+                  </small>
+                </details>
+              </aside>
+            )}
             {item.account && (
               <div>
                 {item.account} {money(item.cash)} {item.to && " → " + item.to}
@@ -796,13 +901,17 @@ export default function Page() {
                 {entries.find((e) => e.id === key)?.title} · {money(n)}
               </small>
             ))}
+            <button className="primary" onClick={() => M("Edit transaction")}>
+              <Pencil />
+              Edit
+            </button>
             {locked ? (
-              <small>Remove linked payments before changing this entry.</small>
+              <small>
+                Linked payments must remain covered. Remove them before deleting
+                the entry.
+              </small>
             ) : (
               <>
-                {!item.source && !item.payments && (
-                  <button onClick={() => M("Edit transaction")}>Edit</button>
-                )}
                 <button
                   className="red"
                   onClick={() =>

@@ -23,6 +23,7 @@ import {
   sum,
   dues,
   settle,
+  checkAllocations,
 } from "./ledger";
 const primaryKinds = ["Expense", "Shared", "Income"];
 const otherKinds = [
@@ -34,9 +35,9 @@ const otherKinds = [
   ["I owe", "You already owe them money", BookOpen],
 ] as const;
 export const money = (n: number) =>
-  (n < 0 ? "−" : "") +
+  (n <= -50 ? "−" : "") +
   "Rs " +
-  (Math.abs(n) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  Math.round(Math.abs(n) / 100).toLocaleString("en-US");
 export type Props = { b: Book; save: (b: Book) => void };
 export function Amount({
   label = "Amount",
@@ -244,6 +245,7 @@ export function Add({
       if (opening) e.account = "";
       else e.cash = -e.debts[person];
     }
+    if (old) checkAllocations(b, e);
     save({
       ...b,
       people,
@@ -475,10 +477,18 @@ export function Payment({
   p,
   id,
   dir,
-}: Props & { p: string; id: string; dir: number }) {
-  const rows = dues(b, p).filter((d) => !dir || d.left * dir > 0);
-  const [ids, I] = useState(id ? [id] : rows.map((d) => d.e.id)),
-    [account, A] = useState(Object.keys(b.accounts)[0]);
+  old,
+}: Props & { p: string; id: string; dir: number; old?: Entry }) {
+  const base = old
+    ? { ...b, entries: b.entries.filter((e) => e.id !== old.id) }
+    : b;
+  const rows = dues(base, p).filter((d) => !dir || d.left * dir > 0);
+  const [ids, I] = useState(
+      old ? Object.keys(old.payments!) : id ? [id] : rows.map((d) => d.e.id),
+    ),
+    [account, A] = useState(old?.account || Object.keys(b.accounts)[0]);
+  const [date, setDate] = useState(old?.date || stamp());
+  const [error, setError] = useState("");
   const max = (keys: string[]) =>
     Math.min(
       ...(dir ? [dir] : [1, -1]).map((sign) =>
@@ -489,22 +499,38 @@ export function Payment({
         ),
       ),
     );
-  const [value, V] = useState(String(max(ids) / 100));
+  const original = old
+    ? Math.abs(old.cash) ||
+      sum(Object.values(old.payments!).filter((n) => n > 0))
+    : max(ids);
+  const [value, V] = useState(String(original / 100));
   let rest = Number(value) * 100;
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         try {
+          const payment = settle(
+            base,
+            p,
+            parse(value) * (dir || 1),
+            account,
+            ids,
+            !dir,
+          );
+          payment.date = date;
           save({
             ...b,
-            entries: [
-              ...b.entries,
-              settle(b, p, parse(value) * (dir || 1), account, ids, !dir),
-            ],
+            entries: old
+              ? b.entries.map((e) =>
+                  e.id === old.id
+                    ? { ...payment, id: old.id, title: old.title }
+                    : e,
+                )
+              : [...b.entries, payment],
           });
         } catch (e) {
-          alert(String(e));
+          setError(String(e));
         }
       }}
     >
@@ -543,8 +569,14 @@ export function Payment({
           </label>
         );
       })}
+      <When value={date} change={setDate} />
+      {error && (
+        <small role="alert" className="red">
+          {error}
+        </small>
+      )}
       <button className="primary">
-        {dir ? "Record payment" : "Offset debts"}
+        {old ? "Save changes" : dir ? "Record payment" : "Offset debts"}
       </button>
     </form>
   );

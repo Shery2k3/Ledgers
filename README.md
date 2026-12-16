@@ -45,6 +45,12 @@ To start again, download a portable backup before using Settings → Reset data.
 
 ## Accounting
 
+Read-only amounts round to the nearest rupee. Editors and backups retain paisa precision. Imported Social entries map to Tea on load and import, while manual Social entries keep their category.
+
+In Activity, filter by Imported or Archived, open an entry and select Edit. The original CSV row remains available for reference. A correction preserves the original import method. Archived rows stay outside personal reports until explicitly reclassified. Shared bills cannot be edited below amounts already settled. Editing a payment reapplies its amount to the selected debts oldest first.
+
+Analytics shows period totals and an interactive trend. The trend category selector scopes the chart and highlights. The category distribution below always shows the whole period. Comparisons use the immediately preceding equal number of days, using elapsed days for a period still in progress.
+
 Amounts use integer paisa. Available cash equals account openings plus cash movements, including both sides of transfers. A shared bill records the full payment, personal share and individual amounts due. Friend paid records your personal share and a payable. Settlements allocate to selected items oldest first. Delete a linked repayment before changing the underlying share.
 
 ## Checks

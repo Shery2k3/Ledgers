@@ -29,6 +29,19 @@ try {
   await fill("Amount", "200");
   await click("Record payment");
   await page.getByText("Net balance Rs 300").waitFor();
+  await page.getByRole("button", { name: /Tester paid you/ }).click();
+  await click("Edit");
+  await fill("Amount", "240");
+  await click("Save changes");
+  await page.getByText("Net balance Rs 260").waitFor();
+  await page.getByRole("button", { name: /Food.*Mine/ }).click();
+  await click("Edit");
+  await page.getByLabel("Tester", { exact: true }).fill("100");
+  await click("Save transaction");
+  await page.locator("dialog").getByRole("alert").waitFor();
+  await page.getByLabel("Tester", { exact: true }).fill("540");
+  await click("Save transaction");
+  await page.getByText("Net balance Rs 300").waitFor();
   await page.reload();
   await page.getByText("−Rs 800").first().waitFor();
   console.log("Shared expense, partial repayment and reload passed");
@@ -37,7 +50,7 @@ try {
   await click("All time");
   assert.equal(await total.innerText(), "Rs 500");
   await click("Total paid");
-  assert.equal(await total.innerText(), "Rs 1,000");
+  assert.equal(await total.innerText(), "Rs 1,040");
   await click("Accounts");
   await click("Food");
   await page.getByTitle("Coffee", { exact: true }).click();

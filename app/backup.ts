@@ -46,6 +46,13 @@ export function validate(value: unknown): Book {
   check(Array.isArray(b.entries));
   const ids = new Map<string, Entry>();
   for (const e of b.entries) {
+    if (e?.correctedAmount !== undefined)
+      check(
+        !!e.source &&
+          Number.isSafeInteger(e.correctedAmount) &&
+          e.correctedAmount !== 0,
+      );
+    if (e?.historyAccount !== undefined) check(safeName(e.historyAccount));
     check(
       e &&
         safeName(e.id) &&
