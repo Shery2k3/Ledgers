@@ -335,6 +335,7 @@ export default function Page() {
               ][i];
               return (
                 <button
+                  aria-current={tab === i ? "page" : undefined}
                   className={tab === i ? "active" : ""}
                   key={t}
                   onClick={() => go(i)}
@@ -373,13 +374,21 @@ export default function Page() {
             </small>
             <h1>{friend || tabs[tab]}</h1>
           </div>
-          <button
-            className="primary"
-            onClick={() => add(friend ? "Opening debt" : "Expense")}
-          >
-            <Plus />
-            {friend ? "Add debt" : "Add transaction"}
-          </button>
+          <div className="quickActions">
+            <button
+              className="primary"
+              onClick={() => add(friend ? "Opening debt" : "Expense")}
+            >
+              <Plus />
+              {friend ? "Add debt" : "Add transaction"}
+            </button>
+            {tab === 0 && (
+              <button onClick={() => add("Shared")}>
+                <Split />
+                Split a bill
+              </button>
+            )}
+          </div>
         </div>
         {undo && (
           <div className="notice">
@@ -438,7 +447,12 @@ export default function Page() {
               <div className="card">
                 <div className="row">
                   <h3>This month</h3>
-                  <small>{stamp().slice(0, 7)}</small>
+                  <small>
+                    {new Date().toLocaleDateString("en-GB", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </small>
                 </div>
                 {["Spending", "Income"].map((x, i) => (
                   <div className="line" key={x}>
@@ -451,8 +465,8 @@ export default function Page() {
                     </strong>
                   </div>
                 ))}
-                <button className="wide" onClick={() => add("Shared")}>
-                  <Split /> Split a bill
+                <button className="wide" onClick={() => go(4)}>
+                  <ChartPie /> View analytics
                 </button>
               </div>
             </section>
@@ -637,9 +651,13 @@ export default function Page() {
             </section>
           ))}
       </main>
-      <dialog ref={dialog} onCancel={() => M("")}>
+      <dialog
+        ref={dialog}
+        aria-labelledby="dialog-title"
+        onCancel={() => M("")}
+      >
         <div className="row top">
-          <h3>{modal}</h3>
+          <h3 id="dialog-title">{modal}</h3>
           <button aria-label="Close" onClick={() => M("")}>
             <X />
           </button>

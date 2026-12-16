@@ -1,4 +1,16 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { CategoryPicker } from "./categories";
+import { When } from "./when";
+import {
+  Check,
+  ChevronDown,
+  ArrowLeftRight,
+  HandCoins,
+  ArrowUpRight,
+  ArrowDownLeft,
+  BookOpen,
+  ReceiptText,
+} from "lucide-react";
 import {
   Book,
   Entry,
@@ -11,11 +23,16 @@ import {
   sum,
   dues,
   settle,
-  unique,
-  convert,
-  Row,
-  readCSV,
 } from "./ledger";
+const primaryKinds = ["Expense", "Shared", "Income"];
+const otherKinds = [
+  ["Transfer", "Move money between accounts", ArrowLeftRight],
+  ["Friend paid", "Record your share of a bill they covered", ReceiptText],
+  ["Lent", "Give someone money to pay back", ArrowUpRight],
+  ["Borrowed", "Receive money you’ll pay back", ArrowDownLeft],
+  ["Opening debt", "They already owe you money", HandCoins],
+  ["I owe", "You already owe them money", BookOpen],
+] as const;
 export const money = (n: number) =>
   (n < 0 ? "−" : "") +
   "Rs " +
@@ -83,6 +100,7 @@ export function Choice({
           type="button"
           key={x}
           className={value === x ? "active" : ""}
+          aria-pressed={value === x}
           onClick={() => set(x)}
         >
           {x}
@@ -99,6 +117,17 @@ export function Add({
   initialKind = "Expense",
 }: Props & { friend?: string; old?: Entry; initialKind?: string }) {
   const accounts = Object.keys(b.accounts);
+  const [more, showMore] = useState(false);
+  const [error, setError] = useState("");
+  const amountInput = useRef<HTMLInputElement>(null);
+  const expenseCategory = useRef(old?.category || b.categories[0]);
+  const incomeCategory = useRef(
+    b.categories.includes("Salary") ? "Salary" : b.categories[0],
+  );
+  useEffect(() => {
+    if (window.matchMedia("(pointer:fine)").matches)
+      amountInput.current?.focus();
+  }, []);
   const [kind, K] = useState(old?.kind || initialKind),
     [title, T] = useState(old?.title || ""),
     [date, D] = useState(old?.date || stamp()),
@@ -150,10 +179,19 @@ export function Add({
     opening = kind === "Opening debt" || kind === "I owe";
   function guard(fn: () => void) {
     try {
+      setError("");
       fn();
     } catch (e) {
-      alert(String(e));
+      setError(e instanceof Error ? e.message : String(e));
     }
+  }
+  function choose(next: string) {
+    if (kind === "Income") incomeCategory.current = category;
+    else if (expense || shared) expenseCategory.current = category;
+    C(next === "Income" ? incomeCategory.current : expenseCategory.current);
+    K(next);
+    setError("");
+    showMore(false);
   }
   function addPerson() {
     const p = name(newName);
@@ -216,35 +254,69 @@ export function Add({
   }
   return (
     <form
+      className="transaction"
+      onChange={() => setError("")}
       onSubmit={(e) => {
         e.preventDefault();
         guard(submit);
       }}
     >
-      {!old && (
-        <Choice
-          value={kind}
-          set={(k) => {
-            K(k);
-            if (!title)
-              C(
-                k === "Income" && b.categories.includes("Salary")
-                  ? "Salary"
-                  : b.categories[0],
-              );
-          }}
-          items={[
-            "Expense",
-            "Shared",
-            "Income",
-            "Transfer",
-            "Friend paid",
-            "Lent",
-            "Borrowed",
-            "Opening debt",
-            "I owe",
-          ]}
-        />
+      {!old ? (
+        <div>
+          <div className="kindBar">
+            {primaryKinds.map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={kind === k && !more}
+                onClick={() => choose(k)}
+              >
+                {k}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-expanded={more}
+              className={more || !primaryKinds.includes(kind) ? "active" : ""}
+              onClick={() => showMore(!more)}
+            >
+              More <ChevronDown />
+            </button>
+          </div>
+          {more ? (
+            <div className="moreKinds">
+              {otherKinds.map(([k, hint, Icon]) => (
+                <button
+                  key={k}
+                  type="button"
+                  className="line"
+                  onClick={() => choose(k)}
+                >
+                  <i className="mint">
+                    <Icon />
+                  </i>
+                  <div>
+                    {k}
+                    <small>{hint}</small>
+                  </div>
+                  {kind === k && <Check />}
+                </button>
+              ))}
+            </div>
+          ) : (
+            !primaryKinds.includes(kind) && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => showMore(true)}
+              >
+                {kind} <ChevronDown />
+              </button>
+            )
+          )}
+        </div>
+      ) : (
+        <small>{kind}</small>
       )}
       {opening && (
         <small>
@@ -253,24 +325,34 @@ export function Add({
         </small>
       )}
       {shared && (
-        <Choice
-          items={["Per person", "Equal", "Custom"]}
-          value={mode}
-          set={S}
-        />
+        <div className="splitMode">
+          <Choice
+            items={["Per person", "Equal", "Custom"]}
+            value={mode}
+            set={S}
+          />
+        </div>
       )}
       {(!shared || mode !== "Custom") && (
-        <Amount
-          label={
-            shared
-              ? mode === "Equal"
-                ? "Bill total"
-                : "Amount per person"
-              : "Amount (PKR)"
-          }
-          value={amount}
-          set={M}
-        />
+        <label className="amountField">
+          {shared
+            ? mode === "Equal"
+              ? "Bill total"
+              : "Amount per person"
+            : "Amount (PKR)"}
+          <span>
+            <b aria-hidden>Rs</b>
+            <input
+              ref={amountInput}
+              required
+              autoComplete="off"
+              placeholder="0.00"
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => M(e.target.value)}
+            />
+          </span>
+        </label>
       )}
       {shared && (
         <>
@@ -281,10 +363,12 @@ export function Add({
                 type="button"
                 key={p}
                 className={who.includes(p) ? "active" : ""}
+                aria-pressed={who.includes(p)}
                 onClick={() =>
                   W(who.includes(p) ? who.filter((x) => x !== p) : [...who, p])
                 }
               >
+                {who.includes(p) && <Check />}
                 {p}
               </button>
             ))}
@@ -304,6 +388,13 @@ export function Add({
           <div className="row">
             <input
               placeholder="New person"
+              aria-label="New person"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  guard(addPerson);
+                }
+              }}
               value={newName}
               onChange={(e) => N(e.target.value)}
             />
@@ -344,7 +435,7 @@ export function Add({
           {money(sum(Object.values(preview)) - (preview.Me || 0))}
         </aside>
       )}
-      <div className="row">
+      <div className="row paymentFields">
         {(shared || expense || kind === "Income") && (
           <CategoryPicker book={b} value={category} set={C} />
         )}
@@ -363,16 +454,18 @@ export function Add({
           onChange={(e) => T(e.target.value)}
         />
       </label>
-      <label>
-        Date and time
-        <input
-          required
-          type="datetime-local"
-          value={date}
-          onChange={(e) => D(e.target.value)}
-        />
-      </label>
-      <button className="primary">Save transaction</button>
+      <When value={date} change={D} />
+      <footer className="saveBar">
+        {error && (
+          <small className="red" role="alert">
+            {error}
+          </small>
+        )}
+        <button className="primary">
+          <Check />
+          Save transaction
+        </button>
+      </footer>
     </form>
   );
 }
@@ -456,4 +549,3 @@ export function Payment({
     </form>
   );
 }
-import { CategoryPicker } from "./categories";
