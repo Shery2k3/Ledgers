@@ -465,3 +465,10 @@ dialog {
   max-width: 70%;
   padding: 9px 14px;
 }
+.gate {
+  max-width: 460px;
+  padding-top: 10dvh;
+}
+.cloud h3 {
+  overflow-wrap: anywhere;
+}

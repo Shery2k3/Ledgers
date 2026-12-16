@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import Dexie from "dexie";
+import { Vault } from "./vault";
+import { Gate, Access, useCloud } from "./cloud";
 import {
   LayoutGrid,
   Users,
@@ -43,26 +44,7 @@ import {
 } from "./ledger";
 import { Add, Payment, money } from "./forms";
 import { Importer } from "./import";
-import { Backups, useInstall, type Snapshot } from "./device";
-const db = new Dexie("Ledgers");
-db.version(1).stores({ books: "" });
-const books = db.table<Book, string>("books");
-const snapshots = db.table<Snapshot[], string>("books");
-async function snapshot(book: Book, label: string) {
-  const previous = (await snapshots.get("history")) || [];
-  const date = stamp();
-  if (
-    label === "Daily" &&
-    previous.some(
-      (x) => x.label === "Daily" && x.date.slice(0, 10) === date.slice(0, 10),
-    )
-  )
-    return;
-  await snapshots.put(
-    [{ book, label, date }, ...previous.slice(0, 9)],
-    "history",
-  );
-}
+import { Backups, useInstall } from "./device";
 const tabs = ["Overview", "Activity", "People", "Accounts", "Analytics"];
 const day = (s: string) =>
   new Date(s).toLocaleDateString("en-GB", {
@@ -71,6 +53,15 @@ const day = (s: string) =>
     year: "numeric",
   });
 export default function Page() {
+  return (
+    <Gate>
+      {(vault, leave) => (
+        <Ledger key={vault.user?.id || "local"} vault={vault} leave={leave} />
+      )}
+    </Gate>
+  );
+}
+function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
   const device = useInstall();
   const [resetText, setResetText] = useState("");
   const [b, set] = useState(initial),
@@ -89,13 +80,17 @@ export default function Page() {
   const dialog = useRef<HTMLDialogElement>(null),
     busy = useRef(false);
   useEffect(() => {
-    books
-      .get("main")
+    vault
+      .open()
       .then((x) => {
-        set(normalizeImports(x || initial));
+        set(x.book);
         R("");
       })
-      .catch(() => R("Local storage unavailable. Allow site data and reload."));
+      .catch(() =>
+        R(
+          "Unable to open this ledger. Reconnect and reload. Keep your browser data intact.",
+        ),
+      );
   }, []);
   useEffect(() => {
     if (modal) {
@@ -113,14 +108,8 @@ export default function Page() {
     busy.current = true;
     try {
       const updated = { ...normalizeImports(next), revision: b.revision + 1 };
-      await db.transaction("rw", books, async () => {
-        if (((await books.get("main"))?.revision || 0) !== b.revision)
-          throw Error("Another tab changed the ledger. Reload first.");
-        if (reset) await books.clear();
-        else if (replacing) await snapshot(b, "Before restore");
-        else if (b.revision) await snapshot(b, "Daily");
-        await books.put(updated, "main");
-      });
+      await vault.save(b.revision, updated, reset, replacing);
+      cloud.pending();
       set(updated);
       U(restore || reset ? null : b);
       if (reset) {
@@ -147,8 +136,28 @@ export default function Page() {
   }
   const [scope, setScope] = useState("All");
   const [limit, setLimit] = useState(40);
+  const cloud = useCloud(
+    vault,
+    b,
+    modal,
+    (book) => {
+      set(book);
+      U(null);
+    },
+    leave,
+    ready,
+    (book) => save(book, false, true),
+  );
   useLedgerMotion(tab, ready, modal);
-  if (ready) return <main>{ready}</main>;
+  if (ready)
+    return (
+      <main>
+        {ready}
+        {ready !== "Loading…" && (
+          <button onClick={() => location.reload()}>Retry</button>
+        )}
+      </main>
+    );
   const accounts = Object.keys(b.accounts),
     people = Object.keys(b.people);
   const totals = (p: string) => {
@@ -379,7 +388,7 @@ export default function Page() {
           </nav>
           <div className="row">
             <small>
-              <Database /> {device.online ? "On device" : "Offline"}
+              <Database /> {device.online ? cloud.status : "Offline"}
             </small>
             <button aria-label="Settings" onClick={() => M("Settings")}>
               <Settings2 />
@@ -388,6 +397,11 @@ export default function Page() {
         </div>
       </header>
       <main>
+        {location.hostname === "127.0.0.1" && location.port === "3002" && (
+          <aside>
+            Local review · Disposable accounts. Use sample data only.
+          </aside>
+        )}
         <div className="row heading">
           <div>
             <small>
@@ -752,9 +766,13 @@ export default function Page() {
         {modal === "Settings" && (
           <div className="stack">
             <small>
-              PKR · Saved only in this browser. Clearing site data removes your
-              ledger.
+              {vault.user
+                ? "PKR · Signed in. Clearing browser storage can remove unsynced data."
+                : "PKR · Saved only in this browser. Clearing site data removes your ledger."}
             </small>
+            <button onClick={() => M("Account & sync")}>
+              {vault.user ? "Account & sync" : "Sign in or create account"}
+            </button>
             <button onClick={() => M("Backup & restore")}>
               Backup &amp; restore
             </button>
@@ -776,9 +794,14 @@ export default function Page() {
             )}
           </div>
         )}
+        {modal === "Account & sync" && (cloud.panel || <Access local={b} />)}
         {modal === "Reset data" && (
           <div className="stack">
-            <strong>Erase the entire ledger on this device?</strong>
+            <strong>
+              {vault.user
+                ? "Reset the synced ledger on all devices?"
+                : "Erase the entire ledger on this device?"}
+            </strong>
             <small>
               This removes {b.entries.length} transactions, all people,
               balances, custom categories and local snapshots. MyMoney setup
@@ -800,7 +823,7 @@ export default function Page() {
                 if (
                   resetText === "RESET" &&
                   confirm(
-                    "Permanently erase this ledger and its local snapshots? This cannot be undone.",
+                    "Reset this ledger and its local snapshots? If signed in, this will sync to all devices. Cloud backups are retained.",
                   )
                 )
                   void save(initial, false, false, true);
@@ -814,14 +837,8 @@ export default function Page() {
         {modal === "Backup & restore" && (
           <Backups
             book={b}
-            load={() => snapshots.get("history")}
-            capture={() =>
-              db.transaction("rw", books, async () => {
-                if (((await books.get("main"))?.revision || 0) !== b.revision)
-                  throw Error("Ledger changed. Reload before saving a copy.");
-                await snapshot(b, "Manual");
-              })
-            }
+            load={async () => (await vault.load()).history}
+            capture={() => vault.capture(b.revision)}
             restore={(next) => save(next, false, true)}
           />
         )}

@@ -4,12 +4,17 @@ import { Book, balance, sum, stamp } from "./ledger";
 import { pack, unpack, validate } from "./backup";
 import { money } from "./forms";
 
-type Prompt = Event & { prompt: () => Promise<void> };
+type Prompt = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: string }>;
+};
 export function useInstall() {
   const [online, setOnline] = useState(true),
     [status, setStatus] = useState("Preparing offline access…"),
     [prompt, setPrompt] = useState<Prompt>(),
-    [installed, setInstalled] = useState(false);
+    [installed, setInstalled] = useState(false),
+    [standalone, setStandalone] = useState(false),
+    [installNote, setInstallNote] = useState("");
   useEffect(() => {
     function connection() {
       setOnline(navigator.onLine);
@@ -20,10 +25,16 @@ export function useInstall() {
     }
     function done() {
       setInstalled(true);
+      setInstallNote(
+        "Installation accepted. Open Ledgers from the home screen to check standalone mode.",
+      );
       setPrompt(undefined);
     }
     connection();
-    if (matchMedia("(display-mode: standalone)").matches) done();
+    setStandalone(
+      matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    );
     window.addEventListener("online", connection);
     window.addEventListener("offline", connection);
     window.addEventListener("beforeinstallprompt", offer);
@@ -70,25 +81,44 @@ export function useInstall() {
           <WifiOff />
           {status}
         </small>
-        {installed ? (
+        {standalone ? (
           <small>Running as an installed app</small>
-        ) : prompt ? (
-          <button
-            className="primary"
-            onClick={async () => {
-              await prompt.prompt();
-              setPrompt(undefined);
-            }}
-          >
-            <Download />
-            Install Ledgers
-          </button>
         ) : (
           <small>
-            Android · Chrome menu → Add to Home screen → Install. On iPhone, use
-            Safari → Share → Add to Home Screen.
+            Browser tab · Open the home screen icon to check installed mode.
           </small>
         )}
+        {installNote && <small role="status">{installNote}</small>}
+        {!standalone &&
+          !installed &&
+          (prompt ? (
+            <button
+              className="primary"
+              onClick={async () => {
+                try {
+                  await prompt.prompt();
+                  const choice = await prompt.userChoice;
+                  setInstallNote(
+                    choice.outcome === "accepted"
+                      ? "Install requested. Look for Ledgers on your home screen or in your app drawer."
+                      : "Installation dismissed.",
+                  );
+                } catch {
+                  setInstallNote("Use the browser menu to install Ledgers.");
+                } finally {
+                  setPrompt(undefined);
+                }
+              }}
+            >
+              <Download />
+              Install Ledgers
+            </button>
+          ) : (
+            <small>
+              Android · Chrome menu → Add to Home screen → Install. On iPhone,
+              use Safari → Share → Add to Home Screen.
+            </small>
+          ))}
       </section>
     ),
   };

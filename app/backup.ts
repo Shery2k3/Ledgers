@@ -111,7 +111,10 @@ export function validate(value: unknown): Book {
 const encode = (bytes: Uint8Array) =>
   btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""));
 const decode = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function key(password: string, salt: Uint8Array<ArrayBuffer>) {
+export async function passwordKey(
+  password: string,
+  salt: Uint8Array<ArrayBuffer>,
+) {
   const material = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(password),
@@ -134,7 +137,7 @@ export async function pack(book: Book, password: string) {
     iv = crypto.getRandomValues(new Uint8Array(12));
   const encrypted = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
-    await key(password, salt),
+    await passwordKey(password, salt),
     new TextEncoder().encode(plain),
   );
   return JSON.stringify({
@@ -155,7 +158,7 @@ export async function unpack(text: string, password: string) {
     try {
       const plain = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: decode(data.iv) },
-        await key(password, decode(data.salt)),
+        await passwordKey(password, decode(data.salt)),
         decode(data.data),
       );
       data = JSON.parse(new TextDecoder().decode(plain));

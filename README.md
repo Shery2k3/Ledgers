@@ -18,15 +18,35 @@ npm start -- -H 127.0.0.1 -p 3001
 
 Open http://127.0.0.1:3001 in a regular browser profile. IndexedDB belongs to the exact origin and profile. Changing the hostname, port, protocol, browser or device opens a separate ledger. Clearing site data deletes the ledger and local snapshots. Use a separate port for development to avoid a production service worker serving cached resources.
 
+## Review accounts locally
+
+After `npm run build`, use `npm run review` to serve http://127.0.0.1:3002 with a disposable loopback MongoDB instance. The first run downloads a MongoDB binary. Use sample data and throwaway credentials only. The preview database disappears on shutdown. Browser storage may persist. This address is independent of both port 3001 and the deployed site.
+
+Run `npm run test:cloud` after a build for the temporary MongoDB and Chrome integration checks. No production URI is needed. Use `npm test` for calculation tests.
+
+## Vercel and Atlas
+
+1. Use a dedicated Atlas database user with readWrite only on the ledgers database. Replace any credentials previously shared. Use the Atlas driver connection string with a URL-encoded password and the appropriate authentication source. The API selects ledgers explicitly. Allow only trusted server egress addresses in Atlas Network Access. See [Vercel static egress](https://vercel.com/docs/networking/static-ips) for available options.
+2. Add MONGODB_URI as a sensitive server environment variable in the Vercel project for Production. Use an independent database for development or preview deployments. Keep credentials out of Git and client-side variables. No OAuth provider or signing secret is required.
+3. Deploy the full Next.js application with npm run build. Keep the same HTTPS origin. A static folder alone does not include /api/cloud. After updating, close all old tabs and reopen online. Verify a throwaway account before moving financial records.
+
+## Preserve existing data
+
+On the device and origin that currently show your latest edits, download and verify an encrypted backup first. Do not reset or repeat the CSV import. Open Settings → Sign in or create account. Check the entry count and available balance, choose Link this device ledger to an empty account, and confirm the email. Linking verifies the encrypted local copy in a transaction before retiring the guest copy. The current ledger uploads on sync. The previous local snapshots remain on that device. If the destination already has cloud data, linking stops. Do not link a second device. Sign in there normally and compare records after the first device shows Synced.
+
+An unlinked local ledger is separate and visible to anyone with access to that browser profile. On shared devices use a dedicated browser profile. Sign out when finished. Account caches are encrypted per user and the last signed-in account can unlock offline with its password. Explicit online sign-out revokes the server session and removes the offline unlock record. Offline edits upload when connected while the app is open. Conflicting edits require choosing one full ledger. Download a backup before resolving them. Restoring or resetting a synced ledger affects the whole account. Cloud backups survive reset.
+
+The server uses salted scrypt password hashes, expiring opaque sessions in HttpOnly cookies, request-origin checks and per-account ownership checks. A session lasts 30 days. Email is a login identifier only. Email verification, password recovery, device management and end-to-end encryption are not included. The app server and database administrators can read synced ledgers. Maximum serialized ledger size is 1.8 MB. Five server-side snapshots are retained per owner in the same database. Keep separate encrypted downloads for disaster recovery.
+
 ## Phone installation
 
-Run `npm run build` to generate the production worker, then `node scripts/site.mjs` for a static deployment folder. Host only the printed folder at the root of a dedicated HTTPS origin. Keep that address stable across releases. No server database or login is required. Never publish personal exports or backups. For a new release, redeploy the new folder to the same site, then close all open Ledgers windows and reopen online.
+Use the full HTTPS deployment above for sign-in. For device-only operation, `node scripts/site.mjs` after a production build creates a static app folder. Never publish personal exports or backups.
 
 On Android open the HTTPS site in Chrome, then use Add to Home screen and Install. On iPhone use Safari, Share, Add to Home Screen and Open as Web App. Open the installed app while connected and check Settings for Ready offline. Test reopening in airplane mode.
 
 ## Backup and restore
 
-Settings → Backup & restore lets you download a JSON file. A password enables AES-GCM encryption. Save that password separately. Without a password, the file is readable by anyone with access. Transfer the file privately and preview it inside the installed app before replacing the ledger. Legacy JSON exports work too. Restoring replaces all records and saves the previous state locally. The latest ten snapshots include manual copies, pre-restore copies and a daily copy before the first edit of an existing ledger. These are independent of downloads. There is no automatic cross-device sync. Use one primary device to avoid divergent records.
+Settings → Backup & restore lets you download a JSON file. A password enables AES-GCM encryption. Save that password separately. Without a password, the file is readable by anyone with access. Transfer the file privately and preview it inside the installed app before replacing the ledger. Legacy JSON exports work too. Restoring replaces all records and saves the previous state locally. The latest ten snapshots include manual copies, pre-restore copies and a daily copy before the first edit of an existing ledger. Settings → Account & sync provides manual cloud sync, backups and restores for signed-in accounts.
 
 Run `node tests/device.mjs` against the production preview, or `node tests/site.mjs` against the generated static folder. Both run in temporary Chrome profiles.
 

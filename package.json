@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "review": "node scripts/review.mjs",
+    "test:cloud": "node tests/cloud.mjs",
     "build": "next build --webpack && node scripts/offline.mjs",
     "start": "next start",
     "test": "node --test tests/*.test.mjs"
@@ -13,6 +15,7 @@
     "dexie": "^4",
     "gsap": "^3.15.1",
     "lucide-react": "latest",
+    "mongodb": "^7.10.1",
     "next": "^16.0.0",
     "papaparse": "^5.5",
     "react": "^19.2.0",
@@ -22,6 +25,7 @@
     "@types/node": "^24",
     "@types/papaparse": "^5",
     "@types/react": "^19",
+    "mongodb-memory-server-core": "^11.5.0",
     "playwright": "^1.56",
     "prettier": "^3",
     "typescript": "~5.9.3"
