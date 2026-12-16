@@ -1,0 +1,220 @@
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChartPie } from "lucide-react";
+import { Book, Entry, stamp } from "./ledger";
+import { metrics, Metric, measure, report } from "./report";
+import { appearance, Badge } from "./categories";
+import { Choice } from "./forms";
+export function Analytics({
+  book,
+  entries,
+  fmt,
+  open,
+}: {
+  book: Book;
+  entries: Entry[];
+  fmt: (n: number) => string;
+  open: (e: Entry) => void;
+}) {
+  const today = stamp().slice(0, 10);
+  const [mode, setMode] = useState<Metric>("My spending");
+  const [period, setPeriod] = useState("Month");
+  const [anchor, setAnchor] = useState(today.slice(0, 7));
+  const [from, setFrom] = useState(anchor + "-01"),
+    [to, setTo] = useState(today);
+  const [selection, select] = useState("");
+  const year = period === "Year",
+    custom = period === "Custom",
+    all = period === "All time";
+  const prefix = year ? anchor.slice(0, 4) : anchor;
+  const invalid = custom && (!from || !to || from > to);
+  const { total, count, groups } = report(
+    entries,
+    mode,
+    all ? "" : custom ? from : prefix,
+    all ? "9999-12-31" : custom ? to : prefix + "-99",
+  );
+  const selected = groups.find((g) => g.category === selection);
+  const date = new Date(anchor + "-01T12:00");
+  function step(n: number) {
+    date.setMonth(date.getMonth() + n * (year ? 12 : 1));
+    setAnchor(
+      [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0")].join(
+        "-",
+      ),
+    );
+  }
+  let offset = 0;
+  const stops = groups.map((g) => {
+    const start = offset;
+    offset += (100 * g.amount) / total;
+    return (
+      appearance(book, g.category).color + " " + start + "% " + offset + "%"
+    );
+  });
+  const percent = (n: number) =>
+    n / total < 0.001 ? "<0.1%" : Number(((100 * n) / total).toFixed(1)) + "%";
+  return (
+    <div className="reports">
+      <div className="row filters">
+        <Choice
+          items={["Month", "Year", "All time", "Custom"]}
+          value={period}
+          set={setPeriod}
+        />
+        {custom ? (
+          <div className="row">
+            <label>
+              From
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              To
+              <input
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </label>
+          </div>
+        ) : (
+          !all && (
+            <div className="row">
+              <button aria-label="Previous period" onClick={() => step(-1)}>
+                <ChevronLeft />
+              </button>
+              <strong>
+                {year
+                  ? prefix
+                  : date.toLocaleString("en-GB", {
+                      month: "long",
+                      year: "numeric",
+                    })}
+              </strong>
+              <button aria-label="Next period" onClick={() => step(1)}>
+                <ChevronRight />
+              </button>
+            </div>
+          )
+        )}
+      </div>
+      {invalid ? (
+        <p>Choose a valid start and end date.</p>
+      ) : (
+        <section className="grid">
+          <div className="card summary">
+            <Choice
+              items={[...metrics]}
+              value={mode}
+              set={(v) => setMode(v as Metric)}
+            />
+            <div
+              className="ring"
+              style={{
+                background: total
+                  ? "conic-gradient(" + stops.join(",") + ")"
+                  : "#303438",
+              }}
+            >
+              <div>
+                <small>{selected?.category || mode}</small>
+                <strong>{fmt(selected?.amount ?? total)}</strong>
+                <small>
+                  {selected
+                    ? percent(selected.amount) + " of " + fmt(total)
+                    : count + " transaction" + (count === 1 ? "" : "s")}
+                </small>
+              </div>
+            </div>
+            <small>
+              {mode === "Income"
+                ? "Income excludes repayments and transfers."
+                : mode === "Total paid"
+                  ? "Full purchases you paid for, including friends’ shares. Archived advances are excluded."
+                  : "Only your share, including purchases a friend paid for."}
+            </small>
+          </div>
+          <div className="card breakdown">
+            <div className="row">
+              <h3>By category</h3>
+              <strong>{fmt(total)}</strong>
+            </div>
+            {!total && (
+              <div className="empty">
+                <ChartPie />
+                <h3>
+                  No {mode === "Income" ? "income" : "spending"} in this period
+                </h3>
+                <button
+                  onClick={() => {
+                    setPeriod("All time");
+                    setMode("My spending");
+                  }}
+                >
+                  View all spending
+                </button>
+              </div>
+            )}
+            {groups.map((g) => {
+              const expanded = g === selected;
+              return (
+                <section key={g.category}>
+                  <button
+                    className="line"
+                    aria-expanded={expanded}
+                    onClick={() => select(expanded ? "" : g.category)}
+                  >
+                    <Badge book={book} category={g.category} />
+                    <div>
+                      {g.category}
+                      <div className="track">
+                        <div
+                          style={{
+                            width: (g.amount / total) * 100 + "%",
+                            background: appearance(book, g.category).color,
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <strong>
+                      {fmt(g.amount)}
+                      <small>{percent(g.amount)}</small>
+                    </strong>
+                    {expanded ? <ChevronDown /> : <ChevronRight />}
+                  </button>
+                  {expanded && (
+                    <div className="transactions">
+                      <small>
+                        {g.items.length} transaction
+                        {g.items.length === 1 ? "" : "s"} · Average{" "}
+                        {fmt(Math.round(g.amount / g.items.length))}
+                      </small>
+                      {g.items.map((e) => (
+                        <button
+                          className="line"
+                          key={e.id}
+                          onClick={() => open(e)}
+                        >
+                          <div>
+                            {e.title}
+                            <small>
+                              {e.date.slice(0, 10)} · {e.kind}
+                            </small>
+                          </div>
+                          {fmt(measure(e, mode))}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

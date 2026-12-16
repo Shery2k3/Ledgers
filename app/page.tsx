@@ -1,0 +1,748 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import Dexie from "dexie";
+import {
+  LayoutGrid,
+  Users,
+  ArrowLeftRight,
+  Settings2,
+  Wallet,
+  Plus,
+  X,
+  ArrowDownLeft,
+  ArrowUpRight,
+  FileUp,
+  ChevronRight,
+  ReceiptText,
+  CreditCard,
+  Banknote,
+  Split,
+  Database,
+  Eye,
+  EyeOff,
+  Pencil,
+  ChartPie,
+} from "lucide-react";
+import { Analytics } from "./analytics";
+import { Badge, CategoryFields } from "./categories";
+import {
+  Book,
+  Entry,
+  initial,
+  balance,
+  sum,
+  dues,
+  stamp,
+  name,
+  parse,
+} from "./ledger";
+import { Add, Payment, money } from "./forms";
+import { Importer } from "./import";
+const db = new Dexie("Ledgers");
+db.version(1).stores({ books: "" });
+const books = db.table<Book, string>("books");
+const tabs = ["Overview", "Activity", "People", "Accounts", "Analytics"];
+const day = (s: string) =>
+  new Date(s).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+export default function Page() {
+  const [b, set] = useState(initial),
+    [ready, R] = useState("Loading…"),
+    [tab, T] = useState(0),
+    [modal, M] = useState(""),
+    [friend, F] = useState(""),
+    [kind, K] = useState("Expense"),
+    [id, I] = useState(""),
+    [dir, D] = useState(1),
+    [edit, E] = useState(""),
+    [query, Q] = useState(""),
+    [hidden, H] = useState(false),
+    [undo, U] = useState<Book | null>(null),
+    [archived, A] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null),
+    busy = useRef(false);
+  useEffect(() => {
+    books
+      .get("main")
+      .then((x) => {
+        set(x || initial);
+        R("");
+      })
+      .catch(() => R("Local storage unavailable. Allow site data and reload."));
+  }, []);
+  useEffect(() => {
+    if (modal) {
+      dialog.current?.showModal();
+      dialog.current?.scrollTo(0, 0);
+    } else dialog.current?.close();
+  }, [modal]);
+  async function save(next: Book, restore = false) {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      const updated = { ...next, revision: b.revision + 1 };
+      await db.transaction("rw", books, async () => {
+        if (((await books.get("main"))?.revision || 0) !== b.revision)
+          throw Error("Another tab changed the ledger. Reload first.");
+        await books.put(updated, "main");
+      });
+      set(updated);
+      U(restore ? null : b);
+      M("");
+      if (restore) {
+        F("");
+        T(0);
+      }
+    } catch (e) {
+      alert("Could not save. " + String(e));
+    } finally {
+      busy.current = false;
+    }
+  }
+  if (ready) return <main>{ready}</main>;
+  const accounts = Object.keys(b.accounts),
+    people = Object.keys(b.people);
+  const totals = (p: string) => {
+    const list = dues(b, p);
+    return [1, -1].map((sign) =>
+      sum(list.filter((d) => d.left * sign > 0).map((d) => Math.abs(d.left))),
+    );
+  };
+  const [owed, owe] = [0, 1].map((i) => sum(people.map((p) => totals(p)[i])));
+  const cash = sum(accounts.map((a) => balance(b, a)));
+  const entries = [...b.entries]
+    .reverse()
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const month = entries.filter((e) => e.date.startsWith(stamp().slice(0, 7)));
+  const item = entries.find((e) => e.id === id);
+  const locked = entries.some((e) => e.payments?.[id]);
+  const fmt = (n: number) => (hidden ? "••••" : money(n));
+  function go(i: number, p = "") {
+    T(i);
+    F(p);
+    Q("");
+    M("");
+  }
+  function add(k = "Expense") {
+    I("");
+    K(k);
+    M("New transaction");
+  }
+  function pay(d: number, key = "") {
+    I(key);
+    D(d);
+    M("Settle up");
+  }
+  function manage(type: string, key = "") {
+    E(key);
+    M(type);
+  }
+  function setup(data: FormData) {
+    try {
+      const key = name(String(data.get("name")));
+      const keys =
+        modal === "Account"
+          ? accounts
+          : modal === "Person"
+            ? people
+            : b.categories;
+      if (keys.some((x) => x !== edit && x.toLowerCase() === key.toLowerCase()))
+        throw Error("Name already in use.");
+      if (modal === "Category") {
+        const styles = { ...b.styles };
+        if (edit) delete styles[edit];
+        styles[key] = {
+          icon: String(data.get("icon")),
+          color: String(data.get("color")),
+        };
+        return save({
+          ...b,
+          styles,
+          categories: edit
+            ? keys.map((x) => (x === edit ? key : x))
+            : [...keys, key],
+          entries: edit
+            ? b.entries.map((e) =>
+                e.category === edit ? { ...e, category: key } : e,
+              )
+            : b.entries,
+        });
+      }
+      if (modal === "Person")
+        return save({ ...b, people: { ...b.people, [key]: true } });
+      const opening = parse(String(data.get("amount") || 0), true);
+      const updated = { ...b.accounts, [key]: opening };
+      if (edit && edit !== key) delete updated[edit];
+      save({
+        ...b,
+        accounts: updated,
+        entries: edit
+          ? b.entries.map((e) => ({
+              ...e,
+              account: e.account === edit ? key : e.account,
+              to: e.to === edit ? key : e.to,
+            }))
+          : b.entries,
+      });
+    } catch (e) {
+      alert(String(e));
+    }
+  }
+  function activity(list: Entry[]) {
+    return list.length ? (
+      list.map((e) => {
+        const Icon =
+          e.kind === "Transfer"
+            ? ArrowLeftRight
+            : e.cash > 0
+              ? ArrowDownLeft
+              : ReceiptText;
+        const amount = e.source
+          ? (e.source[1].includes("+") ? 1 : -1) * Number(e.source[2]) * 100
+          : e.cash || -e.spend || sum(Object.values(e.debts));
+        return (
+          <button
+            className="line"
+            key={e.id}
+            onClick={() => {
+              I(e.id);
+              M("Transaction");
+            }}
+          >
+            {e.category ? (
+              <Badge book={b} category={e.category} />
+            ) : (
+              <i className={amount > 0 ? "mint" : ""}>
+                <Icon />
+              </i>
+            )}
+            <div>
+              {e.title}
+              <small>
+                {day(e.date)} ·{" "}
+                {e.archive ? e.source?.[4] : e.category || e.kind}
+              </small>
+            </div>
+            <strong className={e.archive ? "muted" : amount > 0 ? "green" : ""}>
+              {fmt(amount)}
+              <small>
+                {e.archive
+                  ? "Archived"
+                  : e.kind === "Shared"
+                    ? "Mine " + fmt(e.spend)
+                    : e.account || e.kind}
+              </small>
+            </strong>
+          </button>
+        );
+      })
+    ) : (
+      <div className="empty">
+        <i>
+          <ReceiptText />
+        </i>
+        <h3>{query ? "No matches" : "No transactions yet"}</h3>
+        <small>
+          {query
+            ? "Try another search."
+            : "Your expenses, income and repayments will appear here."}
+        </small>
+        {!query && <button onClick={() => add()}>Add a transaction</button>}
+      </div>
+    );
+  }
+  function friends() {
+    const shown = people.filter(
+      (p) => archived || b.people[p] || dues(b, p).length,
+    );
+    return (
+      <>
+        {shown.map((p) => {
+          const [a, c] = totals(p);
+          return (
+            <button className="line" key={p} onClick={() => go(2, p)}>
+              <i className="mint">{p[0].toUpperCase()}</i>
+              <div>
+                {p}
+                <small>{dues(b, p).length} outstanding</small>
+              </div>
+              <strong className={a < c ? "red" : "green"}>
+                {a === c ? (a ? "Even" : "Settled") : fmt(a - c)}
+              </strong>
+              <ChevronRight />
+            </button>
+          );
+        })}
+        {!shown.length && <small>No active people yet.</small>}
+        <button className="link" onClick={() => manage("Person")}>
+          <Plus /> Add person
+        </button>
+      </>
+    );
+  }
+  function accountList() {
+    return accounts.map((a) => (
+      <button key={a} className="line" onClick={() => manage("Account", a)}>
+        <i className={a === "Cash" ? "mint" : "purple"}>
+          {a === "Cash" ? <Banknote /> : <CreditCard />}
+        </i>
+        <div>{a}</div>
+        <strong>{fmt(balance(b, a))}</strong>
+        <ChevronRight />
+      </button>
+    ));
+  }
+  const props = { b, save };
+  const [receivable, payable] = totals(friend);
+  return (
+    <>
+      <header>
+        <div>
+          <b>
+            <img src="/mark.svg" alt="" /> Ledgers
+          </b>
+          <nav>
+            {tabs.map((t, i) => {
+              const Icon = [
+                LayoutGrid,
+                ArrowLeftRight,
+                Users,
+                Wallet,
+                ChartPie,
+              ][i];
+              return (
+                <button
+                  className={tab === i ? "active" : ""}
+                  key={t}
+                  onClick={() => go(i)}
+                >
+                  <Icon />
+                  {t}
+                </button>
+              );
+            })}
+          </nav>
+          <div className="row">
+            <small>
+              <Database /> On device
+            </small>
+            <button aria-label="Settings" onClick={() => M("Settings")}>
+              <Settings2 />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <div className="row heading">
+          <div>
+            <small>
+              {friend ? (
+                <button className="link" onClick={() => go(2)}>
+                  ← People
+                </button>
+              ) : (
+                new Date().toLocaleDateString("en-GB", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })
+              )}
+            </small>
+            <h1>{friend || tabs[tab]}</h1>
+          </div>
+          <button
+            className="primary"
+            onClick={() => add(friend ? "Opening debt" : "Expense")}
+          >
+            <Plus />
+            {friend ? "Add debt" : "Add transaction"}
+          </button>
+        </div>
+        {undo && (
+          <div className="notice">
+            {!undo.imported && b.imported
+              ? "Migration complete"
+              : "Changes saved"}
+            <button onClick={() => save(undo, true)}>Undo</button>
+            <button aria-label="Dismiss" onClick={() => U(null)}>
+              <X />
+            </button>
+          </div>
+        )}
+        {tab === 0 && (
+          <>
+            <section className="grid">
+              <div className="card hero">
+                <svg
+                  viewBox="0 0 500 260"
+                  preserveAspectRatio="none"
+                  aria-hidden
+                >
+                  {Array.from({ length: 36 }, (_, i) => (
+                    <path
+                      key={i}
+                      d={`M 90 300 Q 200 ${80 + i * 5} 330 ${140 + i * 3} T 530 ${-100 + i * 8}`}
+                      fill="none"
+                      stroke="#88edc0"
+                      opacity={0.46 - i * 0.009}
+                    />
+                  ))}
+                </svg>
+                <div className="row">
+                  <span>Available balance</span>
+                  <button aria-label="Hide balances" onClick={() => H(!hidden)}>
+                    {hidden ? <EyeOff /> : <Eye />}
+                  </button>
+                </div>
+                <h2>{fmt(cash)}</h2>
+                <small>Net position · {fmt(cash + owed - owe)}</small>
+                <div className="metrics">
+                  {["Owed to you", "You owe"].map((x, i) => (
+                    <button key={x} onClick={() => go(2)}>
+                      <small>
+                        {i ? (
+                          <ArrowUpRight className="red" />
+                        ) : (
+                          <ArrowDownLeft className="green" />
+                        )}
+                        {x}
+                      </small>
+                      {fmt(i ? owe : owed)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="card">
+                <div className="row">
+                  <h3>This month</h3>
+                  <small>{stamp().slice(0, 7)}</small>
+                </div>
+                {["Spending", "Income"].map((x, i) => (
+                  <div className="line" key={x}>
+                    <i className={i ? "mint" : "peach"}>
+                      {i ? <ArrowDownLeft /> : <ArrowUpRight />}
+                    </i>
+                    <div>{x}</div>
+                    <strong>
+                      {fmt(sum(month.map((e) => (i ? e.income : e.spend))))}
+                    </strong>
+                  </div>
+                ))}
+                <button className="wide" onClick={() => add("Shared")}>
+                  <Split /> Split a bill
+                </button>
+              </div>
+            </section>
+            <section className="grid">
+              <div className="card">
+                <div className="row">
+                  <h3>Recent activity</h3>
+                  <button className="link" onClick={() => go(1)}>
+                    View all <ChevronRight />
+                  </button>
+                </div>
+                {activity(entries.slice(0, 6))}
+              </div>
+              <div className="stack">
+                <div className="card">
+                  <div className="row">
+                    <h3>Accounts</h3>
+                    <button
+                      aria-label="Add account"
+                      onClick={() => manage("Account")}
+                    >
+                      <Plus />
+                    </button>
+                  </div>
+                  {accountList()}
+                </div>
+                {!b.imported ? (
+                  <button
+                    className="card line import"
+                    onClick={() => M("MyMoney setup")}
+                  >
+                    <i className="mint">
+                      <FileUp />
+                    </i>
+                    <div>
+                      Import MyMoney CSV
+                      <small>One-time setup · Preview first</small>
+                    </div>
+                    <ChevronRight />
+                  </button>
+                ) : (
+                  <div className="card">
+                    <h3>People</h3>
+                    {friends()}
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        )}
+        {tab === 4 && (
+          <Analytics
+            entries={entries}
+            book={b}
+            fmt={fmt}
+            open={(e) => {
+              I(e.id);
+              M("Transaction");
+            }}
+          />
+        )}
+        {tab === 1 && (
+          <div className="card">
+            <input
+              placeholder="Search activity, notes, dates or people"
+              value={query}
+              onChange={(e) => Q(e.target.value)}
+            />
+            {activity(
+              entries.filter((e) =>
+                [
+                  e.title,
+                  e.category,
+                  e.date,
+                  e.account,
+                  e.kind,
+                  ...Object.keys(e.debts),
+                  ...(e.source || []),
+                ]
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(query.toLowerCase()),
+              ),
+            )}
+          </div>
+        )}
+        {tab === 3 && (
+          <section className="grid">
+            <div className="card">
+              <h3>Accounts</h3>
+              {accountList()}
+              <button className="link" onClick={() => manage("Account")}>
+                + Add account
+              </button>
+            </div>
+            <div className="card">
+              <h3>Categories</h3>
+              <div className="chips">
+                {b.categories.map((k) => (
+                  <button key={k} onClick={() => manage("Category", k)}>
+                    <Badge book={b} category={k} />
+                    {k}
+                    <Pencil />
+                  </button>
+                ))}
+                <button onClick={() => manage("Category")}>
+                  + Add category
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+        {tab === 2 &&
+          (!friend ? (
+            <div className="card">
+              {friends()}
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={archived}
+                  onChange={() => A(!archived)}
+                />
+                Include settled one-time people
+              </label>
+            </div>
+          ) : (
+            <section className="grid">
+              <div className="card">
+                <h3>Outstanding</h3>
+                {dues(b, friend).map(({ e, left }) => (
+                  <div className="line" key={e.id}>
+                    <div>
+                      {e.title}
+                      <small>
+                        {day(e.date)} ·{" "}
+                        {money(Math.abs(e.debts[friend]) - Math.abs(left))} paid
+                      </small>
+                    </div>
+                    <strong>{fmt(left)}</strong>
+                    <button onClick={() => pay(Math.sign(left), e.id)}>
+                      Settle
+                    </button>
+                  </div>
+                ))}
+                <div className="chips">
+                  {!!receivable && (
+                    <button onClick={() => pay(1)}>
+                      Receive {fmt(receivable)}
+                    </button>
+                  )}
+                  {!!payable && (
+                    <button onClick={() => pay(-1)}>Pay {fmt(payable)}</button>
+                  )}
+                  {!!(receivable && payable) && (
+                    <button onClick={() => pay(0)}>Offset</button>
+                  )}
+                </div>
+                <h3>History</h3>
+                {activity(
+                  entries.filter(
+                    (e) =>
+                      Object.hasOwn(e.debts, friend) ||
+                      (e.archive && e.source?.[4] === "Debt " + friend),
+                  ),
+                )}
+              </div>
+              <div className="card stack">
+                <h3>Net balance {fmt(receivable - payable)}</h3>
+                <button onClick={() => add("Friend paid")}>
+                  They paid for me
+                </button>
+                {!b.people[friend] && (
+                  <button
+                    onClick={() =>
+                      save({ ...b, people: { ...b.people, [friend]: true } })
+                    }
+                  >
+                    Save as regular friend
+                  </button>
+                )}
+              </div>
+            </section>
+          ))}
+      </main>
+      <dialog ref={dialog} onCancel={() => M("")}>
+        <div className="row top">
+          <h3>{modal}</h3>
+          <button aria-label="Close" onClick={() => M("")}>
+            <X />
+          </button>
+        </div>
+        {modal === "Settings" && (
+          <div className="stack">
+            <small>
+              PKR · Saved only in this browser. Clearing site data removes your
+              ledger.
+            </small>
+            <button onClick={() => go(3)}>Accounts and categories</button>
+            {!b.imported && (
+              <button onClick={() => M("MyMoney setup")}>
+                Import MyMoney CSV
+              </button>
+            )}
+            <button
+              onClick={() => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(
+                  new Blob([JSON.stringify(b)], { type: "application/json" }),
+                );
+                a.download = "Ledgers-" + stamp().slice(0, 10) + ".backup.json";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+              }}
+            >
+              Download ledger JSON
+            </button>
+          </div>
+        )}
+        {modal === "MyMoney setup" && <Importer {...props} />}
+        {(modal === "New transaction" || modal === "Edit transaction") && (
+          <Add
+            {...props}
+            friend={friend}
+            initialKind={kind}
+            old={modal === "Edit transaction" ? item : undefined}
+          />
+        )}
+        {modal === "Settle up" && (
+          <Payment {...props} p={friend} id={id} dir={dir} />
+        )}
+        {modal === "Transaction" && item && (
+          <div className="stack">
+            <h3 className="row">
+              {item.title}
+              {item.category && <Badge book={b} category={item.category} />}
+            </h3>
+            <small>
+              {item.date.replace("T", " ")} · {item.kind} · {item.category}
+            </small>
+            {item.source && <aside>{item.source.join(" · ")}</aside>}
+            {item.account && (
+              <div>
+                {item.account} {money(item.cash)} {item.to && " → " + item.to}
+              </div>
+            )}
+            <div>
+              Personal spend {money(item.spend)} · Income {money(item.income)}
+            </div>
+            {Object.entries(item.debts).map(([p, n]) => (
+              <button key={p} onClick={() => go(2, p)}>
+                {p} {money(n)}
+              </button>
+            ))}
+            {Object.entries(item.payments || {}).map(([key, n]) => (
+              <small key={key}>
+                {entries.find((e) => e.id === key)?.title} · {money(n)}
+              </small>
+            ))}
+            {locked ? (
+              <small>Remove linked payments before changing this entry.</small>
+            ) : (
+              <>
+                {!item.source && !item.payments && (
+                  <button onClick={() => M("Edit transaction")}>Edit</button>
+                )}
+                <button
+                  className="red"
+                  onClick={() =>
+                    confirm("Remove this entry and reverse its effects?") &&
+                    save({
+                      ...b,
+                      entries: b.entries.filter((e) => e.id !== id),
+                    })
+                  }
+                >
+                  Delete entry
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {["Account", "Category", "Person"].includes(modal) && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setup(new FormData(e.currentTarget));
+            }}
+          >
+            {modal === "Category" ? (
+              <CategoryFields book={b} edit={edit} />
+            ) : (
+              <label>
+                Name
+                <input required name="name" defaultValue={edit} />
+              </label>
+            )}
+            {modal === "Account" && (
+              <label>
+                Opening balance
+                <input
+                  name="amount"
+                  inputMode="decimal"
+                  defaultValue={(b.accounts[edit] || 0) / 100}
+                />
+              </label>
+            )}
+            <button className="primary">Save</button>
+          </form>
+        )}
+      </dialog>
+    </>
+  );
+}

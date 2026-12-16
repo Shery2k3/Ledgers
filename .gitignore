@@ -1,0 +1,9 @@
+node_modules/
+.next/
+*.csv
+.env*
+*.log
+*.tsbuildinfo
+next-env.d.ts
+*.backup.json
+
