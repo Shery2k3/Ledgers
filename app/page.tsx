@@ -67,6 +67,7 @@ const day = (s: string) =>
   });
 export default function Page() {
   const device = useInstall();
+  const [resetText, setResetText] = useState("");
   const [b, set] = useState(initial),
     [ready, R] = useState("Loading…"),
     [tab, T] = useState(0),
@@ -97,7 +98,12 @@ export default function Page() {
       dialog.current?.scrollTo(0, 0);
     } else dialog.current?.close();
   }, [modal]);
-  async function save(next: Book, restore = false, replacing = false) {
+  async function save(
+    next: Book,
+    restore = false,
+    replacing = false,
+    reset = false,
+  ) {
     if (busy.current) return;
     busy.current = true;
     try {
@@ -105,12 +111,24 @@ export default function Page() {
       await db.transaction("rw", books, async () => {
         if (((await books.get("main"))?.revision || 0) !== b.revision)
           throw Error("Another tab changed the ledger. Reload first.");
-        if (replacing) await snapshot(b, "Before restore");
+        if (reset) await books.clear();
+        else if (replacing) await snapshot(b, "Before restore");
         else if (b.revision) await snapshot(b, "Daily");
         await books.put(updated, "main");
       });
       set(updated);
-      U(restore ? null : b);
+      U(restore || reset ? null : b);
+      if (reset) {
+        setResetText("");
+        Q("");
+        F("");
+        T(0);
+        I("");
+        E("");
+        A(false);
+        H(false);
+        K("Expense");
+      }
       M("");
       if (restore || replacing) {
         F("");
@@ -673,6 +691,15 @@ export default function Page() {
             </button>
             {device.panel}
             <button onClick={() => go(3)}>Accounts and categories</button>
+            <button
+              className="red"
+              onClick={() => {
+                setResetText("");
+                M("Reset data");
+              }}
+            >
+              Reset data
+            </button>
             {!b.imported && (
               <button onClick={() => M("MyMoney setup")}>
                 Import MyMoney CSV
@@ -680,12 +707,51 @@ export default function Page() {
             )}
           </div>
         )}
+        {modal === "Reset data" && (
+          <div className="stack">
+            <strong>Erase the entire ledger on this device?</strong>
+            <small>
+              This removes {b.entries.length} transactions, all people,
+              balances, custom categories and local snapshots. MyMoney setup
+              will reopen. Downloaded files and the offline app stay intact.
+            </small>
+            <button onClick={() => M("Backup & restore")}>Back up first</button>
+            <label>
+              Type RESET to confirm
+              <input
+                autoComplete="off"
+                value={resetText}
+                onChange={(e) => setResetText(e.target.value)}
+              />
+            </label>
+            <button
+              className="red"
+              disabled={resetText !== "RESET"}
+              onClick={() => {
+                if (
+                  resetText === "RESET" &&
+                  confirm(
+                    "Permanently erase this ledger and its local snapshots? This cannot be undone.",
+                  )
+                )
+                  void save(initial, false, false, true);
+              }}
+            >
+              Erase all data
+            </button>
+            <button onClick={() => M("Settings")}>Cancel</button>
+          </div>
+        )}
         {modal === "Backup & restore" && (
           <Backups
             book={b}
             load={() => snapshots.get("history")}
             capture={() =>
-              db.transaction("rw", books, () => snapshot(b, "Manual"))
+              db.transaction("rw", books, async () => {
+                if (((await books.get("main"))?.revision || 0) !== b.revision)
+                  throw Error("Ledger changed. Reload before saving a copy.");
+                await snapshot(b, "Manual");
+              })
             }
             restore={(next) => save(next, false, true)}
           />

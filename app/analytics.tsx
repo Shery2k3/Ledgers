@@ -27,7 +27,16 @@ export function Analytics({
     all = period === "All time";
   const prefix = year ? anchor.slice(0, 4) : anchor;
   const invalid = custom && (!from || !to || from > to);
-  const { total, count, groups } = report(
+  const {
+    total,
+    count,
+    groups,
+    projectIncome,
+    inflows,
+    outflows,
+    adjustments,
+    opening,
+  } = report(
     entries,
     mode,
     all ? "" : custom ? from : prefix,
@@ -120,7 +129,10 @@ export function Analytics({
               }}
             >
               <div>
-                <small>{selected?.category || mode}</small>
+                <small>
+                  {selected?.category ||
+                    (projectIncome ? "Other income" : mode)}
+                </small>
                 <strong>{fmt(selected?.amount ?? total)}</strong>
                 <small>
                   {selected
@@ -136,6 +148,47 @@ export function Analytics({
                   ? "Full purchases you paid for, including friends’ shares. Archived advances are excluded."
                   : "Only your share, including purchases a friend paid for."}
             </small>
+            {!!projectIncome && (
+              <div className="stack totals">
+                <div className="row">
+                  Project income<strong>{fmt(projectIncome)}</strong>
+                </div>
+                <div className="row">
+                  Total income<strong>{fmt(total + projectIncome)}</strong>
+                </div>
+                <small>
+                  Project earnings are separate from the category percentages.
+                </small>
+              </div>
+            )}
+            {!!(inflows || outflows) && (
+              <details className="totals">
+                <summary>Cash flow · {fmt(inflows - outflows)}</summary>
+                <div className="stack">
+                  <div className="row">
+                    All inflows<strong>{fmt(inflows)}</strong>
+                  </div>
+                  <div className="row">
+                    All outflows<strong>{fmt(outflows)}</strong>
+                  </div>
+                  {!!opening && (
+                    <div className="row">
+                      Opening balance included<strong>{fmt(opening)}</strong>
+                    </div>
+                  )}
+                  {!!adjustments && (
+                    <div className="row">
+                      Net adjustments included
+                      <strong>{fmt(adjustments)}</strong>
+                    </div>
+                  )}
+                  <small>
+                    Includes recorded bank movements and debt payments.
+                    Transfers and history-only imports are excluded.
+                  </small>
+                </div>
+              </details>
+            )}
           </div>
           <div className="card breakdown">
             <div className="row">
@@ -146,7 +199,11 @@ export function Analytics({
               <div className="empty">
                 <ChartPie />
                 <h3>
-                  No {mode === "Income" ? "income" : "spending"} in this period
+                  {projectIncome
+                    ? "All income is from projects"
+                    : mode === "Income"
+                      ? "No income in this period"
+                      : "No spending in this period"}
                 </h3>
                 <button
                   onClick={() => {

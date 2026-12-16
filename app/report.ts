@@ -18,12 +18,37 @@ export function report(
     string,
     { category: string; amount: number; items: Entry[] }
   >();
+  let projectIncome = 0,
+    inflows = 0,
+    outflows = 0,
+    adjustments = 0,
+    opening = 0;
   let total = 0,
     count = 0;
   for (const e of entries) {
     const date = e.date.slice(0, 10),
       amount = measure(e, metric);
-    if (!amount || date < start || date > end) continue;
+    if (date < start || date > end) continue;
+    if (e.kind !== "Transfer" && e.cash) {
+      inflows += Math.max(0, e.cash);
+      outflows += Math.max(0, -e.cash);
+    }
+    const categoryName = (e.source?.[3] || e.category || "")
+      .trim()
+      .toLowerCase();
+    if (categoryName === "opening balance") {
+      opening += e.cash || 0;
+      continue;
+    }
+    if (categoryName === "balance adjustment") {
+      adjustments += e.cash || 0;
+      continue;
+    }
+    if (categoryName === "project income" && metric === "Income") {
+      projectIncome += amount;
+      continue;
+    }
+    if (!amount) continue;
     const category = e.category || "Other";
     const group = groups.get(category) ?? { category, amount: 0, items: [] };
     group.amount += amount;
@@ -33,6 +58,11 @@ export function report(
     count++;
   }
   return {
+    projectIncome,
+    inflows,
+    outflows,
+    adjustments,
+    opening,
     total,
     count,
     groups: [...groups.values()].sort((a, b) => b.amount - a.amount),

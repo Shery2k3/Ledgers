@@ -224,32 +224,52 @@ function csvDate(s: string) {
     throw Error("Invalid date");
   return date.toISOString().slice(0, 16);
 }
-export function convert(fields: string[], archive: boolean) {
-  const [time, type, amount, category, account, notes] = fields.map((x) =>
+const aliases = new Map([
+  ["transportation", "Fuel"],
+  ["opening balance", "Opening Balance"],
+  ["balance adjustment", "Balance Adjustment"],
+  ["project income", "Project Income"],
+]);
+export function importCategory(raw: string) {
+  return aliases.get(raw.trim().toLowerCase()) ?? raw.trim();
+}
+export function isReconciliation(category: string) {
+  return category === "Opening Balance" || category === "Balance Adjustment";
+}
+// A destination means all source accounts represent movements of one bank balance.
+// Archive determines personal reporting independently of the bank movement.
+export function convert(fields: string[], archive: boolean, destination = "") {
+  const [time, type, amount, rawCategory, account, notes] = fields.map((x) =>
     x.trim(),
   );
+  const category = importCategory(rawCategory);
   const n = parse(amount),
     income = type === "(+) Income";
   if (!income && type !== "(-) Expense") throw Error("Unknown type");
   name(account);
   if (!category) throw Error("Missing category");
+  const adjustment = isReconciliation(category);
+  const personal = !archive && !adjustment;
   return {
     ...entry(
-      archive
-        ? income
-          ? "Past repayment"
-          : "Past advance"
-        : income
-          ? "Income"
-          : "Expense",
+      adjustment
+        ? category
+        : archive
+          ? income
+            ? "Past repayment"
+            : "Past advance"
+          : income
+            ? "Income"
+            : "Expense",
       notes || category,
       csvDate(time),
     ),
     category,
     source: fields,
     archive,
-    account: archive ? "" : account,
-    spend: !archive && !income ? n : 0,
-    income: !archive && income ? n : 0,
+    account: destination || (archive ? "" : account),
+    cash: destination ? (income ? n : -n) : 0,
+    spend: personal && !income ? n : 0,
+    income: personal && income ? n : 0,
   };
 }

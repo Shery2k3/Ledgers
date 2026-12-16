@@ -34,14 +34,18 @@ Run `node tests/device.mjs` against the production preview, or `node tests/site.
 
 Use a fresh ledger on your intended long-term device and origin. Avoid recording the same purchases in both systems. The importer flags repeats within the selected file only. Use the final MyMoney export with TIME, TYPE, AMOUNT, CATEGORY, ACCOUNT and NOTES. Times are local wall times. Invalid CSV quoting or incompatible headers require a corrected file.
 
-1. Choose Import MyMoney CSV and review each account. Debt-prefixed accounts default to Archive. Check Household and mixed personal bills manually.
+1. Choose Import MyMoney CSV and review the balance method and each account. Opening Balance or Balance Adjustment selects reconciled mode automatically. In this mode all signed rows, including archived debts, post once to the chosen bank account. Check the preview against your bank. In history-only mode imported rows do not change cash. Debt-prefixed accounts default to Archive for personal reporting. Check Household and mixed personal bills manually.
 2. Resolve flagged rows by editing, explicitly accepting duplicate records or skipping. Personal rows affect spending or income history. Archive rows remain searchable without changing analytics or balances.
-3. Enter current account balances and the two actual outstanding amounts. Clear both name and amount to omit a person. Add any other balances later using Opening debt or I owe.
+3. Enter account balances only in history-only mode. Enter the two actual outstanding debts separately or leave amounts blank. Add any other balances later using Opening debt or I owe.
 4. Confirm once. Undo is available until another save, dismissal or reload. After import the setup option disappears for this ledger.
+
+Transportation imports as Fuel. Opening Balance and Balance Adjustment are visible in cash flow for reconciled imports and excluded from spending and income. Project Income contributes to total income separately from category percentages.
+
+To start again, download a portable backup before using Settings → Reset data. Confirmation clears the ledger and local snapshots, then restores the setup option.
 
 ## Accounting
 
-Amounts use integer paisa. Available cash equals account openings plus cash movements, including both sides of transfers. Imported history has no cash movement. A shared bill records the full payment, personal share and individual amounts due. Friend paid records your personal share and a payable. Settlements allocate to selected items oldest first. Delete a linked repayment before changing the underlying share.
+Amounts use integer paisa. Available cash equals account openings plus cash movements, including both sides of transfers. A shared bill records the full payment, personal share and individual amounts due. Friend paid records your personal share and a payable. Settlements allocate to selected items oldest first. Delete a linked repayment before changing the underlying share.
 
 ## Checks
 

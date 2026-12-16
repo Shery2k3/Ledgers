@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   balance,
+  importCategory,
+  isReconciliation,
   Row,
   convert,
   readCSV,
@@ -12,6 +14,8 @@ import {
 } from "./ledger";
 import { Amount, Props, money } from "./forms";
 export function Importer({ b, save }: Props) {
+  const [combined, setCombined] = useState(false);
+  const [destination, setDestination] = useState("Card");
   const [rows, R] = useState<Row[]>([]),
     [mapping, M] = useState<Record<string, string>>({}),
     [wallets, W] = useState<Record<string, string>>({}),
@@ -32,7 +36,11 @@ export function Importer({ b, save }: Props) {
       if (issue && !confirmed) throw Error(issue);
       return {
         i,
-        item: convert(fields, archive(fields[4]?.trim())),
+        item: convert(
+          fields,
+          archive(fields[4]?.trim()),
+          combined ? destination : "",
+        ),
         skip,
         error: "",
       };
@@ -42,6 +50,16 @@ export function Importer({ b, save }: Props) {
   });
   const valid = preview.flatMap((r) => (!r.skip && r.item ? [r.item] : []));
   const issues = preview.filter((r) => !r.skip && r.error).length;
+  const inflows = sum(valid.map((e) => Math.max(e.cash, 0)));
+  const outflows = sum(valid.map((e) => Math.max(-e.cash, 0)));
+  const existing = sum(Object.keys(b.accounts).map((k) => balance(b, k)));
+  const fuelCount = valid.filter(
+    (e) => e.source[3].trim().toLowerCase() === "transportation",
+  ).length;
+  const accountChoices = unique([
+    ...Object.keys(b.accounts),
+    ...accounts.filter((a) => !archive(a)),
+  ]);
   const active = unique([
     ...Object.keys(b.accounts),
     ...valid.map((e) => e.account).filter(Boolean),
@@ -55,7 +73,7 @@ export function Importer({ b, save }: Props) {
       const people = { ...b.people },
         entries: typeof b.entries = [...valid];
       for (const { p, n } of friends) {
-        if (!p && !n) continue;
+        if (!n.trim()) continue;
         const person = name(p);
         if (
           Object.keys(people).some(
@@ -71,15 +89,21 @@ export function Importer({ b, save }: Props) {
       }
       const accounts = { ...b.accounts };
       for (const k of active)
-        accounts[k] = wallets[k]?.trim()
-          ? parse(wallets[k], true) -
-            (Object.hasOwn(b.accounts, k) ? balance(b, k) - b.accounts[k] : 0)
-          : (accounts[k] ?? 0);
+        accounts[k] =
+          !combined && wallets[k]?.trim()
+            ? parse(wallets[k], true) -
+              (Object.hasOwn(b.accounts, k) ? balance(b, k) - b.accounts[k] : 0)
+            : (accounts[k] ?? 0);
       if (
         confirm(
           "Import " +
             valid.length +
-            " rows and close setup? Check your current balances first.",
+            " rows and close setup? " +
+            (combined
+              ? "Available balance will be " +
+                money(existing + inflows - outflows) +
+                "."
+              : "Check your current balances first."),
         )
       )
         save({
@@ -112,19 +136,33 @@ export function Importer({ b, save }: Props) {
           R([]);
           X("");
           M({});
+          W({});
           E(-1);
           O(false);
           try {
             const data = readCSV(await file.text());
+            setCombined(
+              data.some((r) =>
+                isReconciliation(importCategory(r.fields[3] || "")),
+              ),
+            );
+            setDestination(
+              Object.hasOwn(b.accounts, "Card")
+                ? "Card"
+                : Object.keys(b.accounts)[0],
+            );
             R(data);
             const names = unique(
               data
                 .map((r) => r.fields[4]?.trim())
                 .filter((x) => /^Debt\s/i.test(x)),
-            ).slice(0, 2);
+            );
             F(
               [0, 1].map((i) => ({
-                p: names[i]?.replace(/^Debt\s+/i, "") || "",
+                p:
+                  names.length <= 2
+                    ? names[i]?.replace(/^Debt\s+/i, "") || ""
+                    : "",
                 n: "",
               })),
             );
@@ -135,11 +173,88 @@ export function Importer({ b, save }: Props) {
       />
       {!!rows.length && (
         <>
-          <h3>Map accounts</h3>
+          <h3>Balance method</h3>
+          <select
+            aria-label="Balance method"
+            value={combined ? "combined" : "manual"}
+            onChange={(e) => setCombined(e.target.value === "combined")}
+          >
+            <option value="combined">
+              Reconciled CSV · combine all accounts
+            </option>
+            <option value="manual">
+              History only · enter balances manually
+            </option>
+          </select>
+          {combined && (
+            <>
+              <label>
+                Bank account
+                <select
+                  value={destination}
+                  onChange={(e) => setDestination(e.target.value)}
+                >
+                  {unique([...accountChoices, destination]).map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+              <small>
+                Every included row, even archived debt history, changes this
+                account once. Do not enter the bank balance again.
+              </small>
+              <aside className="stack">
+                <div className="row">
+                  CSV inflows<strong>{money(inflows)}</strong>
+                </div>
+                <div className="row">
+                  CSV outflows<strong>{money(outflows)}</strong>
+                </div>
+                <div className="row">
+                  Net adjustments
+                  <strong>
+                    {money(
+                      sum(
+                        valid
+                          .filter((e) => e.category === "Balance Adjustment")
+                          .map((e) => e.cash),
+                      ),
+                    )}
+                  </strong>
+                </div>
+                <div className="row">
+                  CSV balance<strong>{money(inflows - outflows)}</strong>
+                </div>
+                {existing !== 0 && (
+                  <div className="row">
+                    Already in Ledgers<strong>{money(existing)}</strong>
+                  </div>
+                )}
+                <div className="row">
+                  Available after import
+                  <strong>{money(existing + inflows - outflows)}</strong>
+                </div>
+              </aside>
+              {!!b.entries.length && (
+                <small className="red">
+                  Existing entries will be kept. Reset first if this file
+                  already includes them.
+                </small>
+              )}
+              <small>
+                Opening balances and adjustments only affect cash. Project
+                Income counts as income outside the category chart.
+              </small>
+            </>
+          )}
+          {!!fuelCount && (
+            <small>Transportation → Fuel · {fuelCount} rows</small>
+          )}
+          <h3>Account reporting</h3>
           <small>
             Personal rows count toward historical spending or income. Archive
-            keeps old advances and repayments out of live totals. Neither
-            changes cash balances.
+            keeps old advances and repayments out of personal reports and
+            current debts.
           </small>
           {accounts.map((a) => (
             <label key={a} className="row">
@@ -167,7 +282,7 @@ export function Importer({ b, save }: Props) {
             Show exceptions only
           </label>
           <div className="preview">
-            {preview.map(({ i, skip, error }) => {
+            {preview.map(({ i, skip, error, item }) => {
               const r = rows[i];
               if (only && !error && edit !== i) return null;
               return (
@@ -182,6 +297,9 @@ export function Importer({ b, save }: Props) {
                     </button>
                   </div>
                   <small>{r.fields.join(" · ")}</small>
+                  {item && item.category !== r.fields[3].trim() && (
+                    <small className="green">Import as {item.category}</small>
+                  )}
                   {edit === i && (
                     <>
                       {[
@@ -225,29 +343,34 @@ export function Importer({ b, save }: Props) {
               );
             })}
           </div>
-          <h3>Current balances</h3>
-          <small>
-            Enter what you have today. Blank preserves the existing balance or
-            starts a new account at zero.
-          </small>
-          {active.map((k) => (
-            <Amount
-              key={k}
-              label={k}
-              value={wallets[k] || ""}
-              set={(s) => W({ ...wallets, [k]: s })}
-            />
-          ))}
+          {!combined && (
+            <>
+              <h3>Current balances</h3>
+              <small>
+                Enter what you have today. Blank preserves the existing balance
+                or starts a new account at zero.
+              </small>
+              {active.map((k) => (
+                <Amount
+                  key={k}
+                  label={k}
+                  value={wallets[k] || ""}
+                  set={(s) => W({ ...wallets, [k]: s })}
+                />
+              ))}
+            </>
+          )}
           <h3>Who owes you today?</h3>
           <small>
-            Use the actual outstanding amount. Clear both fields to omit a
-            person. You can also add opening debts later.
+            Only enter current debts. Blank amounts are skipped. These do not
+            change your bank balance.
           </small>
           {friends.map(({ p, n }, i) => (
             <div className="row" key={i}>
               <label>
                 Name
                 <input
+                  list="past-people"
                   value={p}
                   onChange={(e) =>
                     F(
@@ -266,6 +389,13 @@ export function Importer({ b, save }: Props) {
               />
             </div>
           ))}
+          <datalist id="past-people">
+            {accounts
+              .filter((a) => /^Debt\s/i.test(a))
+              .map((a) => (
+                <option key={a} value={a.replace(/^Debt\s+/i, "")} />
+              ))}
+          </datalist>
           <button
             disabled={!!issues || !valid.length}
             className="primary"
