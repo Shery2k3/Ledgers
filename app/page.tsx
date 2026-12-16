@@ -38,9 +38,26 @@ import {
 } from "./ledger";
 import { Add, Payment, money } from "./forms";
 import { Importer } from "./import";
+import { Backups, useInstall, type Snapshot } from "./device";
 const db = new Dexie("Ledgers");
 db.version(1).stores({ books: "" });
 const books = db.table<Book, string>("books");
+const snapshots = db.table<Snapshot[], string>("books");
+async function snapshot(book: Book, label: string) {
+  const previous = (await snapshots.get("history")) || [];
+  const date = stamp();
+  if (
+    label === "Daily" &&
+    previous.some(
+      (x) => x.label === "Daily" && x.date.slice(0, 10) === date.slice(0, 10),
+    )
+  )
+    return;
+  await snapshots.put(
+    [{ book, label, date }, ...previous.slice(0, 9)],
+    "history",
+  );
+}
 const tabs = ["Overview", "Activity", "People", "Accounts", "Analytics"];
 const day = (s: string) =>
   new Date(s).toLocaleDateString("en-GB", {
@@ -49,6 +66,7 @@ const day = (s: string) =>
     year: "numeric",
   });
 export default function Page() {
+  const device = useInstall();
   const [b, set] = useState(initial),
     [ready, R] = useState("Loading…"),
     [tab, T] = useState(0),
@@ -79,7 +97,7 @@ export default function Page() {
       dialog.current?.scrollTo(0, 0);
     } else dialog.current?.close();
   }, [modal]);
-  async function save(next: Book, restore = false) {
+  async function save(next: Book, restore = false, replacing = false) {
     if (busy.current) return;
     busy.current = true;
     try {
@@ -87,12 +105,14 @@ export default function Page() {
       await db.transaction("rw", books, async () => {
         if (((await books.get("main"))?.revision || 0) !== b.revision)
           throw Error("Another tab changed the ledger. Reload first.");
+        if (replacing) await snapshot(b, "Before restore");
+        else if (b.revision) await snapshot(b, "Daily");
         await books.put(updated, "main");
       });
       set(updated);
       U(restore ? null : b);
       M("");
-      if (restore) {
+      if (restore || replacing) {
         F("");
         T(0);
       }
@@ -327,7 +347,7 @@ export default function Page() {
           </nav>
           <div className="row">
             <small>
-              <Database /> On device
+              <Database /> {device.online ? "On device" : "Offline"}
             </small>
             <button aria-label="Settings" onClick={() => M("Settings")}>
               <Settings2 />
@@ -630,26 +650,27 @@ export default function Page() {
               PKR · Saved only in this browser. Clearing site data removes your
               ledger.
             </small>
+            <button onClick={() => M("Backup & restore")}>
+              Backup &amp; restore
+            </button>
+            {device.panel}
             <button onClick={() => go(3)}>Accounts and categories</button>
             {!b.imported && (
               <button onClick={() => M("MyMoney setup")}>
                 Import MyMoney CSV
               </button>
             )}
-            <button
-              onClick={() => {
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(
-                  new Blob([JSON.stringify(b)], { type: "application/json" }),
-                );
-                a.download = "Ledgers-" + stamp().slice(0, 10) + ".backup.json";
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-              }}
-            >
-              Download ledger JSON
-            </button>
           </div>
+        )}
+        {modal === "Backup & restore" && (
+          <Backups
+            book={b}
+            load={() => snapshots.get("history")}
+            capture={() =>
+              db.transaction("rw", books, () => snapshot(b, "Manual"))
+            }
+            restore={(next) => save(next, false, true)}
+          />
         )}
         {modal === "MyMoney setup" && <Importer {...props} />}
         {(modal === "New transaction" || modal === "Edit transaction") && (

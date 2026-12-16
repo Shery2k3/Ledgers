@@ -6,6 +6,12 @@ export default function manifest() {
     display: "standalone",
     background_color: "#101113",
     theme_color: "#101113",
-    icons: [{ src: "/mark.svg", sizes: "any", type: "image/svg+xml" }],
+    id: "/",
+    scope: "/",
+    icons: [192, 512].map((n) => ({
+      src: "/icon-" + n + ".png",
+      sizes: n + "x" + n,
+      type: "image/png",
+    })),
   };
 }

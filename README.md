@@ -12,11 +12,23 @@ npm run dev -- -H 127.0.0.1 -p 3001
 For a production preview, stop the development server first.
 
 ```sh
-npm run build -- --webpack
+npm run build
 npm start -- -H 127.0.0.1 -p 3001
 ```
 
-Open http://127.0.0.1:3001 in a regular browser profile. IndexedDB belongs to the exact origin and profile. Changing the hostname, port, protocol, browser or device opens a separate ledger. Clearing site data deletes the ledger. Settings can download a plaintext JSON snapshot. Keep it private. Restore, offline page caching and remote sync are future work.
+Open http://127.0.0.1:3001 in a regular browser profile. IndexedDB belongs to the exact origin and profile. Changing the hostname, port, protocol, browser or device opens a separate ledger. Clearing site data deletes the ledger and local snapshots. Use a separate port for development to avoid a production service worker serving cached resources.
+
+## Phone installation
+
+Run `npm run build` to generate the production worker, then `node scripts/site.mjs` for a static deployment folder. Host only the printed folder at the root of a dedicated HTTPS origin. Keep that address stable across releases. No server database or login is required. Never publish personal exports or backups. For a new release, redeploy the new folder to the same site, then close all open Ledgers windows and reopen online.
+
+On Android open the HTTPS site in Chrome, then use Add to Home screen and Install. On iPhone use Safari, Share, Add to Home Screen and Open as Web App. Open the installed app while connected and check Settings for Ready offline. Test reopening in airplane mode.
+
+## Backup and restore
+
+Settings → Backup & restore lets you download a JSON file. A password enables AES-GCM encryption. Save that password separately. Without a password, the file is readable by anyone with access. Transfer the file privately and preview it inside the installed app before replacing the ledger. Legacy JSON exports work too. Restoring replaces all records and saves the previous state locally. The latest ten snapshots include manual copies, pre-restore copies and a daily copy before the first edit of an existing ledger. These are independent of downloads. There is no automatic cross-device sync. Use one primary device to avoid divergent records.
+
+Run `node tests/device.mjs` against the production preview, or `node tests/site.mjs` against the generated static folder. Both run in temporary Chrome profiles.
 
 ## One-time migration
 
