@@ -85,7 +85,7 @@ export function useInstall() {
           <small>Running as an installed app</small>
         ) : (
           <small>
-            Browser tab · Open the home screen icon to check installed mode.
+            Running in a browser tab.
           </small>
         )}
         {installNote && <small role="status">{installNote}</small>}

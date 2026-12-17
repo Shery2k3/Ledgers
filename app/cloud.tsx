@@ -239,8 +239,8 @@ export function Access({
         </button>
       )}
       <small>
-        Sign-in lasts 30 days on this browser. Use only a trusted device. No
-        email verification or password recovery yet.
+        Stay signed in for 30 days on a trusted device. Email verification and
+        password recovery are unavailable.
       </small>
     </form>
   );

@@ -4,8 +4,8 @@ export default function manifest() {
     short_name: "Ledgers",
     start_url: "/",
     display: "standalone",
-    background_color: "#101113",
-    theme_color: "#101113",
+    background_color: "#0d1117",
+    theme_color: "#0d1117",
     id: "/",
     scope: "/",
     icons: [192, 512].map((n) => ({

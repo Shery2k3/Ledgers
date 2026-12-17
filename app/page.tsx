@@ -19,13 +19,17 @@ import {
   Banknote,
   Split,
   Database,
+  Search,
+  Cloud,
+  HardDriveDownload,
   Eye,
   EyeOff,
   Pencil,
   ChartPie,
 } from "lucide-react";
+import { Landscape } from "./landscape";
 import { Analytics } from "./analytics";
-import { useLedgerMotion } from "./motion";
+
 import { Choice } from "./forms";
 import { Correction } from "./correction";
 import { Badge, CategoryFields } from "./categories";
@@ -148,7 +152,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     ready,
     (book) => save(book, false, true),
   );
-  useLedgerMotion(tab, ready, modal);
+
   if (ready === "Loading…") return <Launch />;
   if (ready)
     return (
@@ -171,6 +175,8 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date));
   const month = entries.filter((e) => e.date.startsWith(stamp().slice(0, 7)));
+  const spending = sum(month.map((e) => e.spend)),
+    income = sum(month.map((e) => e.income));
   const item = entries.find((e) => e.id === id);
   const locked = entries.some((e) => e.payments?.[id]);
   const fmt = (n: number) => (hidden ? "••••" : money(n));
@@ -305,9 +311,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         </i>
         <h3>{query ? "No matches" : "No transactions yet"}</h3>
         <small>
-          {query
-            ? "Try another search."
-            : "Your expenses, income and repayments will appear here."}
+          {query ? "Try another search." : "Add your first expense or income."}
         </small>
         {!query && <button onClick={() => add()}>Add a transaction</button>}
       </div>
@@ -335,7 +339,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             </button>
           );
         })}
-        {!shown.length && <small>No active people yet.</small>}
+        {!shown.length && (
+          <small>No active balances. Add someone to split a bill.</small>
+        )}
         <button className="link" onClick={() => manage("Person")}>
           <Plus /> Add person
         </button>
@@ -363,7 +369,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
           <b>
             <img src="/mark.svg" alt="" /> Ledgers
           </b>
-          <nav>
+          <nav aria-label="Main">
             {tabs.map((t, i) => {
               const Icon = [
                 LayoutGrid,
@@ -416,7 +422,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 })
               )}
             </small>
-            <h1 className="max-w-6xl">{friend || tabs[tab]}</h1>
+            <h1>{friend || tabs[tab]}</h1>
           </div>
           <div className="quickActions">
             <button
@@ -449,24 +455,13 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
           <>
             <section className="grid">
               <div className="card hero">
-                <svg
-                  viewBox="0 0 500 260"
-                  preserveAspectRatio="none"
-                  aria-hidden
-                >
-                  {Array.from({ length: 36 }, (_, i) => (
-                    <path
-                      key={i}
-                      d={`M 90 300 Q 200 ${80 + i * 5} 330 ${140 + i * 3} T 530 ${-100 + i * 8}`}
-                      fill="none"
-                      stroke="#88edc0"
-                      opacity={0.46 - i * 0.009}
-                    />
-                  ))}
-                </svg>
+                <Landscape />
                 <div className="row">
                   <span>Available balance</span>
-                  <button aria-label="Hide balances" onClick={() => H(!hidden)}>
+                  <button
+                    aria-label={hidden ? "Show balances" : "Hide balances"}
+                    onClick={() => H(!hidden)}
+                  >
                     {hidden ? <EyeOff /> : <Eye />}
                   </button>
                 </div>
@@ -488,7 +483,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                   ))}
                 </div>
               </div>
-              <div className="card">
+              <div className="card monthly">
                 <div className="row">
                   <h3>This month</h3>
                   <small>
@@ -504,14 +499,31 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                       {i ? <ArrowDownLeft /> : <ArrowUpRight />}
                     </i>
                     <div>{x}</div>
-                    <strong>
-                      {fmt(sum(month.map((e) => (i ? e.income : e.spend))))}
-                    </strong>
+                    <div className="track" aria-hidden>
+                      <div
+                        style={{
+                          width: hidden
+                            ? "0"
+                            : (100 * (i ? income : spending)) /
+                                Math.max(1, spending, income) +
+                              "%",
+                        }}
+                      />
+                    </div>
+                    <strong>{fmt(i ? income : spending)}</strong>
                   </div>
                 ))}
-                <button className="wide" onClick={() => go(4)}>
-                  <ChartPie /> View analytics
-                </button>
+                <div className="row monthEnd">
+                  <span>
+                    Net{" "}
+                    <strong className={income < spending ? "red" : "green"}>
+                      {fmt(income - spending)}
+                    </strong>
+                  </span>
+                  <button className="link" onClick={() => go(4)}>
+                    View analytics <ChevronRight />
+                  </button>
+                </div>
               </div>
             </section>
             <section className="grid">
@@ -547,7 +559,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                     </i>
                     <div>
                       Import MyMoney CSV
-                      <small>One-time setup · Preview first</small>
+                      <small>Preview before importing</small>
                     </div>
                     <ChevronRight />
                   </button>
@@ -574,15 +586,19 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         )}
         {tab === 1 && (
           <div className="card activityPanel">
-            <input
-              type="search"
-              placeholder="Search amount, notes, date or person"
-              value={query}
-              onChange={(e) => {
-                Q(e.target.value);
-                setLimit(40);
-              }}
-            />
+            <div className="search">
+              <Search />
+              <input
+                aria-label="Search activity"
+                type="search"
+                placeholder="Search notes, amount, date or person"
+                value={query}
+                onChange={(e) => {
+                  Q(e.target.value);
+                  setLimit(40);
+                }}
+              />
+            </div>
             <Choice
               items={["All", "Expenses", "Income", "Imported", "Archived"]}
               value={scope}
@@ -622,7 +638,24 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
               );
               return (
                 <>
-                  <small>{filtered.length} matching entries</small>
+                  <div className="row results">
+                    <small>
+                      {filtered.length}{" "}
+                      {filtered.length === 1 ? "entry" : "entries"}
+                    </small>
+                    {filtered.length > 0 && (query || scope !== "All") && (
+                      <button
+                        className="link"
+                        onClick={() => {
+                          Q("");
+                          setScope("All");
+                          setLimit(40);
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
                   {filtered.length ? (
                     activity(filtered.slice(0, limit))
                   ) : (
@@ -654,7 +687,10 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         {tab === 3 && (
           <section className="grid">
             <div className="card">
-              <h3>Accounts</h3>
+              <div className="row">
+                <h3>Available balance</h3>
+                <strong>{fmt(cash)}</strong>
+              </div>
               {accountList()}
               <button className="link" onClick={() => manage("Account")}>
                 + Add account
@@ -662,7 +698,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             </div>
             <div className="card">
               <h3>Categories</h3>
-              <div className="chips">
+              <div className="chips categoryList">
                 {b.categories.map((k) => (
                   <button key={k} onClick={() => manage("Category", k)}>
                     <Badge book={b} category={k} />
@@ -679,7 +715,17 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         )}
         {tab === 2 &&
           (!friend ? (
-            <div className="card">
+            <div className="card people">
+              <div className="pair">
+                <div>
+                  <small>Owed to you</small>
+                  <strong className="green">{fmt(owed)}</strong>
+                </div>
+                <div>
+                  <small>You owe</small>
+                  <strong className="red">{fmt(owe)}</strong>
+                </div>
+              </div>
               {friends()}
               <label className="check">
                 <input
@@ -694,13 +740,14 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             <section className="grid">
               <div className="card">
                 <h3>Outstanding</h3>
+                {!receivable && !payable && <small>All settled</small>}
                 {dues(b, friend).map(({ e, left }) => (
                   <div className="line" key={e.id}>
                     <div>
                       {e.title}
                       <small>
                         {day(e.date)} ·{" "}
-                        {money(Math.abs(e.debts[friend]) - Math.abs(left))} paid
+                        {fmt(Math.abs(e.debts[friend]) - Math.abs(left))} paid
                       </small>
                     </div>
                     <strong>{fmt(left)}</strong>
@@ -763,20 +810,28 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
           </button>
         </div>
         {modal === "Settings" && (
-          <div className="stack">
+          <div className="stack settings">
             <small>
               {vault.user
                 ? "PKR · Signed in. Clearing browser storage can remove unsynced data."
                 : "PKR · Saved only in this browser. Clearing site data removes your ledger."}
             </small>
             <button onClick={() => M("Account & sync")}>
+              <Cloud />
               {vault.user ? "Account & sync" : "Sign in or create account"}
             </button>
             <button onClick={() => M("Backup & restore")}>
-              Backup &amp; restore
+              <HardDriveDownload /> Backup &amp; restore
             </button>
+            <button onClick={() => go(3)}>
+              <Wallet /> Accounts and categories
+            </button>
+            {!b.imported && (
+              <button onClick={() => M("MyMoney setup")}>
+                <FileUp /> Import MyMoney CSV
+              </button>
+            )}
             {device.panel}
-            <button onClick={() => go(3)}>Accounts and categories</button>
             <button
               className="red"
               onClick={() => {
@@ -786,11 +841,6 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             >
               Reset data
             </button>
-            {!b.imported && (
-              <button onClick={() => M("MyMoney setup")}>
-                Import MyMoney CSV
-              </button>
-            )}
           </div>
         )}
         {modal === "Account & sync" && (cloud.panel || <Access local={b} />)}

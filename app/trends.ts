@@ -73,18 +73,30 @@ export function trend(
     total = 0,
     count = 0,
     largest: Entry | undefined;
+  const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+    (label) => ({ label, amount: 0, items: [] as Entry[] }),
+  );
+  const changes = new Map<string, number>();
   const days = new Set<number>();
   for (const e of entries) {
     const n = day(e.date),
       value = measure(e, mode);
+    const key = e.category || "Other";
     if (n < first) {
-      if (n >= first - elapsed) previous += value;
+      if (n >= first - elapsed && value) {
+        previous += value;
+        changes.set(key, (changes.get(key) || 0) - value);
+      }
       continue;
     }
     if (n > last) continue;
     income += measure(e, "Income");
     spend += measure(e, "My spending");
     if (!value) continue;
+    changes.set(key, (changes.get(key) || 0) + value);
+    const weekday = weekdays[(new Date(n * ms).getUTCDay() + 6) % 7];
+    weekday.amount += value;
+    weekday.items.push(e);
     const index = calendar ? month(n) - month(first) : n - first;
     const bucket = buckets[Math.floor(index / stride)];
     bucket.amount += value;
@@ -104,6 +116,14 @@ export function trend(
     average: total / elapsed,
     elapsed,
     buckets,
+    weekdays,
+    drivers:
+      previous && !all
+        ? [...changes]
+            .filter(([, amount]) => amount)
+            .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+            .slice(0, 3)
+        : [],
     previous: all ? 0 : previous,
     comparison: iso(first - elapsed) + " to " + iso(first - 1),
   };

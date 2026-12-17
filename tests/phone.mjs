@@ -56,6 +56,13 @@ try {
   await click("Analytics");
   await click("All time");
   await page.locator(".breakdown").getByText("Tea", { exact: true }).waitFor();
+  await click("By weekday");
+  assert.equal(await page.locator(".bars button").count(), 7);
+  await page.getByRole("button", { name: /^Tue Rs 110$/ }).click();
+  await page.locator(".point").click();
+  await page.locator(".timeline .line").getByText(/Snacks/).waitFor();
+  await click("By weekday");
+  assert.equal(await page.locator(".point").count(), 0);
   await page.locator(".bars button").last().click();
   await page.locator(".point").click();
   await page.locator(".timeline .line").first().click();

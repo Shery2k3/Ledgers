@@ -130,7 +130,7 @@ export function Analytics({
             />
           </div>
           <label className="row trendFilter">
-            Trend
+            Trend category
             <select
               value={trendCategory}
               onChange={(e) => setTrendCategory(e.target.value)}
@@ -155,6 +155,7 @@ export function Analytics({
             category={trendCategory}
             {...{ mode, period, anchor, from, to, today, fmt, open }}
           />
+          {trendCategory && <h3 className="scopeTitle">All categories</h3>}
           <section className="grid">
             <div className="card summary">
               <div
@@ -246,6 +247,8 @@ export function Analytics({
                     onClick={() => {
                       setPeriod("All time");
                       setMode("My spending");
+                      setTrendCategory("");
+                      select("");
                     }}
                   >
                     View all spending
