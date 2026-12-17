@@ -44,6 +44,8 @@ Use the full HTTPS deployment above for sign-in. For device-only operation, `nod
 
 On Android open the HTTPS site in Chrome, then use Add to Home screen and Install. On iPhone use Safari, Share, Add to Home Screen and Open as Web App. Open the installed app while connected and check Settings for Ready offline. Test reopening in airplane mode.
 
+On a private device, enable **Settings → Account & sync → Quick open on this device** after the first sync. This saves a non-exportable decryption key in IndexedDB alongside the encrypted cache. Anyone using that browser profile can open the last saved ledger without a password. The app checks the local expiry at launch and verifies the account during background sync. An offline device cannot detect remote session revocation until it reconnects. Turning off Quick open removes the saved key. Sign-out clears both quick and password-based offline access. Enable it again after signing in to a new session.
+
 ## Backup and restore
 
 Settings → Backup & restore lets you download a JSON file. A password enables AES-GCM encryption. Save that password separately. Without a password, the file is readable by anyone with access. Transfer the file privately and preview it inside the installed app before replacing the ledger. Legacy JSON exports work too. Restoring replaces all records and saves the previous state locally. The latest ten snapshots include manual copies, pre-restore copies and a daily copy before the first edit of an existing ledger. Settings → Account & sync provides manual cloud sync, backups and restores for signed-in accounts.

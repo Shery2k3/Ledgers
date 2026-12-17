@@ -2,6 +2,8 @@ import { useEffect, useState, useRef, ReactNode } from "react";
 import { Cloud, CloudCheck, LogOut } from "lucide-react";
 import {
   CloudError,
+  disableQuick,
+  quickVault,
   forget,
   remember,
   request,
@@ -17,6 +19,14 @@ const message = (e: unknown) =>
   e instanceof Error ? e.message : "Could not reach the server.";
 function announce() {
   localStorage.setItem("ledgers-session-change", crypto.randomUUID());
+}
+export function Launch() {
+  return (
+    <main className="launch" role="status">
+      <img src="/mark.svg" alt="" width="64" height="64" />
+      <strong>Ledgers</strong>
+    </main>
+  );
 }
 export function Gate({
   children,
@@ -40,6 +50,13 @@ export function Gate({
     async function start() {
       const known = localStorage.getItem("ledgers-cloud");
       try {
+        const cached = known && (await quickVault().catch(() => undefined));
+        if (!live) return;
+        if (cached) {
+          setVault(cached);
+          return;
+        }
+        if (known && !navigator.onLine) return;
         const user = (await request("session")).user;
         if (!live) return;
         if (user) {
@@ -64,7 +81,7 @@ export function Gate({
       window.removeEventListener("storage", changed);
     };
   }, []);
-  if (loading) return <main>Opening Ledgers…</main>;
+  if (loading) return <Launch />;
   if (vault) return children(vault, leave);
   return (
     <main className="gate">
@@ -116,6 +133,7 @@ export function Access({
         )
       )
         return;
+      if (!offline) await disableQuick();
       const user = offline
         ? await unlock(email, password)
         : (
@@ -245,6 +263,8 @@ export function useCloud(
   const [working, W] = useState(false);
   const lock = useRef(false);
   const user = vault.user;
+  const [quick, setQuick] = useState(typeof user?.key === "object");
+  const [changing, setChanging] = useState(false);
   const view = useRef({ b, modal });
   view.current = { b, modal };
   async function sync(manual = false, backup = false) {
@@ -323,6 +343,7 @@ export function useCloud(
       );
     } catch (e) {
       if (e instanceof CloudError && [401, 403].includes(e.status)) {
+        await disableQuick(user.id).catch(() => {});
         leave();
         return;
       }
@@ -387,6 +408,8 @@ export function useCloud(
         )
       )
         return;
+      await disableQuick(expected);
+      setQuick(false);
       await request("logout", { expected });
       await forget();
       announce();
@@ -401,6 +424,32 @@ export function useCloud(
     panel: (
       <div className="stack cloud">
         <h3>{user.email}</h3>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={quick}
+            disabled={changing}
+            onChange={async (e) => {
+              const enabled = e.target.checked;
+              setChanging(true);
+              try {
+                if (enabled) await vault.enableQuick();
+                else await disableQuick(expected);
+                setQuick(enabled);
+              } catch (error) {
+                I(message(error));
+              } finally {
+                setChanging(false);
+              }
+            }}
+          />
+          Quick open on this device
+        </label>
+        <small>
+          Show saved entries immediately, then sync. Anyone using this browser
+          can open your ledger offline until sign-out or session expiry. Only
+          enable on a private device.
+        </small>
         <small>
           <CloudCheck />
           {status} · {info || "Your private account"}

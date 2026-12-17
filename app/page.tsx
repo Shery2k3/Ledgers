@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { Vault } from "./vault";
-import { Gate, Access, useCloud } from "./cloud";
+import { Gate, Access, useCloud, Launch } from "./cloud";
 import {
   LayoutGrid,
   Users,
@@ -149,13 +149,12 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     (book) => save(book, false, true),
   );
   useLedgerMotion(tab, ready, modal);
+  if (ready === "Loading…") return <Launch />;
   if (ready)
     return (
       <main>
         {ready}
-        {ready !== "Loading…" && (
-          <button onClick={() => location.reload()}>Retry</button>
-        )}
+        <button onClick={() => location.reload()}>Retry</button>
       </main>
     );
   const accounts = Object.keys(b.accounts),

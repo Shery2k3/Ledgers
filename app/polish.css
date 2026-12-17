@@ -472,3 +472,13 @@ dialog {
 .cloud h3 {
   overflow-wrap: anywhere;
 }
+main.launch {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 0;
+  gap: 14px;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}

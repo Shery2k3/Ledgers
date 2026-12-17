@@ -3,7 +3,12 @@ import { initial, normalizeImports, stamp, type Book } from "./ledger";
 import { validate, passwordKey } from "./backup";
 import type { Snapshot } from "./device";
 
-export type User = { id: string; email: string; key: string };
+export type User = {
+  id: string;
+  email: string;
+  key: string | CryptoKey;
+  expires?: number;
+};
 type State = {
   book: Book;
   history: Snapshot[];
@@ -18,6 +23,7 @@ type Offline = {
   email: string;
   salt: Uint8Array<ArrayBuffer>;
   wrapped: Box;
+  quick?: { key: CryptoKey; expires: number };
 };
 type Answer = {
   user?: User | null;
@@ -87,6 +93,25 @@ export async function remember(user: User, password: string) {
   );
 }
 export const forget = () => offline.delete("offline");
+export async function disableQuick(id?: string) {
+  await db.transaction("rw", offline, async () => {
+    const data = await offline.get("offline");
+    if (data?.quick && (!id || data.id === id)) {
+      delete data.quick;
+      await offline.put(data, "offline");
+    }
+  });
+}
+export async function quickVault() {
+  const data = await offline.get("offline");
+  if (!data?.quick) return;
+  const { key, expires } = data.quick;
+  if (!(expires > Date.now()) || !(key instanceof CryptoKey)) {
+    await disableQuick(data.id);
+    return;
+  }
+  return new Vault({ id: data.id, email: data.email, key, expires });
+}
 export async function unlock(email: string, password: string): Promise<User> {
   const data = await offline.get("offline");
   if (data && email.trim().toLowerCase() === data.email) {
@@ -132,13 +157,29 @@ export class Vault {
   constructor(public user: User | null) {
     this.name = "account:" + user?.id;
     if (user)
-      this.key = crypto.subtle.importKey(
-        "raw",
-        Uint8Array.from(user.key.match(/../g)!, (s) => parseInt(s, 16)),
-        "AES-GCM",
-        false,
-        ["encrypt", "decrypt"],
-      );
+      this.key =
+        typeof user.key !== "string"
+          ? Promise.resolve(user.key)
+          : crypto.subtle.importKey(
+              "raw",
+              Uint8Array.from(user.key.match(/../g)!, (s) => parseInt(s, 16)),
+              "AES-GCM",
+              false,
+              ["encrypt", "decrypt"],
+            );
+  }
+  async enableQuick() {
+    const user = this.user;
+    if (!user?.expires || user.expires <= Date.now())
+      throw Error("Sign in again to enable quick open.");
+    const expires = user.expires;
+    const key = await this.key!;
+    await db.transaction("rw", offline, async () => {
+      const data = await offline.get("offline");
+      if (!data || data.id !== user.id)
+        throw Error("Sign in again on this device.");
+      await offline.put({ ...data, quick: { key, expires } }, "offline");
+    });
   }
   async load(): Promise<State> {
     const state = empty();

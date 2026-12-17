@@ -165,15 +165,21 @@ export async function POST(req: NextRequest) {
           return fail("Incorrect email or password.", 401);
       }
       const value = token();
+      const expires = new Date(Date.now() + maxAge * 1000);
       if (session) await sessions.deleteOne({ _id: digest(session) });
       await sessions.insertOne({
         _id: digest(value),
         owner: user._id,
-        expires: new Date(Date.now() + maxAge * 1000),
+        expires,
       });
       return sessionCookie(
         reply({
-          user: { id: user._id, email: user.email, key: user.cacheKey },
+          user: {
+            id: user._id,
+            email: user.email,
+            key: user.cacheKey,
+            expires: expires.getTime(),
+          },
         }),
         value,
       );
@@ -190,10 +196,18 @@ export async function POST(req: NextRequest) {
         : fail("Please sign in again.", 401);
     const owner = login.owner;
     if (action === "session") {
-      const user = await users.findOne({ _id: owner });
+      const user = await users.findOne(
+        { _id: owner },
+        { projection: { email: 1, cacheKey: 1 } },
+      );
       return reply({
         user: user
-          ? { id: owner, email: user.email, key: user.cacheKey }
+          ? {
+              id: owner,
+              email: user.email,
+              key: user.cacheKey,
+              expires: login.expires.getTime(),
+            }
           : null,
       });
     }

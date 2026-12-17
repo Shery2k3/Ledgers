@@ -12,7 +12,13 @@ const app = next({ dev: false, hostname: "127.0.0.1" });
 let browser, server;
 try {
   await app.prepare();
-  server = http.createServer(app.getRequestHandler());
+  let slow = false;
+  const handler = app.getRequestHandler();
+  server = http.createServer((req, res) => {
+    if (slow && req.url === "/api/cloud")
+      setTimeout(() => handler(req, res), 5000);
+    else handler(req, res);
+  });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + server.address().port;
   browser = await chromium.launch({ channel: "chrome" });
@@ -73,13 +79,11 @@ try {
     '"Dec 01, 2026 12:00 AM",(+) Income,100,Opening Balance,Card,Opening',
     '"Dec 05, 2026 1:01 PM",(-) Expense,600,Social,Card,Chai',
   ];
-  await p
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "sample.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(csv.join("\n")),
-    });
+  await p.locator("input[type=file]").setInputFiles({
+    name: "sample.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv.join("\n")),
+  });
   await click(p, "Import 2 rows");
   await p.getByText("Migration complete").waitFor();
   await p.getByRole("button", { name: /Chai/ }).click();
@@ -109,6 +113,26 @@ try {
     .waitFor();
   await click(p, "Close");
   console.log("Local migration, precision, session reload and backup passed");
+  await settings(p);
+  const quick = p.getByLabel("Quick open on this device");
+  await quick.click();
+  await p.locator("input[type=checkbox]:checked:enabled").first().waitFor();
+  await click(p, "Close");
+  slow = true;
+  const start = Date.now();
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p
+    .getByText("−Rs 525", { exact: true })
+    .first()
+    .waitFor({ timeout: 3500 });
+  console.log("Quick open with 5s API delay:", Date.now() - start, "ms");
+  await p.locator("header").getByText("Synced").waitFor();
+  slow = false;
+  await p.context().setOffline(true);
+  await p.reload();
+  await p.getByText("−Rs 525", { exact: true }).first().waitFor();
+  await p.context().setOffline(false);
+  await p.locator("header").getByText("Synced").waitFor();
   const q = await profile();
   await enter(q, "second@example.test", true);
   assert.equal(await q.locator("h2").innerText(), "Rs 0");
@@ -135,7 +159,11 @@ try {
   await q.locator("header").getByText("Synced").waitFor();
   assert.equal(JSON.parse((await api(p, read)).data).entries.length, 2);
   await settings(q);
+  await q.getByLabel("Quick open on this device").click();
+  await q.locator("input[type=checkbox]:checked:enabled").first().waitFor();
   await click(q, "Sign out");
+  await q.getByLabel("Email").waitFor();
+  await q.reload();
   await q.getByLabel("Email").waitFor();
   assert.equal((await api(q, read)).code, 401);
   await enter(q, email, false, false, false);
