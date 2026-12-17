@@ -28,6 +28,12 @@ import {
   ChartPie,
 } from "lucide-react";
 import { Landscape } from "./landscape";
+import {
+  DeviceChoices,
+  usePreferences,
+  AccountPreferences,
+  CategoryList,
+} from "./preferences";
 import { Analytics } from "./analytics";
 
 import { Choice } from "./forms";
@@ -81,6 +87,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     [hidden, H] = useState(false),
     [undo, U] = useState<Book | null>(null),
     [archived, A] = useState(false);
+  const choices = usePreferences(vault, b);
   const dialog = useRef<HTMLDialogElement>(null),
     busy = useRef(false);
   useEffect(() => {
@@ -107,12 +114,14 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     restore = false,
     replacing = false,
     reset = false,
+    renamed?: string,
   ) {
     if (busy.current) return;
     busy.current = true;
     try {
       const updated = { ...normalizeImports(next), revision: b.revision + 1 };
       await vault.save(b.revision, updated, reset, replacing);
+      if (renamed) choices.rename(modal, edit, renamed);
       cloud.pending();
       set(updated);
       U(restore || reset ? null : b);
@@ -153,7 +162,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     (book) => save(book, false, true),
   );
 
-  if (ready === "Loading…") return <Launch />;
+  if (!choices.loaded || ready === "Loading…") return <Launch />;
   if (ready)
     return (
       <main>
@@ -161,7 +170,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         <button onClick={() => location.reload()}>Retry</button>
       </main>
     );
-  const accounts = Object.keys(b.accounts),
+  const accounts = choices.accounts,
     people = Object.keys(b.people);
   const totals = (p: string) => {
     const list = dues(b, p);
@@ -213,7 +222,12 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             ? people
             : b.categories;
       if (keys.some((x) => x !== edit && x.toLowerCase() === key.toLowerCase()))
-        throw Error("Name already in use.");
+        throw Error(
+          modal === "Category" &&
+            choices.deleted.some((c) => c.toLowerCase() === key.toLowerCase())
+            ? "Restore this category under Organize."
+            : "Name already in use.",
+        );
       if (modal === "Category") {
         const styles = { ...b.styles };
         if (edit) delete styles[edit];
@@ -221,35 +235,47 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
           icon: String(data.get("icon")),
           color: String(data.get("color")),
         };
-        return save({
-          ...b,
-          styles,
-          categories: edit
-            ? keys.map((x) => (x === edit ? key : x))
-            : [...keys, key],
-          entries: edit
-            ? b.entries.map((e) =>
-                e.category === edit ? { ...e, category: key } : e,
-              )
-            : b.entries,
-        });
+        return save(
+          {
+            ...b,
+            styles,
+            categories: edit
+              ? keys.map((x) => (x === edit ? key : x))
+              : [...keys, key],
+            entries: edit
+              ? b.entries.map((e) =>
+                  e.category === edit ? { ...e, category: key } : e,
+                )
+              : b.entries,
+          },
+          false,
+          false,
+          false,
+          key,
+        );
       }
       if (modal === "Person")
         return save({ ...b, people: { ...b.people, [key]: true } });
       const opening = parse(String(data.get("amount") || 0), true);
       const updated = { ...b.accounts, [key]: opening };
       if (edit && edit !== key) delete updated[edit];
-      save({
-        ...b,
-        accounts: updated,
-        entries: edit
-          ? b.entries.map((e) => ({
-              ...e,
-              account: e.account === edit ? key : e.account,
-              to: e.to === edit ? key : e.to,
-            }))
-          : b.entries,
-      });
+      save(
+        {
+          ...b,
+          accounts: updated,
+          entries: edit
+            ? b.entries.map((e) => ({
+                ...e,
+                account: e.account === edit ? key : e.account,
+                to: e.to === edit ? key : e.to,
+              }))
+            : b.entries,
+        },
+        false,
+        false,
+        false,
+        key,
+      );
     } catch (e) {
       alert(String(e));
     }
@@ -363,7 +389,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
   const props = { b, save };
   const [receivable, payable] = totals(friend);
   return (
-    <>
+    <DeviceChoices.Provider value={choices}>
       <header>
         <div>
           <b>
@@ -402,6 +428,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         </div>
       </header>
       <main>
+        {choices.warning && <aside role="alert">{choices.warning}</aside>}
         {location.hostname === "127.0.0.1" && location.port === "3002" && (
           <aside>
             Local review · Disposable accounts. Use sample data only.
@@ -695,22 +722,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
               <button className="link" onClick={() => manage("Account")}>
                 + Add account
               </button>
+              <AccountPreferences />
             </div>
-            <div className="card">
-              <h3>Categories</h3>
-              <div className="chips categoryList">
-                {b.categories.map((k) => (
-                  <button key={k} onClick={() => manage("Category", k)}>
-                    <Badge book={b} category={k} />
-                    {k}
-                    <Pencil />
-                  </button>
-                ))}
-                <button onClick={() => manage("Category")}>
-                  + Add category
-                </button>
-              </div>
-            </div>
+            <CategoryList book={b} edit={(c) => manage("Category", c)} />
           </section>
         )}
         {tab === 2 &&
@@ -1023,6 +1037,6 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
           </form>
         )}
       </dialog>
-    </>
+    </DeviceChoices.Provider>
   );
 }

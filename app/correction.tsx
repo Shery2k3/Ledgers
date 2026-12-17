@@ -1,3 +1,4 @@
+import { useChoices } from "./preferences";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Entry, correctImport, signedImport } from "./ledger";
@@ -5,6 +6,7 @@ import { Amount, Choice, Select, money, Props } from "./forms";
 import { CategoryPicker } from "./categories";
 import { When } from "./when";
 export function Correction({ b, old, save }: Props & { old: Entry }) {
+  const { accounts, categories } = useChoices();
   const original = signedImport(old);
   const [amount, setAmount] = useState(String(Math.abs(original) / 100));
   const [type, setType] = useState(original > 0 ? "Income" : "Expense");
@@ -47,12 +49,17 @@ export function Correction({ b, old, save }: Props & { old: Entry }) {
       <Choice value={type} set={setType} items={["Expense", "Income"]} />
       <Amount label="Amount (PKR)" value={amount} set={setAmount} />
       <div className="row paymentFields">
-        <CategoryPicker book={b} value={category} set={setCategory} />
+        <CategoryPicker
+          categories={categories}
+          book={b}
+          value={category}
+          set={setCategory}
+        />
         {!!old.cash && (
           <Select
             label="Account"
             value={account}
-            items={Object.keys(b.accounts)}
+            items={accounts}
             set={setAccount}
           />
         )}

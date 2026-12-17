@@ -1,3 +1,4 @@
+import { useChoices } from "./preferences";
 import { useState, useRef, useEffect } from "react";
 import { CategoryPicker } from "./categories";
 import { When } from "./when";
@@ -117,13 +118,13 @@ export function Add({
   old,
   initialKind = "Expense",
 }: Props & { friend?: string; old?: Entry; initialKind?: string }) {
-  const accounts = Object.keys(b.accounts);
+  const { accounts, categories } = useChoices();
   const [more, showMore] = useState(false);
   const [error, setError] = useState("");
   const amountInput = useRef<HTMLInputElement>(null);
-  const expenseCategory = useRef(old?.category || b.categories[0]);
+  const expenseCategory = useRef(old?.category || categories[0]);
   const incomeCategory = useRef(
-    b.categories.includes("Salary") ? "Salary" : b.categories[0],
+    categories.includes("Salary") ? "Salary" : categories[0],
   );
   useEffect(() => {
     if (window.matchMedia("(pointer:fine)").matches)
@@ -132,7 +133,7 @@ export function Add({
   const [kind, K] = useState(old?.kind || initialKind),
     [title, T] = useState(old?.title || ""),
     [date, D] = useState(old?.date || stamp()),
-    [category, C] = useState(old?.category || b.categories[0]),
+    [category, C] = useState(old?.category || categories[0]),
     [account, A] = useState(old?.account || accounts[0]),
     [to, B] = useState(old?.to || accounts[1] || accounts[0]);
   const [amount, M] = useState(
@@ -439,7 +440,12 @@ export function Add({
       )}
       <div className="row paymentFields">
         {(shared || expense || kind === "Income") && (
-          <CategoryPicker book={b} value={category} set={C} />
+          <CategoryPicker
+            categories={categories}
+            book={b}
+            value={category}
+            set={C}
+          />
         )}
         {!opening && kind !== "Friend paid" && (
           <Select label="Account" items={accounts} value={account} set={A} />
@@ -479,6 +485,7 @@ export function Payment({
   dir,
   old,
 }: Props & { p: string; id: string; dir: number; old?: Entry }) {
+  const { accounts } = useChoices();
   const base = old
     ? { ...b, entries: b.entries.filter((e) => e.id !== old.id) }
     : b;
@@ -486,7 +493,7 @@ export function Payment({
   const [ids, I] = useState(
       old ? Object.keys(old.payments!) : id ? [id] : rows.map((d) => d.e.id),
     ),
-    [account, A] = useState(old?.account || Object.keys(b.accounts)[0]);
+    [account, A] = useState(old?.account || accounts[0]);
   const [date, setDate] = useState(old?.date || stamp());
   const [error, setError] = useState("");
   const max = (keys: string[]) =>
@@ -539,12 +546,7 @@ export function Payment({
       </h3>
       <Amount value={value} set={V} />
       {!!dir && (
-        <Select
-          label="Account"
-          value={account}
-          set={A}
-          items={Object.keys(b.accounts)}
-        />
+        <Select label="Account" value={account} set={A} items={accounts} />
       )}
       <small>Selected {money(max(ids))} · Oldest first</small>
       {rows.map(({ e, left }) => {

@@ -168,6 +168,17 @@ export class Vault {
               ["encrypt", "decrypt"],
             );
   }
+  // Device preferences use the same per-user encryption, outside ledger state.
+  async packPreferences<T>(value: T) {
+    return this.key
+      ? { encrypted: await seal(await this.key, value) }
+      : { local: value };
+  }
+  async unpackPreferences<T>(row: { encrypted?: Box; local?: T }): Promise<T> {
+    if (this.key && row.encrypted) return unseal(await this.key, row.encrypted);
+    if (!this.key && row.local !== undefined) return row.local;
+    throw Error("Preferences do not match this ledger.");
+  }
   async enableQuick() {
     const user = this.user;
     if (!user?.expires || user.expires <= Date.now())

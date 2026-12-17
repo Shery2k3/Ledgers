@@ -163,11 +163,13 @@ export function CategoryFields({ book, edit }: { book: Book; edit: string }) {
   );
 }
 export function CategoryPicker({
+  categories,
   book,
   value,
   set,
 }: {
   book: Book;
+  categories: string[];
   value: string;
   set: (s: string) => void;
 }) {
@@ -187,7 +189,7 @@ export function CategoryPicker({
       </label>
       {open && (
         <div className="options">
-          {book.categories.map((c) => (
+          {categories.map((c) => (
             <button
               key={c}
               type="button"

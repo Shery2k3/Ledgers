@@ -1,3 +1,4 @@
+import { useChoices } from "./preferences";
 import { useState } from "react";
 import {
   balance,
@@ -14,8 +15,9 @@ import {
 } from "./ledger";
 import { Amount, Props, money } from "./forms";
 export function Importer({ b, save }: Props) {
+  const { accounts: preferred } = useChoices();
   const [combined, setCombined] = useState(false);
-  const [destination, setDestination] = useState("Card");
+  const [destination, setDestination] = useState(preferred[0]);
   const [rows, R] = useState<Row[]>([]),
     [mapping, M] = useState<Record<string, string>>({}),
     [wallets, W] = useState<Record<string, string>>({}),
@@ -60,7 +62,7 @@ export function Importer({ b, save }: Props) {
     (e) => e.source[3].trim().toLowerCase() === "transportation",
   ).length;
   const accountChoices = unique([
-    ...Object.keys(b.accounts),
+    ...preferred,
     ...accounts.filter((a) => !archive(a)),
   ]);
   const active = unique([
@@ -149,11 +151,7 @@ export function Importer({ b, save }: Props) {
                 isReconciliation(importCategory(r.fields[3] || "")),
               ),
             );
-            setDestination(
-              Object.hasOwn(b.accounts, "Card")
-                ? "Card"
-                : Object.keys(b.accounts)[0],
-            );
+            setDestination(preferred[0]);
             R(data);
             const names = unique(
               data

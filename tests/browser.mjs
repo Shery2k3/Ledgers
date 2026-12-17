@@ -26,6 +26,12 @@ try {
   await click("People");
   await page.getByRole("button", { name: /Tester/ }).click();
   await click("Settle");
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "Account", exact: true })
+      .inputValue(),
+    "Card",
+  );
   await fill("Amount", "200");
   await click("Record payment");
   await page.getByText("Net balance Rs 300").waitFor();

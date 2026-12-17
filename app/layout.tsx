@@ -1,6 +1,7 @@
 import "@fontsource-variable/outfit";
 import "./style.css";
 import "./polish.css";
+import "./planning.css";
 export const metadata = {
   title: "Ledgers",
   description: "Personal spending and shared bills",
