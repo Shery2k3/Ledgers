@@ -12,6 +12,7 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const shot = (name) => page.screenshot({ path: ".next/" + name + ".png" });
   await page.goto("http://127.0.0.1:3001");
+  await page.getByRole("button", { name: "Got it", exact: true }).click();
   await page.getByText("Available balance").waitFor();
   await shot("home-ux");
   await click("Add transaction");

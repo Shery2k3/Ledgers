@@ -1,0 +1,119 @@
+.personDetail {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: minmax(280px, 1fr) 2fr;
+  align-items: start;
+  gap: 20px;
+}
+.heading:has(+ .personDetail) h1 {
+  max-width: 100%;
+}
+.personSummary {
+  background:
+    radial-gradient(ellipse at top right, #183931, transparent 76%), #161c24;
+}
+.netAmount {
+  display: block;
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.03em;
+  margin: 4px 0;
+}
+.balanceActions,
+.statementOptions {
+  display: grid;
+  gap: 10px;
+}
+.balanceActions {
+  margin-top: 22px;
+}
+.balanceActions button strong {
+  margin-left: auto;
+  text-align: right;
+}
+.personLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 18px;
+}
+.personLinks .link {
+  padding: 6px 0;
+  color: #ccd6e2;
+}
+.personSwitch {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  gap: 24px;
+}
+.personSwitch button {
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 0 16px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+.personSwitch button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: currentColor;
+}
+.personList .line:last-child {
+  padding-bottom: 4px;
+}
+.personList .line > button {
+  padding: 9px 14px;
+}
+.personEmpty {
+  padding: 26px 0 8px;
+  justify-content: center;
+}
+.statementOptions label {
+  cursor: pointer;
+  gap: 14px;
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 550;
+  font-size: 15px;
+}
+.statementOptions input {
+  flex: none;
+  margin: 0;
+}
+.statementOptions small {
+  margin-top: 4px;
+}
+.statementOptions label:has(:checked) {
+  background: #192f2c;
+  border-color: #62bf9a;
+}
+@media (max-width: 840px) {
+  .personDetail {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .personSummary,
+  .personItems {
+    padding: 18px;
+  }
+  .balanceActions {
+    margin-top: 16px;
+  }
+  .personLinks {
+    margin-top: 14px;
+    padding-top: 8px;
+  }
+  .personList .line {
+    gap: 9px;
+  }
+  .personList .line > button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .personList .line > strong {
+    max-width: 40%;
+  }
+}

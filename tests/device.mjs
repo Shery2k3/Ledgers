@@ -19,6 +19,7 @@ try {
       if (r.status() >= 400) console.error(r.url(), r.status());
     });
     await page.goto(url);
+    await page.getByRole("button", { name: "Got it", exact: true }).click();
     await click("Settings");
     await page.getByText("Ready offline").waitFor();
     await click("Close");
@@ -55,6 +56,32 @@ try {
   await page.locator("dialog").waitFor({ state: "hidden" });
   await page.reload();
   await page.getByText("−Rs 782").first().waitFor();
+  for (const format of ["PDF", "CSV"]) {
+    await click("Export");
+    await page
+      .getByRole("combobox", { name: "Period" })
+      .selectOption("All time");
+    await page.getByRole("button", { name: new RegExp("^" + format) }).click();
+    assert.ok(
+      await page
+        .locator(".exportForm")
+        .evaluate((form) => form.scrollWidth <= form.clientWidth),
+    );
+    if (format === "PDF")
+      await page.screenshot({
+        path: ".next/transaction-export.png",
+        animations: "disabled",
+      });
+    const pending = page.waitForEvent("download");
+    await click("Download " + format);
+    const file = await pending;
+    assert.ok(file.suggestedFilename().endsWith("." + format.toLowerCase()));
+    const bytes = Buffer.concat(
+      await (await file.createReadStream()).toArray(),
+    );
+    if (format === "CSV") assert.match(bytes.toString(), /-782.00/);
+    else assert.equal(bytes.subarray(0, 5).toString(), "%PDF-");
+  }
   console.log(
     "Responsive widths and offline reload, entry and persistence passed",
   );

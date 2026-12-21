@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { publishChangelogs } from "./changelogs";
 import { MongoClient, MongoServerError } from "mongodb";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { validate } from "../../backup";
@@ -35,12 +36,16 @@ type Ledger = {
 };
 let client: MongoClient | undefined;
 let indexes: Promise<unknown> | undefined;
-async function store() {
+let published: Promise<void> | undefined;
+function database() {
   client ??= new MongoClient(process.env.MONGODB_URI!, {
     maxPoolSize: 8,
     serverSelectionTimeoutMS: 7000,
   });
-  const db = client.db("ledgers");
+  return client.db("ledgers");
+}
+async function store() {
+  const db = database();
   const users = db.collection<User>("users"),
     sessions = db.collection<Login>("sessions"),
     ledgers = db.collection<Ledger>("ledgers"),
@@ -99,6 +104,18 @@ export async function POST(req: NextRequest) {
     return action === "session"
       ? reply({ user: null })
       : fail("Cloud accounts are not configured on this server.", 503);
+  // Guest launches check the session too. Keep publication off the login and
+  // sync paths, and allow the next request to retry after a database outage.
+  if (!published)
+    after(async () => {
+      try {
+        published ??= publishChangelogs(database());
+        await published;
+      } catch {
+        published = undefined;
+        console.error("Could not publish Ledgers release notes.");
+      }
+    });
   const session = req.cookies.get(cookieName)?.value;
   if (!session && action === "session") return reply({ user: null });
   try {

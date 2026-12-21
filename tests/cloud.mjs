@@ -1,9 +1,12 @@
 import { MongoMemoryServer } from "mongodb-memory-server-core";
+import { MongoClient } from "mongodb";
+import releases from "../app/releases.json" with { type: "json" };
 import next from "next";
 import http from "node:http";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 const db = await MongoMemoryServer.create({
   instance: { ip: "127.0.0.1", launchTimeout: 90000 },
 });
@@ -14,7 +17,19 @@ try {
   await app.prepare();
   let slow = false;
   const handler = app.getRequestHandler();
+  const nextWorker = (await readFile("public/sw.js", "utf8")).replace(
+    'const version="',
+    'const version="next-',
+  );
+  let upgrade = false;
   server = http.createServer((req, res) => {
+    if (upgrade && req.url === "/sw.js") {
+      res.writeHead(200, {
+        "Content-Type": "text/javascript",
+        "Cache-Control": "no-store",
+      });
+      return res.end(nextWorker);
+    }
     if (slow && req.url === "/api/cloud")
       setTimeout(() => handler(req, res), 5000);
     else handler(req, res);
@@ -32,10 +47,23 @@ try {
     });
     p.setDefaultTimeout(16000);
     await p.goto(url);
+    await p.getByRole("button", { name: "Got it", exact: true }).click();
     await p.getByText("Available balance").waitFor();
     return p;
   }
   const p = await profile();
+  const mongo = new MongoClient(db.getUri());
+  try {
+    const notes = mongo.db("ledgers").collection("changelogs");
+    for (let i = 0; i < 50 && !(await notes.countDocuments()); i++)
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.deepEqual(await notes.findOne({ _id: releases[0].version }), {
+      _id: releases[0].version,
+      ...releases[0],
+    });
+  } finally {
+    await mongo.close();
+  }
   const click = (p, name) =>
     p.getByRole("button", { name, exact: true }).click();
   const settings = async (p) => {
@@ -113,16 +141,20 @@ try {
     .waitFor();
   await click(p, "Close");
   console.log("Local migration, precision, session reload and backup passed");
-  await settings(p);
+  await click(p, "Settings");
+  await p.getByLabel("Show paisa").check();
   const quick = p.getByLabel("Quick open on this device");
   await quick.click();
-  await p.locator("input[type=checkbox]:checked:enabled").first().waitFor();
+  await p.locator("#quickHelp").waitFor();
+  await p
+    .locator('input[aria-label="Quick open on this device"]:checked:enabled')
+    .waitFor();
   await click(p, "Close");
   slow = true;
   const start = Date.now();
   await p.reload({ waitUntil: "domcontentloaded" });
   await p
-    .getByText("−Rs 525", { exact: true })
+    .getByText("−Rs 525.25", { exact: true })
     .first()
     .waitFor({ timeout: 3500 });
   console.log("Quick open with 5s API delay:", Date.now() - start, "ms");
@@ -130,7 +162,7 @@ try {
   slow = false;
   await p.context().setOffline(true);
   await p.reload();
-  await p.getByText("−Rs 525", { exact: true }).first().waitFor();
+  await p.getByText("−Rs 525.25", { exact: true }).first().waitFor();
   await p.context().setOffline(false);
   await p.locator("header").getByText("Synced").waitFor();
   const q = await profile();
@@ -203,6 +235,42 @@ try {
   assert.equal((await api(p, read)).data, remote.data);
   console.log(
     "Offline encrypted unlock, concurrent update conflict and explicit cloud resolution passed",
+  );
+  // Install a second shell while a draft is open, then apply it with an
+  // offline, unsynced transaction and verify the eventual server record.
+  await click(p, "Add transaction");
+  await p.getByLabel("Amount (PKR)").fill("17.80");
+  upgrade = true;
+  await p.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.update();
+    const worker = reg.installing || reg.waiting;
+    if (!worker) throw Error("Missing update worker");
+    if (worker.state === "installing") {
+      await new Promise((resolve) =>
+        worker.addEventListener("statechange", resolve, { once: true }),
+      );
+    }
+    if (worker.state !== "installed" || reg.waiting !== worker)
+      throw Error("Update did not finish installing");
+  });
+  assert.equal(await p.getByLabel("Amount (PKR)").inputValue(), "17.80");
+  await p.context().setOffline(true);
+  await click(p, "Save transaction");
+  await p.locator("dialog").waitFor({ state: "hidden" });
+  await p.getByText("App update ready", { exact: true }).waitFor();
+  await click(p, "Later");
+  await click(p, "Settings");
+  await p.evaluate(() => localStorage.setItem("ledgers-last-release", "1.0.0"));
+  await Promise.all([p.waitForEvent("load"), click(p, "Update now")]);
+  await click(p, "Got it");
+  await p.getByText("−Rs 803.05", { exact: true }).first().waitFor();
+  await p.context().setOffline(false);
+  await p.locator("header").getByText("Synced").waitFor();
+  const synced = JSON.parse((await api(p, read)).data);
+  assert.equal(synced.entries.filter((e) => e.cash === -1780).length, 1);
+  console.log(
+    "Offline PWA update, draft, Quick open and subsequent sync passed",
   );
   assert.deepEqual(errors, []);
 } finally {

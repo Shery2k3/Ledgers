@@ -34,6 +34,7 @@ try {
   const shot = (name) => p.screenshot({ path: ".next/" + name + ".png" });
   const account = p.getByRole("combobox", { name: "Account", exact: true });
   await p.goto("http://127.0.0.1:" + (process.argv[2] || "3001"));
+  await p.getByRole("button", { name: "Got it", exact: true }).click();
   await click("Add transaction");
   assert.equal(await account.inputValue(), "Card");
   await click("Close");

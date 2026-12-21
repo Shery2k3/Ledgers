@@ -1,11 +1,12 @@
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import Dexie from "dexie";
-import type { Book } from "./ledger";
+import { formatMoney, type Book } from "./ledger";
 import type { Vault } from "./vault";
 import { Badge } from "./categories";
 import { ArrowUp, ArrowDown, Trash2, Pencil } from "lucide-react";
 
 type Preferences = {
+  showPaisa?: boolean;
   primary: string;
   order: string[];
   removed: string[];
@@ -95,6 +96,8 @@ export function usePreferences(vault: Vault, book: Book) {
     }
   }
   return {
+    showPaisa: !!prefs.showPaisa,
+    money: (n: number) => formatMoney(n, prefs.showPaisa),
     loaded,
     warning,
     accounts,

@@ -13,6 +13,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   FileUp,
+  FileDown,
   ChevronRight,
   ReceiptText,
   CreditCard,
@@ -27,6 +28,14 @@ import {
   Pencil,
   ChartPie,
 } from "lucide-react";
+import { Person, ExportStatement } from "./person";
+import { ExportTransactions } from "./exportTransactions";
+import {
+  checkRelease,
+  ReleaseNotes,
+  releaseTitle,
+  version,
+} from "./releaseNotes";
 import { Landscape } from "./landscape";
 import {
   DeviceChoices,
@@ -52,7 +61,7 @@ import {
   name,
   parse,
 } from "./ledger";
-import { Add, Payment, money } from "./forms";
+import { Add, Payment } from "./forms";
 import { Importer } from "./import";
 import { Backups, useInstall } from "./device";
 const tabs = ["Overview", "Activity", "People", "Accounts", "Analytics"];
@@ -72,7 +81,8 @@ export default function Page() {
   );
 }
 function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
-  const device = useInstall();
+  const busy = useRef(false);
+  const device = useInstall(busy);
   const [resetText, setResetText] = useState("");
   const [b, set] = useState(initial),
     [ready, R] = useState("Loading…"),
@@ -88,8 +98,14 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     [undo, U] = useState<Book | null>(null),
     [archived, A] = useState(false);
   const choices = usePreferences(vault, b);
-  const dialog = useRef<HTMLDialogElement>(null),
-    busy = useRef(false);
+  const { money } = choices;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const checkedRelease = useRef(false);
+  useEffect(() => {
+    if (ready || !choices.loaded || checkedRelease.current) return;
+    checkedRelease.current = true;
+    if (checkRelease()) M(releaseTitle);
+  }, [ready, choices.loaded]);
   useEffect(() => {
     vault
       .open()
@@ -160,6 +176,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     leave,
     ready,
     (book) => save(book, false, true),
+    money,
   );
 
   if (!choices.loaded || ready === "Loading…") return <Launch />;
@@ -387,10 +404,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     ));
   }
   const props = { b, save };
-  const [receivable, payable] = totals(friend);
   return (
     <DeviceChoices.Provider value={choices}>
-      <header>
+      <header inert={device.updating}>
         <div>
           <b>
             <img src="/mark.svg" alt="" /> Ledgers
@@ -427,14 +443,18 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
           </div>
         </div>
       </header>
-      <main>
+      <main inert={device.updating}>
+        {!modal && device.updateNotice}
         {choices.warning && <aside role="alert">{choices.warning}</aside>}
-        {location.hostname === "127.0.0.1" && location.port === "3002" && (
-          <aside>
-            Local review · Disposable accounts. Use sample data only.
-          </aside>
-        )}
-        <div className="row heading">
+        {location.hostname === "127.0.0.1" &&
+          ["3002", "3003", "3004", "3005"].includes(location.port) && (
+            <aside>
+              Local review · Disposable accounts. Use sample data only.
+            </aside>
+          )}
+        <div
+          className={tab === 0 ? "row heading overviewHeading" : "row heading"}
+        >
           <div>
             <small>
               {friend ? (
@@ -451,7 +471,22 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             </small>
             <h1>{friend || tabs[tab]}</h1>
           </div>
+          {tab === 0 && (
+            <button
+              className="exportAction"
+              onClick={() => M("Export transactions")}
+            >
+              <FileDown />
+              Export
+            </button>
+          )}
           <div className="quickActions">
+            {friend && (
+              <button onClick={() => M("Export PDF")}>
+                <FileDown />
+                Export PDF
+              </button>
+            )}
             <button
               className="primary"
               onClick={() => add(friend ? "Opening debt" : "Expense")}
@@ -751,68 +786,27 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
               </label>
             </div>
           ) : (
-            <section className="grid">
-              <div className="card">
-                <h3>Outstanding</h3>
-                {!receivable && !payable && <small>All settled</small>}
-                {dues(b, friend).map(({ e, left }) => (
-                  <div className="line" key={e.id}>
-                    <div>
-                      {e.title}
-                      <small>
-                        {day(e.date)} ·{" "}
-                        {fmt(Math.abs(e.debts[friend]) - Math.abs(left))} paid
-                      </small>
-                    </div>
-                    <strong>{fmt(left)}</strong>
-                    <button onClick={() => pay(Math.sign(left), e.id)}>
-                      Settle
-                    </button>
-                  </div>
-                ))}
-                <div className="chips">
-                  {!!receivable && (
-                    <button onClick={() => pay(1)}>
-                      Receive {fmt(receivable)}
-                    </button>
-                  )}
-                  {!!payable && (
-                    <button onClick={() => pay(-1)}>Pay {fmt(payable)}</button>
-                  )}
-                  {!!(receivable && payable) && (
-                    <button onClick={() => pay(0)}>Offset</button>
-                  )}
-                </div>
-                <h3>History</h3>
-                {activity(
-                  entries.filter(
-                    (e) =>
-                      Object.hasOwn(e.debts, friend) ||
-                      (e.archive &&
-                        (e.historyAccount ?? e.source?.[4]) ===
-                          "Debt " + friend),
-                  ),
-                )}
-              </div>
-              <div className="card stack">
-                <h3>Net balance {fmt(receivable - payable)}</h3>
-                <button onClick={() => add("Friend paid")}>
-                  They paid for me
-                </button>
-                {!b.people[friend] && (
-                  <button
-                    onClick={() =>
-                      save({ ...b, people: { ...b.people, [friend]: true } })
-                    }
-                  >
-                    Save as regular friend
-                  </button>
-                )}
-              </div>
-            </section>
+            <Person
+              key={friend}
+              book={b}
+              person={friend}
+              entries={entries}
+              fmt={fmt}
+              day={day}
+              pay={pay}
+              view={(key) => {
+                I(key);
+                M("Transaction");
+              }}
+              regular={() =>
+                save({ ...b, people: { ...b.people, [friend]: true } })
+              }
+              paid={() => add("Friend paid")}
+            />
           ))}
       </main>
       <dialog
+        inert={device.updating}
         ref={dialog}
         aria-labelledby="dialog-title"
         onCancel={() => M("")}
@@ -823,29 +817,80 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             <X />
           </button>
         </div>
+        {modal === releaseTitle && <ReleaseNotes close={() => M("")} />}
+        {modal === "Export transactions" && (
+          <ExportTransactions book={b} hidden={hidden} close={() => M("")} />
+        )}
+        {modal === "Export PDF" && (
+          <ExportStatement book={b} person={friend} close={() => M("")} />
+        )}
         {modal === "Settings" && (
-          <div className="stack settings">
-            <small>
-              {vault.user
-                ? "PKR · Signed in. Clearing browser storage can remove unsynced data."
-                : "PKR · Saved only in this browser. Clearing site data removes your ledger."}
-            </small>
-            <button onClick={() => M("Account & sync")}>
-              <Cloud />
-              {vault.user ? "Account & sync" : "Sign in or create account"}
-            </button>
-            <button onClick={() => M("Backup & restore")}>
-              <HardDriveDownload /> Backup &amp; restore
-            </button>
-            <button onClick={() => go(3)}>
-              <Wallet /> Accounts and categories
-            </button>
-            {!b.imported && (
-              <button onClick={() => M("MyMoney setup")}>
-                <FileUp /> Import MyMoney CSV
+          <div className="settings">
+            <div className="settingGroup">
+              {cloud.quickControl || (
+                <div className="settingToggle">
+                  <span>
+                    Quick open
+                    <small>
+                      Device ledgers open immediately. Sign in to manage quick
+                      open for a synced ledger.
+                    </small>
+                  </span>
+                  <strong className="green">Automatic</strong>
+                </div>
+              )}
+              <label className="settingToggle">
+                <span>
+                  Show paisa
+                  <small id="paisaHelp">
+                    {choices.showPaisa
+                      ? "Two decimal places, e.g. Rs 125.80"
+                      : "Rounded to whole rupees, e.g. Rs 126"}
+                  </small>
+                </span>
+                <input
+                  type="checkbox"
+                  className="settingSwitch"
+                  aria-label="Show paisa"
+                  aria-describedby="paisaHelp"
+                  checked={choices.showPaisa}
+                  onChange={(e) =>
+                    choices.update({ showPaisa: e.target.checked })
+                  }
+                />
+              </label>
+            </div>
+            <div className="settingGroup">
+              <button onClick={() => M("Account & sync")}>
+                <Cloud />
+                {vault.user ? "Account & sync" : "Sign in or create account"}
+                <ChevronRight />
               </button>
-            )}
-            {device.panel}
+              <button onClick={() => go(3)}>
+                <Wallet /> Accounts and categories <ChevronRight />
+              </button>
+              <button onClick={() => M("Backup & restore")}>
+                <HardDriveDownload /> Backup &amp; restore <ChevronRight />
+              </button>
+              {!b.imported && (
+                <button onClick={() => M("MyMoney setup")}>
+                  <FileUp /> Import MyMoney CSV <ChevronRight />
+                </button>
+              )}
+              <button onClick={() => M(releaseTitle)}>
+                <ReceiptText /> {releaseTitle}{" "}
+                <small className="releaseVersion">v{version}</small>
+                <ChevronRight />
+              </button>
+            </div>
+            <section>
+              {device.panel}
+              <small>
+                {vault.user
+                  ? "Clearing browser storage can remove unsynced data."
+                  : "Saved only in this browser. Clearing site data removes your ledger."}
+              </small>
+            </section>
             <button
               className="red"
               onClick={() => {
@@ -857,7 +902,8 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             </button>
           </div>
         )}
-        {modal === "Account & sync" && (cloud.panel || <Access local={b} />)}
+        {modal === "Account & sync" &&
+          (cloud.panel || <Access local={b} money={money} />)}
         {modal === "Reset data" && (
           <div className="stack">
             <strong>

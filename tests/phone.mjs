@@ -14,6 +14,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   await page.goto("http://127.0.0.1:3001");
+  await page.getByRole("button", { name: "Got it", exact: true }).click();
   await page.getByRole("button", { name: /Import MyMoney/ }).click();
   const csv = [
     "TIME,TYPE,AMOUNT,CATEGORY,ACCOUNT,NOTES",
@@ -23,13 +24,11 @@ try {
     '"Dec 11, 2026 1:01 PM",(-) Expense,190.00,Food,Card,Lunch',
     '"Dec 15, 2026 1:01 PM",(-) Expense,110,Food,Card,Snacks',
   ];
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "test.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(csv.join("\n")),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "test.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv.join("\n")),
+  });
   await click("Import 5 rows");
   await page.getByText("Migration complete").waitFor();
   assert.equal(await page.locator("h2").innerText(), "Rs 2,112");
@@ -60,7 +59,10 @@ try {
   assert.equal(await page.locator(".bars button").count(), 7);
   await page.getByRole("button", { name: /^Tue Rs 110$/ }).click();
   await page.locator(".point").click();
-  await page.locator(".timeline .line").getByText(/Snacks/).waitFor();
+  await page
+    .locator(".timeline .line")
+    .getByText(/Snacks/)
+    .waitFor();
   await click("By weekday");
   assert.equal(await page.locator(".point").count(), 0);
   await page.locator(".bars button").last().click();

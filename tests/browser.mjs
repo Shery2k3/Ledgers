@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -12,9 +13,26 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   const fill = (s, n) => page.getByLabel(s).fill(n);
-  await page.goto("http://127.0.0.1:3001");
+  await page.goto(process.env.LEDGERS_TEST_URL || "http://127.0.0.1:3001");
+  await page.getByRole("button", { name: "Got it", exact: true }).click();
   await page.getByText("Available balance").waitFor();
   await page.screenshot({ path: ".next/mobile.png", fullPage: true });
+  await click("Settings");
+  await page.getByRole("button", { name: /What’s new/ }).click();
+  await click("Got it");
+  await page.evaluate(() =>
+    localStorage.setItem("ledgers-last-release", "0.9.0"),
+  );
+  await page.reload();
+  await page.getByRole("heading", { name: "What’s new" }).waitFor();
+  await page.screenshot({
+    path: ".next/release-mobile.png",
+    animations: "disabled",
+  });
+  await click("Got it");
+  await page.reload();
+  await page.getByText("Available balance").waitFor();
+  await page.locator("dialog").waitFor({ state: "hidden" });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: ".next/desktop.png" });
   await click("Split a bill");
@@ -34,20 +52,47 @@ try {
   );
   await fill("Amount", "200");
   await click("Record payment");
-  await page.getByText("Net balance Rs 300").waitFor();
+  await page
+    .locator(".personDetail .netAmount")
+    .filter({ hasText: "Rs 300" })
+    .waitFor();
+  for (const history of [false, true]) {
+    await click("Export PDF");
+    assert.ok(await page.getByLabel(/Outstanding only/).isChecked());
+    if (history) await page.getByLabel(/Include history/).check();
+    const pending = page.waitForEvent("download");
+    await click("Download PDF");
+    const file = await pending;
+    assert.match(
+      file.suggestedFilename(),
+      history ? /Tester-history/ : /Tester-outstanding/,
+    );
+    const bytes = await (await file.createReadStream()).toArray();
+    assert.equal(
+      (await PDFDocument.load(Buffer.concat(bytes))).getPageCount(),
+      1,
+    );
+  }
+  await click("History");
   await page.getByRole("button", { name: /Tester paid you/ }).click();
   await click("Edit");
   await fill("Amount", "240");
   await click("Save changes");
-  await page.getByText("Net balance Rs 260").waitFor();
-  await page.getByRole("button", { name: /Food.*Mine/ }).click();
+  await page
+    .locator(".personDetail .netAmount")
+    .filter({ hasText: "Rs 260" })
+    .waitFor();
+  await page.getByRole("button", { name: /Food.*They owed/ }).click();
   await click("Edit");
   await page.getByLabel("Tester", { exact: true }).fill("100");
   await click("Save transaction");
   await page.locator("dialog").getByRole("alert").waitFor();
   await page.getByLabel("Tester", { exact: true }).fill("540");
   await click("Save transaction");
-  await page.getByText("Net balance Rs 300").waitFor();
+  await page
+    .locator(".personDetail .netAmount")
+    .filter({ hasText: "Rs 300" })
+    .waitFor();
   await page.reload();
   await page.getByText("−Rs 800").first().waitFor();
   console.log("Shared expense, partial repayment and reload passed");

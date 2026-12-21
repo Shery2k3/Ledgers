@@ -2,11 +2,11 @@ import { useChoices } from "./preferences";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Entry, correctImport, signedImport } from "./ledger";
-import { Amount, Choice, Select, money, Props } from "./forms";
+import { Amount, Choice, Select, Props } from "./forms";
 import { CategoryPicker } from "./categories";
 import { When } from "./when";
 export function Correction({ b, old, save }: Props & { old: Entry }) {
-  const { accounts, categories } = useChoices();
+  const { accounts, categories, money } = useChoices();
   const original = signedImport(old);
   const [amount, setAmount] = useState(String(Math.abs(original) / 100));
   const [type, setType] = useState(original > 0 ? "Income" : "Expense");

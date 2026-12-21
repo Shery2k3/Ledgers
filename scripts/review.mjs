@@ -4,7 +4,7 @@ import next from "next";
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 const hostname = "127.0.0.1",
-  port = 3002;
+  port = Number(process.env.LEDGERS_REVIEW_PORT || 3002);
 const password = randomUUID();
 const db = await MongoMemoryServer.create({
   instance: { ip: hostname, launchTimeout: 90000 },
@@ -19,7 +19,7 @@ try {
   await app.prepare();
   const server = http.createServer(app.getRequestHandler());
   server.listen(port, hostname, () =>
-    console.log("Disposable Ledgers review at http://127.0.0.1:3002"),
+    console.log("Disposable Ledgers review at http://127.0.0.1:" + port),
   );
   async function shutdown() {
     server.closeAllConnections();

@@ -28,7 +28,7 @@ Run `npm run test:cloud` after a build for the temporary MongoDB and Chrome inte
 
 1. Use a dedicated Atlas database user with readWrite only on the ledgers database. Replace any credentials previously shared. Use the Atlas driver connection string with a URL-encoded password and the appropriate authentication source. The API selects ledgers explicitly. Allow only trusted server egress addresses in Atlas Network Access. See [Vercel static egress](https://vercel.com/docs/networking/static-ips) for available options.
 2. Add MONGODB_URI as a sensitive server environment variable in the Vercel project for Production. Use an independent database for development or preview deployments. Keep credentials out of Git and client-side variables. No OAuth provider or signing secret is required.
-3. Deploy the full Next.js application with npm run build. Keep the same HTTPS origin. A static folder alone does not include /api/cloud. After updating, close all old tabs and reopen online. Verify a throwaway account before moving financial records.
+3. Deploy the full Next.js application with npm run build. Keep the same HTTPS origin. A static folder alone does not include /api/cloud. Let the new app download online. See the update instructions below. Verify a throwaway account before moving financial records.
 
 ## Preserve existing data
 
@@ -44,7 +44,7 @@ Use the full HTTPS deployment above for sign-in. For device-only operation, `nod
 
 On Android open the HTTPS site in Chrome, then use Add to Home screen and Install. On iPhone use Safari, Share, Add to Home Screen and Open as Web App. Open the installed app while connected and check Settings for Ready offline. Test reopening in airplane mode.
 
-On a private device, enable **Settings → Account & sync → Quick open on this device** after the first sync. This saves a non-exportable decryption key in IndexedDB alongside the encrypted cache. Anyone using that browser profile can open the last saved ledger without a password. The app checks the local expiry at launch and verifies the account during background sync. An offline device cannot detect remote session revocation until it reconnects. Turning off Quick open removes the saved key. Sign-out clears both quick and password-based offline access. Enable it again after signing in to a new session.
+On a private device, enable **Settings → Quick open** after the first sync. This saves a non-exportable decryption key in IndexedDB alongside the encrypted cache. Anyone using that browser profile can open the last saved ledger without a password. The app checks the local expiry at launch and verifies the account during background sync. An offline device cannot detect remote session revocation until it reconnects. Turning off Quick open removes the saved key. Sign-out clears both quick and password-based offline access. Enable it again after signing in to a new session.
 
 ## Backup and restore
 
@@ -67,13 +67,33 @@ To start again, download a portable backup before using Settings → Reset data.
 
 ## Accounting
 
-Read-only amounts round to the nearest rupee. Editors and backups retain paisa precision. Imported Social entries map to Tea on load and import, while manual Social entries keep their category.
+Read-only amounts round to the nearest rupee by default. Enable **Settings > Show paisa** for two decimal places. This preference applies to the current account or guest ledger on this device. Editors, backups, synced records and statements retain paisa precision in either mode. Imported Social entries map to Tea on load and import, while manual Social entries keep their category.
 
 In Activity, filter by Imported or Archived, open an entry and select Edit. The original CSV row remains available for reference. A correction preserves the original import method. Archived rows stay outside personal reports until explicitly reclassified. Shared bills cannot be edited below amounts already settled. Editing a payment reapplies its amount to the selected debts oldest first.
 
 Analytics shows period totals and an interactive trend. The trend category selector scopes the chart and highlights. The category distribution below always shows the whole period. Comparisons use the immediately preceding equal number of days, using elapsed days for a period still in progress.
 
 Amounts use integer paisa. Available cash equals account openings plus cash movements, including both sides of transfers. A shared bill records the full payment, personal share and individual amounts due. Friend paid records your personal share and a payable. Settlements allocate to selected items oldest first. Delete a linked repayment before changing the underlying share.
+
+## Installed app updates
+
+The first upgrade from the older app activates the new service worker after all assets are cached. An open window keeps running until its next reload or launch. In v1.1.0 and later the app checks on launch, resume, reconnect and hourly while visible. Choose Update now when the banner appears, or Later and return to Settings. Only the window requesting an update reloads. Save drafts first. Another open window can refresh when ready. The update replaces app assets only. Saved local ledgers, encrypted caches, pending edits and backups stay in IndexedDB. Never uninstall or clear site data to update.
+
+## Transaction exports
+
+On Overview, choose Export. Both dates are inclusive. Filter by account, spending or income. Archive rows are opt-in. Turn off descriptions to omit entry titles. Account and category names can still appear. Both PDF and CSV downloads are unencrypted and include exact amounts. The full amount differs from personal spending for shared bills. Transfers affect cash only when a single account is selected. CSV includes separate signed cash and net receivable changes. These files are for reporting, not restoration.
+
+## Personal statements
+
+Open People, select a person and choose Export PDF. Outstanding only lists remaining amounts. Include history adds original shares, repayments and offsets, with matching archived imports in a separate section. The PDF uses the recipient’s perspective and shows exact PKR amounts, including paisa. On a shared bill it shows only that person’s share.
+
+The download is created on the device and is unencrypted. Review descriptions and any archived notes before sharing. Hiding amounts on screen does not redact the PDF.
+
+## Releases
+
+Use `npm version patch --no-git-tag-version` (or minor/major) and prepend a dated entry to `app/releases.json`. Keep previously published entries intact. Run `npm test` before building. Release notes appear once per version per browser storage area, including on the first launch. Open Settings → What’s new or visit `/#whats-new` to review the current notes offline.
+
+On the first cloud API request with `MONGODB_URI` configured, the server publishes bundled releases to `ledgers.changelogs` after responding. Each version is the document ID. Inserts are idempotent and never replace past releases. Failed publication retries on a subsequent request. Notes contain no user records. Static builds use the bundled changelog only.
 
 ## Checks
 

@@ -9,9 +9,7 @@ const expected = rows.reduce(
     total + parse(f[2]) * (f[1] === "(+) Income" ? 1 : -1),
   0,
 );
-const formatted =
-  "Rs " +
-  Math.round(expected / 100).toLocaleString("en-US");
+const formatted = "Rs " + Math.round(expected / 100).toLocaleString("en-US");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({
@@ -24,6 +22,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   await page.goto("http://127.0.0.1:3001");
+  await page.getByRole("button", { name: "Got it", exact: true }).click();
   async function preview() {
     await page.getByRole("button", { name: /Import MyMoney/ }).click();
     await page.locator("input[type=file]").setInputFiles(file);

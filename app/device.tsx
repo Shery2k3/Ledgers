@@ -1,14 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Download, History, HardDrive, WifiOff } from "lucide-react";
 import { Book, balance, sum, stamp } from "./ledger";
 import { pack, unpack, validate } from "./backup";
-import { money } from "./forms";
+import { useChoices } from "./preferences";
 
 type Prompt = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
 };
-export function useInstall() {
+export function useInstall(saving: { current: boolean }) {
+  const [waiting, setWaiting] = useState<ServiceWorker>();
+  const [changed, setChanged] = useState(false);
+  const [deferred, defer] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const requested = useRef(false);
+  const [failed, setFailed] = useState(false);
+  function update() {
+    if (saving.current) return;
+    if (changed || waiting?.state === "activated") return location.reload();
+    if (!waiting || requested.current) return;
+    requested.current = true;
+    setUpdating(true);
+    setFailed(false);
+    function retry() {
+      requested.current = false;
+      setUpdating(false);
+      setFailed(true);
+    }
+    try {
+      waiting.postMessage("ACTIVATE_UPDATE");
+      setTimeout(retry, 12000);
+    } catch {
+      retry();
+    }
+  }
   const [online, setOnline] = useState(true),
     [status, setStatus] = useState("Preparing offline access…"),
     [prompt, setPrompt] = useState<Prompt>(),
@@ -39,34 +64,89 @@ export function useInstall() {
     window.addEventListener("offline", connection);
     window.addEventListener("beforeinstallprompt", offer);
     window.addEventListener("appinstalled", done);
+    let disposed = false;
+    let registration: ServiceWorkerRegistration | undefined;
+    let installing: ServiceWorker | null = null;
+    const initial = navigator.serviceWorker?.controller;
+    function activated() {
+      if (requested.current) return location.reload();
+      if (initial && navigator.serviceWorker.controller !== initial) {
+        setChanged(true);
+        setStatus("Update installed. Refresh when ready.");
+      }
+    }
+    function refresh() {
+      if (!registration || disposed) return;
+      const { waiting, active, installing } = registration;
+      if (waiting && active && waiting.state === "installed") {
+        setWaiting(waiting);
+        setStatus("App update ready");
+      } else if (active) setStatus("Ready offline");
+      else if (!installing)
+        setStatus("Offline setup failed. Reload while online.");
+    }
+    function stateChanged() {
+      refresh();
+      // A worker may finish installing before the registration publishes its
+      // waiting reference. Read the settled state on the next task too.
+      if (installing?.state === "installed") setTimeout(refresh, 0);
+    }
+    function track() {
+      installing?.removeEventListener("statechange", stateChanged);
+      installing = registration?.installing ?? null;
+      installing?.addEventListener("statechange", stateChanged);
+      refresh();
+    }
+    function check() {
+      refresh();
+      if (
+        !document.hidden &&
+        navigator.onLine &&
+        registration &&
+        !registration.installing &&
+        !registration.waiting
+      )
+        void registration.update().catch(() => {});
+    }
     if (process.env.NODE_ENV !== "production")
       setStatus("Offline access requires a production build.");
     else if (!("serviceWorker" in navigator))
       setStatus("Open the app over HTTPS for offline access.");
     else {
+      navigator.serviceWorker.addEventListener("controllerchange", activated);
+      function watch(reg: ServiceWorkerRegistration) {
+        if (disposed) return;
+        registration = reg;
+        reg.addEventListener("updatefound", track);
+        track();
+      }
+      // Offline launches already have a registration, even if a network
+      // check for sw.js fails. Keep listening to that worker on reconnect.
+      navigator.serviceWorker.ready.then(watch);
       navigator.serviceWorker
         .register("/sw.js", { updateViaCache: "none" })
-        .then((reg) => {
-          function refresh() {
-            if (reg.waiting && reg.active)
-              setStatus("Update ready. Close all Ledgers windows and reopen.");
-            else if (reg.active) setStatus("Ready offline");
-            else if (!reg.installing)
-              setStatus("Offline setup failed. Reload while online.");
-          }
-          function track() {
-            reg.installing?.addEventListener("statechange", refresh);
-            refresh();
-          }
-          reg.addEventListener("updatefound", track);
-          track();
-          navigator.serviceWorker.ready.then(refresh);
-        })
-        .catch(() =>
-          setStatus("Unable to prepare offline access. Reload while online."),
-        );
+        .then(watch)
+        .catch(() => {
+          if (!disposed && !registration)
+            setStatus("Unable to prepare offline access. Reload while online.");
+        });
     }
+    window.addEventListener("offline", refresh);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
+    const timer = setInterval(check, 60 * 60 * 1000);
     return () => {
+      disposed = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("online", check);
+      window.removeEventListener("offline", refresh);
+      installing?.removeEventListener("statechange", stateChanged);
+      registration?.removeEventListener("updatefound", track);
+      navigator.serviceWorker?.removeEventListener(
+        "controllerchange",
+        activated,
+      );
       window.removeEventListener("online", connection);
       window.removeEventListener("offline", connection);
       window.removeEventListener("beforeinstallprompt", offer);
@@ -75,18 +155,44 @@ export function useInstall() {
   }, []);
   return {
     online,
+    updating,
+    updateNotice: (waiting || changed) && !deferred && (
+      <aside className="updateNotice" role="status">
+        <div>
+          <strong>{failed ? "Update interrupted" : "App update ready"}</strong>
+          <small>
+            {failed
+              ? "Reconnect and try again."
+              : "Saved entries stay on this device, even before sync."}
+          </small>
+        </div>
+        <button
+          className="link"
+          disabled={updating}
+          onClick={() => defer(true)}
+        >
+          Later
+        </button>
+        <button className="primary" disabled={updating} onClick={update}>
+          {updating ? "Updating…" : changed ? "Refresh now" : "Update now"}
+        </button>
+      </aside>
+    ),
     panel: (
       <section className="stack">
         <small>
           <WifiOff />
           {status}
         </small>
+        {(waiting || changed) && (
+          <button className="primary" disabled={updating} onClick={update}>
+            {updating ? "Updating…" : changed ? "Refresh now" : "Update now"}
+          </button>
+        )}
         {standalone ? (
           <small>Running as an installed app</small>
         ) : (
-          <small>
-            Running in a browser tab.
-          </small>
+          <small>Running in a browser tab.</small>
         )}
         {installNote && <small role="status">{installNote}</small>}
         {!standalone &&
@@ -132,6 +238,7 @@ type Props = {
   restore: (next: Book) => void;
 };
 export function Backups({ book, load, capture, restore }: Props) {
+  const { money } = useChoices();
   const [items, setItems] = useState<Snapshot[]>([]),
     [password, setPassword] = useState(""),
     [pending, setPending] = useState<Book>(),

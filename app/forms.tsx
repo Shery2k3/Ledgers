@@ -35,10 +35,6 @@ const otherKinds = [
   ["Opening debt", "They already owe you money", HandCoins],
   ["I owe", "You already owe them money", BookOpen],
 ] as const;
-export const money = (n: number) =>
-  (n <= -50 ? "−" : "") +
-  "Rs " +
-  Math.round(Math.abs(n) / 100).toLocaleString("en-US");
 export type Props = { b: Book; save: (b: Book) => void };
 export function Amount({
   label = "Amount",
@@ -118,7 +114,7 @@ export function Add({
   old,
   initialKind = "Expense",
 }: Props & { friend?: string; old?: Entry; initialKind?: string }) {
-  const { accounts, categories } = useChoices();
+  const { accounts, categories, money } = useChoices();
   const [more, showMore] = useState(false);
   const [error, setError] = useState("");
   const amountInput = useRef<HTMLInputElement>(null);
@@ -485,7 +481,7 @@ export function Payment({
   dir,
   old,
 }: Props & { p: string; id: string; dir: number; old?: Entry }) {
-  const { accounts } = useChoices();
+  const { accounts, money } = useChoices();
   const base = old
     ? { ...b, entries: b.entries.filter((e) => e.id !== old.id) }
     : b;

@@ -1,0 +1,24 @@
+[
+  {
+    "version": "1.1.0",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "title": "Export your transactions",
+        "detail": "Choose Export on Overview for a date range, account or spending report. Download a PDF or CSV."
+      },
+      {
+        "title": "Share a debt statement",
+        "detail": "See outstanding items and history separately in People. Export a PDF with or without past payments."
+      },
+      {
+        "title": "See every paisa",
+        "detail": "Show two decimal places in Settings. Quick open for signed-in accounts is now at the top."
+      },
+      {
+        "title": "Update from inside Ledgers",
+        "detail": "When an update is ready, tap Update now or come back later. Find these notes again in Settings."
+      }
+    ]
+  }
+]

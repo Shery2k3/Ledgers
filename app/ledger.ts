@@ -47,6 +47,14 @@ export const initial: Book = {
 };
 export const unique = (items: string[]) => Array.from(new Set(items));
 export const sum = (a: number[]) => a.reduce((n, x) => n + x, 0);
+const whole = new Intl.NumberFormat("en-US");
+export function formatMoney(paisa: number, precise = false) {
+  const amount = Math.abs(paisa);
+  const rupees = precise ? Math.floor(amount / 100) : Math.round(amount / 100);
+  const fraction = precise ? "." + String(amount % 100).padStart(2, "0") : "";
+  const sign = paisa < 0 && (precise || rupees) ? "\u2212" : "";
+  return sign + "Rs " + whole.format(rupees) + fraction;
+}
 export function parse(s: string, signed = false) {
   if (!/^-?\d{1,11}(\.\d{1,2})?$/.test(s.trim()))
     throw Error("Enter an amount with up to two decimal places.");

@@ -1,4 +1,5 @@
 node_modules/
+.local-mongo/
 .next/
 *.csv
 .env*

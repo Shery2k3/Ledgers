@@ -13,9 +13,9 @@ import {
   parse,
   sum,
 } from "./ledger";
-import { Amount, Props, money } from "./forms";
+import { Amount, Props } from "./forms";
 export function Importer({ b, save }: Props) {
-  const { accounts: preferred } = useChoices();
+  const { accounts: preferred, money } = useChoices();
   const [combined, setCombined] = useState(false);
   const [destination, setDestination] = useState(preferred[0]);
   const [rows, R] = useState<Row[]>([]),

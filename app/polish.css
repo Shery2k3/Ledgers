@@ -419,20 +419,227 @@ label.trendFilter select {
 .summary .ring {
   margin-top: 0;
 }
-.settings > button {
-  justify-content: start;
+.overviewHeading .exportAction {
+  background: transparent;
+  border-color: #3a4959;
+  min-height: 46px;
+}
+.exportForm,
+.exportForm fieldset {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.exportPair {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+.exportForm :is(input[type="date"], select) {
+  width: 100%;
+  padding-inline: 9px;
+  min-height: 46px;
+}
+.exportForm .check input {
+  margin: 0;
+  flex: none;
+}
+.exportFormat button {
+  flex-direction: column;
+  gap: 2px;
+  background: transparent;
+  border-color: #3a4959;
+}
+.exportFormat button[aria-pressed="true"] {
+  background: #192f2c;
+  color: var(--mint);
+  border-color: #62bf9a;
+}
+.exportForm [role="status"] {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.exportForm [role="status"] strong + small {
+  margin-top: 4px;
+}
+.updateNotice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.updateNotice > div {
+  flex: 1 1 240px;
+}
+.updateNotice small {
+  margin-top: 3px;
+  color: #c2d8d1;
+}
+@media (max-width: 700px) {
+  .heading.overviewHeading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+  .overviewHeading .quickActions {
+    grid-column: 1/-1;
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .overviewHeading .exportAction {
+    min-height: 44px;
+  }
+  .updateNotice > div {
+    flex-basis: 100%;
+  }
+  .updateNotice > button {
+    flex: 1;
+  }
+  .exportPair {
+    gap: 8px;
+  }
+  .exportForm :is(input[type="date"], select) {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
+.releaseNotes > .row {
+  margin-bottom: 6px;
+}
+.releaseNotes article small {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.releaseNotes > button {
+  width: 100%;
+  margin-top: 10px;
+}
+.settingGroup .releaseVersion {
+  margin-left: auto;
+}
+.settingGroup > button .releaseVersion + svg:last-child {
+  margin-left: 0;
+}
+.settings {
+  display: grid;
+  grid-auto-flow: dense;
+  gap: 16px;
+}
+.settingGroup {
+  background: #101720;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.settingGroup > * + * {
+  border-top: 1px solid var(--border);
+}
+.settingGroup > button,
+.settingToggle {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 12px;
+  color: #f5f6fa;
+  width: 100%;
+  padding: 15px 16px;
+  font-size: 15px;
+  font-weight: 520;
+  text-align: left;
+  background: transparent;
+  border-radius: 0;
+  cursor: pointer;
+  justify-content: flex-start;
+}
+.settingGroup > button:focus-visible {
+  outline-offset: -3px;
+}
+.settingGroup > button svg:first-child {
+  color: var(--mint);
+}
+.settingGroup > button svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  width: 16px;
+}
+.settingToggle {
+  justify-content: space-between;
+  gap: 18px;
+}
+div.settingToggle {
+  cursor: default;
+}
+.settingToggle strong {
+  font-size: 13px;
+  flex: none;
+}
+.settingToggle small {
+  margin-top: 4px;
+}
+.settingSwitch {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  flex: none;
+  padding: 3px;
+  margin: 0;
+  border: 0;
+  background: #495768;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.settingSwitch::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+}
+.settingSwitch:checked {
+  background: var(--mint);
+}
+.settingSwitch:checked::before {
+  transform: translateX(18px);
+  background: #10231b;
+}
+.settingSwitch:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.settingSwitch:disabled {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settingSwitch::before {
+    transition: transform 0.18s ease-out;
+  }
+  .settingSwitch {
+    transition: background-color 0.18s ease;
+  }
 }
 .settings > button.red {
   background: transparent;
-  border-color: #51373a;
-  justify-content: center;
+  justify-self: center;
+  padding: 8px 14px;
+}
+.settings > section,
+.settings > section .stack {
+  display: grid;
+  gap: 7px;
 }
 .settings > section {
-  padding: 14px;
-  border-radius: 12px;
-  background: #10161e;
-  gap: 9px;
+  padding: 0 4px;
+}
+.cloud .settingToggle {
+  padding: 0;
+}
+.settings > .settingGroup [role="alert"] {
+  padding: 0 16px 14px;
 }
 dialog {
   box-shadow: 0 20px 80px #0006;

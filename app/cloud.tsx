@@ -11,9 +11,8 @@ import {
   Vault,
   type User,
 } from "./vault";
-import { Book, balance, sum } from "./ledger";
+import { Book, balance, sum, formatMoney } from "./ledger";
 import { validate } from "./backup";
-import { money } from "./forms";
 
 const message = (e: unknown) =>
   e instanceof Error ? e.message : "Could not reach the server.";
@@ -104,9 +103,11 @@ export function Gate({
 }
 export function Access({
   local,
+  money = formatMoney,
   connected,
 }: {
   local?: Book;
+  money?: (n: number) => string;
   connected?: (v: Vault) => void;
 }) {
   const [email, E] = useState(""),
@@ -255,6 +256,7 @@ export function useCloud(
   leave: () => void,
   ready: string,
   restore: (book: Book) => void,
+  money: (n: number) => string,
 ) {
   const [status, S] = useState("Checking"),
     [info, I] = useState(""),
@@ -264,6 +266,7 @@ export function useCloud(
   const lock = useRef(false);
   const user = vault.user;
   const [quick, setQuick] = useState(typeof user?.key === "object");
+  const [quickError, setQuickError] = useState("");
   const [changing, setChanging] = useState(false);
   const view = useRef({ b, modal });
   view.current = { b, modal };
@@ -370,7 +373,13 @@ export function useCloud(
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [user, ready, b.revision, modal]);
-  if (!user) return { status: "On device", panel: null, pending: () => {} };
+  if (!user)
+    return {
+      status: "On device",
+      quickControl: null,
+      panel: null,
+      pending: () => {},
+    };
   const expected = user.id;
   function summary(book: Book) {
     return (
@@ -418,38 +427,55 @@ export function useCloud(
       I("Sign out requires a connection. " + message(e));
     }
   }
+  const quickControl = (
+    <div>
+      <label className="settingToggle">
+        <span>
+          Quick open{" "}
+          <small id="quickHelp">
+            Faster startup with saved entries before sync. Anyone using this
+            browser can access them until sign-out or session expiry. Use on
+            private devices only.
+          </small>
+        </span>
+        <input
+          type="checkbox"
+          className="settingSwitch"
+          aria-label="Quick open on this device"
+          aria-describedby="quickHelp"
+          checked={quick}
+          disabled={changing}
+          onChange={async (e) => {
+            const enabled = e.target.checked;
+            setChanging(true);
+            setQuickError("");
+            try {
+              if (enabled) await vault.enableQuick();
+              else await disableQuick(expected);
+              setQuick(enabled);
+            } catch (error) {
+              setQuickError(message(error));
+            } finally {
+              setChanging(false);
+            }
+          }}
+        />
+      </label>
+      {quickError && (
+        <small className="red" role="alert">
+          {quickError}
+        </small>
+      )}
+    </div>
+  );
   return {
+    quickControl,
     status,
     pending: () => S("Pending"),
     panel: (
       <div className="stack cloud">
         <h3>{user.email}</h3>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={quick}
-            disabled={changing}
-            onChange={async (e) => {
-              const enabled = e.target.checked;
-              setChanging(true);
-              try {
-                if (enabled) await vault.enableQuick();
-                else await disableQuick(expected);
-                setQuick(enabled);
-              } catch (error) {
-                I(message(error));
-              } finally {
-                setChanging(false);
-              }
-            }}
-          />
-          Quick open on this device
-        </label>
-        <small>
-          Show saved entries immediately, then sync. Anyone using this browser
-          can open your ledger offline until sign-out or session expiry. Only
-          enable on a private device.
-        </small>
+        {quickControl}
         <small>
           <CloudCheck />
           {status} · {info || "Your private account"}

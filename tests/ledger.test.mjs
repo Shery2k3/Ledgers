@@ -10,6 +10,7 @@ import {
   settle,
   split,
   parse,
+  formatMoney,
   balance,
 } from "../app/ledger.ts";
 test("rounds in paisa, rejects overprecision", () => {
@@ -73,4 +74,21 @@ test("migration preserves quoted notes, flags repeats, excludes old debts", () =
   assert.throws(() =>
     convert(["Feb 31, 2026 2:55 AM", ...data[0].fields.slice(1)], true),
   );
+});
+
+test("money display keeps paisa and rounds only when requested", () => {
+  const values = Array(4).fill(parse("10.20"));
+  assert.equal(formatMoney(values[0]), "Rs 10");
+  assert.equal(formatMoney(values[0], true), "Rs 10.20");
+  assert.equal(
+    formatMoney(
+      values.reduce((a, b) => a + b),
+      true,
+    ),
+    "Rs 40.80",
+  );
+  assert.equal(formatMoney(-1), "Rs 0");
+  assert.equal(formatMoney(-1, true), "\u2212Rs 0.01");
+  assert.equal(formatMoney(-50), "\u2212Rs 1");
+  assert.equal(formatMoney(123400, true), "Rs 1,234.00");
 });
