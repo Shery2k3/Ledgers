@@ -293,6 +293,7 @@ label.trendFilter select {
 }
 .trendTotal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin: 4px 0;
@@ -372,20 +373,93 @@ label.trendFilter select {
 }
 .facts {
   display: grid;
+  grid-auto-flow: dense;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   flex: 1;
 }
 .facts > * {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 3;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  justify-items: start;
+  grid-template-rows: subgrid;
   align-items: start;
-  justify-content: center;
   padding: 12px;
+  border: 0;
   background: #10161e;
   border-radius: 12px;
-  gap: 5px;
+  row-gap: 5px;
   text-align: left;
+}
+.facts > * > small:first-child {
+  align-self: end;
+}
+.reports strong,
+.planning strong {
+  font-variant-numeric: tabular-nums;
+}
+.highlights,
+.timeline,
+.forecast,
+.breakdown {
+  container-type: inline-size;
+}
+.highlights .row strong,
+.forecast .row strong {
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 72%;
+}
+.breakdown .line {
+  border-inline: 0;
+}
+.breakdown .row > strong,
+.breakdown .line > strong {
+  text-align: right;
+  font-size: 16px;
+  max-width: 64%;
+  flex-shrink: 0;
+}
+.breakdown .categoryName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.categoryName svg {
+  width: 15px;
+  color: var(--muted);
+}
+.breakdown .transactions {
+  padding-inline: 12px 0;
+}
+.breakdown .transactions button {
+  padding-right: 0;
+}
+.breakdown .transactions strong {
+  font-size: 14px;
+}
+@container (max-width: 420px) {
+  .facts[data-wide="true"] {
+    grid-template-columns: 1fr;
+  }
+  .facts > * > strong {
+    font-size: clamp(16px, 5.3cqi, 20px);
+  }
+  .trendTotal strong,
+  .forecast > strong {
+    font-size: clamp(22px, 8.5cqi, 32px);
+  }
+}
+@container (max-width: 289px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+  .breakdown .line > strong,
+  .breakdown .row > strong {
+    font-size: 14px;
+  }
 }
 .facts button small:first-child {
   color: var(--mint);
@@ -506,6 +580,60 @@ label.trendFilter select {
     padding-inline: 5px;
     font-size: 14px;
   }
+}
+.releaseHistory h4 {
+  margin: 20px 0 6px;
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  color: var(--mint);
+}
+.releaseHistory section:first-child h4 {
+  margin-top: 0;
+}
+.releaseHistory details + details {
+  border-top: 1px solid var(--border);
+}
+.releaseHistory summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 52px;
+  font-variant-numeric: tabular-nums;
+}
+.releaseHistory summary::-webkit-details-marker {
+  display: none;
+}
+.releaseHistory summary small {
+  margin-left: auto;
+}
+.releaseHistory summary span {
+  color: var(--mint);
+  font-size: 12px;
+}
+.releaseHistory summary svg {
+  width: 16px;
+  color: var(--muted);
+}
+.releaseHistory details[open] summary svg {
+  transform: rotate(180deg);
+}
+.releaseHistory article {
+  padding: 10px 14px;
+  background: #10161e;
+}
+.releaseHistory article:first-of-type {
+  border-radius: 12px 12px 0 0;
+}
+.releaseHistory article:last-of-type {
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 14px;
+}
+.releaseHistory article:only-of-type {
+  border-radius: 12px;
+}
+.releaseHistory details > small {
+  margin-bottom: 10px;
 }
 .releaseNotes > .row {
   margin-bottom: 6px;

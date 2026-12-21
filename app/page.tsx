@@ -34,6 +34,7 @@ import {
   checkRelease,
   ReleaseNotes,
   releaseTitle,
+  historyTitle,
   version,
 } from "./releaseNotes";
 import { Landscape } from "./landscape";
@@ -447,7 +448,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         {!modal && device.updateNotice}
         {choices.warning && <aside role="alert">{choices.warning}</aside>}
         {location.hostname === "127.0.0.1" &&
-          ["3002", "3003", "3004", "3005", "3006", "3007", "3008", "3009", "3010"].includes(location.port) && (
+          ["3002", "3003", "3004", "3005", "3006", "3007", "3008", "3009", "3010", "3011", "3012"].includes(location.port) && (
             <aside>
               Local review · Disposable accounts. Use sample data only.
             </aside>
@@ -817,7 +818,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             <X />
           </button>
         </div>
-        {modal === releaseTitle && <ReleaseNotes close={() => M("")} />}
+        {(modal === releaseTitle || modal === historyTitle) && (
+          <ReleaseNotes history={modal === historyTitle} close={() => M("")} />
+        )}
         {modal === "Export transactions" && (
           <ExportTransactions book={b} hidden={hidden} close={() => M("")} />
         )}
@@ -877,7 +880,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                   <FileUp /> Import MyMoney CSV <ChevronRight />
                 </button>
               )}
-              <button onClick={() => M(releaseTitle)}>
+              <button onClick={() => M(historyTitle)}>
                 <ReceiptText /> {releaseTitle}{" "}
                 <small className="releaseVersion">v{version}</small>
                 <ChevronRight />

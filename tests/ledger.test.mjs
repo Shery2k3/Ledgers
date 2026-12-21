@@ -92,3 +92,12 @@ test("money display keeps paisa and rounds only when requested", () => {
   assert.equal(formatMoney(-50), "\u2212Rs 1");
   assert.equal(formatMoney(123400, true), "Rs 1,234.00");
 });
+
+test("fractional paisa in averages never leak into the displayed fraction", () => {
+  assert.equal(formatMoney(4626272 / 21, true), "Rs 2,202.99");
+  assert.equal(formatMoney(4626272 / 40, true), "Rs 1,156.57");
+  assert.equal(formatMoney(999.5, true), "Rs 10.00");
+  assert.equal(formatMoney(-999.5, true), "\u2212Rs 10.00");
+  assert.equal(formatMoney(-0.4, true), "Rs 0.00");
+  assert.equal(formatMoney(149.9), "Rs 1");
+});

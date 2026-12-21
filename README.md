@@ -91,7 +91,7 @@ The download is created on the device and is unencrypted. Review descriptions an
 
 ## Releases
 
-Use `npm version patch --no-git-tag-version` (or minor/major) and prepend a dated entry to `app/releases.json`. Keep previously published entries intact. Run `npm test` before building. Release notes appear once per version per browser storage area, including on the first launch. Open Settings → What’s new or visit `/#whats-new` to review the current notes offline.
+Use `npm version patch --no-git-tag-version` (or minor/major) and prepend a dated entry to `app/releases.json`. Keep previously published entries intact. Run `npm test` before building. Release notes appear once per version per browser storage area, including on the first launch. Settings → What’s new lists all bundled versions offline, grouped by major and minor version. Visit `/#whats-new` for the current update only.
 
 On the first cloud API request with `MONGODB_URI` configured, the server publishes bundled releases to `ledgers.changelogs` after responding. Each version is the document ID. Inserts are idempotent and never replace past releases. Failed publication retries on a subsequent request. Notes contain no user records. Static builds use the bundled changelog only.
 

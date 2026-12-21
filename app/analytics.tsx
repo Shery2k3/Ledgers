@@ -288,7 +288,10 @@ export function Analytics({
                         >
                           <Badge book={book} category={g.category} />
                           <div>
-                            {g.category}
+                            <span className="categoryName">
+                              {g.category}
+                              {expanded ? <ChevronDown /> : <ChevronRight />}
+                            </span>
                             <div className="track">
                               <div
                                 style={{
@@ -303,14 +306,13 @@ export function Analytics({
                             {fmt(g.amount)}
                             <small>{percent(g.amount)}</small>
                           </strong>
-                          {expanded ? <ChevronDown /> : <ChevronRight />}
                         </button>
                         {expanded && (
                           <div className="transactions">
                             <small>
                               {g.items.length} transaction
                               {g.items.length === 1 ? "" : "s"} · Average{" "}
-                              {fmt(Math.round(g.amount / g.items.length))}
+                              {fmt(g.amount / g.items.length)}
                             </small>
                             {g.items.map((e) => (
                               <button
@@ -324,7 +326,7 @@ export function Analytics({
                                     {e.date.slice(0, 10)} · {e.kind}
                                   </small>
                                 </div>
-                                {fmt(measure(e, mode))}
+                                <strong>{fmt(measure(e, mode))}</strong>
                               </button>
                             ))}
                           </div>

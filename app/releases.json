@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.2.3",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "title": "Clearer spending figures",
+        "detail": "Analytics and Budgets round averages to the nearest paisa when Show paisa is on. Category amounts now line up with the total."
+      },
+      {
+        "title": "Browse past updates",
+        "detail": "Open Settings and choose What’s new to browse earlier versions, grouped by release."
+      }
+    ]
+  },
+  {
     "version": "1.2.2",
     "date": "2026-12-21",
     "changes": [
@@ -34,6 +48,25 @@
         "detail": "Tap This month, Last month, All time or Custom dates when exporting transactions."
       }
     ]
+  },
+  {
+    "version": "1.2.0",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "title": "Clearer PDF statements",
+        "detail": "See outstanding amounts first, with history and archives clearly separated. Transaction PDFs group entries by month and show cash changes."
+      },
+      {
+        "title": "Choose who the statement is for",
+        "detail": "Debt PDFs open in Their view for sharing. Switch to My view for your own records."
+      },
+      {
+        "title": "Set a time faster",
+        "detail": "Type the exact time or tap a quarter-hour shortcut. Choose a date range directly when exporting transactions."
+      }
+    ],
+    "shippedWith": "1.2.1"
   },
   {
     "version": "1.1.0",

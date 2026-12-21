@@ -49,10 +49,11 @@ export const unique = (items: string[]) => Array.from(new Set(items));
 export const sum = (a: number[]) => a.reduce((n, x) => n + x, 0);
 const whole = new Intl.NumberFormat("en-US");
 export function formatMoney(paisa: number, precise = false) {
-  const amount = Math.abs(paisa);
+  // Averages can contain fractions of a paisa. Round once at display precision.
+  const amount = precise ? Math.round(Math.abs(paisa)) : Math.abs(paisa);
   const rupees = precise ? Math.floor(amount / 100) : Math.round(amount / 100);
   const fraction = precise ? "." + String(amount % 100).padStart(2, "0") : "";
-  const sign = paisa < 0 && (precise || rupees) ? "\u2212" : "";
+  const sign = paisa < 0 && (precise ? amount : rupees) ? "\u2212" : "";
   return sign + "Rs " + whole.format(rupees) + fraction;
 }
 export function parse(s: string, signed = false) {

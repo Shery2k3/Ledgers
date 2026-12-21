@@ -161,7 +161,10 @@ export function Insights({
       </div>
       <div className="card highlights">
         <h3>Highlights</h3>
-        <div className="facts">
+        <div
+          className="facts"
+          data-wide={cards.some(({ value }) => value.length > 13)}
+        >
           {cards.map((card, i) => {
             const content = (
               <>
