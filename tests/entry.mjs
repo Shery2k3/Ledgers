@@ -26,13 +26,50 @@ try {
   await page.getByLabel("Month", { exact: true }).selectOption("1");
   await click("29 Feb 2024");
   await page.locator(".whenButtons button").last().click();
-  await click(":45");
-  assert.equal(await page.getByLabel("Minute", { exact: true }).inputValue(), "45");
+  const dial = page.getByRole("slider");
+  const open = page.locator(".whenButtons button").last();
+  const original = await open.innerText();
+  await page.waitForTimeout(300);
+  const box = await dial.boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2,
+    r = (box.width * 131) / 300;
+  await page.touchscreen.tap(x - r, y);
+  assert.equal(await dial.getAttribute("aria-label"), "Minute");
+  assert.equal(
+    await page.getByRole("button", { name: "Pick hours" }).innerText(),
+    "09",
+  );
+  await page.mouse.move(x, y - r);
+  await page.mouse.down();
+  const angle = (17 * Math.PI) / 30;
+  await page.mouse.move(x + r * Math.sin(angle), y - r * Math.cos(angle), {
+    steps: 15,
+  });
+  await page.mouse.up();
+  assert.equal(await dial.getAttribute("aria-valuenow"), "17");
+  await click("AM");
+  await page.waitForTimeout(320);
   await shot("time-ux");
-  await page.getByLabel("Hour").fill("12");
+  await click("Cancel");
+  assert.equal(await open.innerText(), original);
+  await open.click();
+  await click("Type time");
+  await page.getByLabel("Hour", { exact: true }).fill("13");
+  assert.ok(
+    await page
+      .getByRole("button", { name: "Set time", exact: true })
+      .isDisabled(),
+  );
+  await page.getByLabel("Hour", { exact: true }).fill("12");
   await page.getByLabel("Minute", { exact: true }).fill("07");
   await click("AM");
-  await click("Done");
+  await page.waitForTimeout(320);
+  await shot("time-manual");
+  await click("Dial");
+  await click("Pick minutes");
+  assert.equal(await dial.getAttribute("aria-valuenow"), "7");
+  await click("Set 12:07 AM");
   await click("Save transaction");
   await page.locator("dialog").waitFor({ state: "hidden" });
   await page.getByText("29 Feb 2024", { exact: false }).first().click();
@@ -44,6 +81,15 @@ try {
     await click("More");
     await page.getByRole("button", { name: /Friend paid/ }).click();
     await click("Shared");
+    await open.click();
+    const sheet = page.locator(".timeSheet");
+    assert.ok(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    if (width === 320) {
+      await page.waitForTimeout(320);
+      await shot("time-small");
+    }
+    await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "hidden" });
     await click("Today");
     const issues = await page
       .locator(

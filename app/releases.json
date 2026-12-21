@@ -1,8 +1,12 @@
 [
   {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "date": "2026-12-21",
     "changes": [
+      {
+        "title": "Pick a time on the dial",
+        "detail": "Tap or drag the ring to choose the hour, then the minute. Use Type time for the keypad or Now for the current time."
+      },
       {
         "title": "Clearer PDF statements",
         "detail": "See outstanding amounts first, with history and archives clearly separated. Transaction PDFs group entries by month and show cash changes."
@@ -12,8 +16,8 @@
         "detail": "Debt PDFs open in Their view for sharing. Switch to My view for your own records."
       },
       {
-        "title": "Set a time faster",
-        "detail": "Type the exact time or tap a quarter-hour shortcut. Choose a date range directly when exporting transactions."
+        "title": "Choose an export period",
+        "detail": "Tap This month, Last month, All time or Custom dates when exporting transactions."
       }
     ]
   },
