@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.2.2",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "title": "A clearer calendar",
+        "detail": "Tap a month or year to jump through dates. Today and Yesterday now sit below the calendar."
+      },
+      {
+        "title": "A refined time dial",
+        "detail": "A slimmer track and silver marker make your selected time easier to spot."
+      }
+    ]
+  },
+  {
     "version": "1.2.1",
     "date": "2026-12-21",
     "changes": [

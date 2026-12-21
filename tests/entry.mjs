@@ -19,11 +19,25 @@ try {
   await shot("entry-ux");
   await page.getByLabel("Amount (PKR)").fill("750");
   await click("Today");
+  await page.waitForTimeout(340);
   await shot("date-ux");
   await click("Yesterday");
   await click("Yesterday");
-  await page.getByLabel("Year", { exact: true }).selectOption("2024");
-  await page.getByLabel("Month", { exact: true }).selectOption("1");
+  await click("Choose month");
+  await click("Next year");
+  await click("Previous year");
+  await click("Back to calendar");
+  await click("Choose year");
+  await click("Previous 12 years");
+  await click("Next 12 years");
+  await page.waitForTimeout(250);
+  await shot("years");
+  await click("2024");
+  await page.waitForTimeout(250);
+  await shot("months");
+  await click("Feb");
+  await click("Previous month");
+  await click("Next month");
   await click("29 Feb 2024");
   await page.locator(".whenButtons button").last().click();
   const dial = page.getByRole("slider");
@@ -101,6 +115,11 @@ try {
           .map((n) => n.textContent.slice(0, 40)),
       );
     assert.deepEqual(issues, [], String(width));
+    if (width === 320) {
+      await page.waitForTimeout(300);
+      await shot("date-small");
+    }
+    await click("Close calendar");
     await click("Close");
   }
   console.log(

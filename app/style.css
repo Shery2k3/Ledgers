@@ -832,14 +832,12 @@ dialog:has(.transaction) {
   margin-bottom: 7px;
 }
 .whenButtons,
-.shortcuts,
 .clockInputs {
   display: flex;
   align-items: end;
   gap: 10px;
 }
 .whenButtons button,
-.shortcuts button,
 .meridiem {
   flex: 1;
 }
@@ -856,53 +854,124 @@ dialog:has(.transaction) {
 .whenButtons button[aria-expanded="true"] {
   border-color: var(--mint);
 }
-.datePanel {
-  display: grid;
-  gap: 12px;
-  padding: 12px;
-  margin-top: 10px;
-  border: 1px solid var(--border);
-  background: #10161e;
-  border-radius: 14px;
+
+.dateSheet .row > button {
+  width: 44px;
+  background: #222b36;
+  border-radius: 50%;
+}
+.monthNav,
+.calendarTitle,
+.dateFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .monthNav {
-  gap: 5px;
-}
-.monthNav select {
-  font-size: 14px;
-  padding: 6px;
-  background: #202327;
-}
-.monthNav select:last-of-type {
-  max-width: 82px;
+  margin: 14px 0 12px;
+  justify-content: space-between;
 }
 .monthNav button {
-  width: 40px;
+  padding: 0;
+  min-width: 44px;
+  background: transparent;
+  color: #d6dde4;
+}
+.calendarTitle button {
+  padding: 0 6px;
+  gap: 4px;
+  font-size: 17px;
+  color: #f4f7fa;
+}
+.calendarTitle svg {
+  width: 15px;
+  color: #98a7b6;
+}
+.calendarGrid {
+  display: grid;
+  grid-auto-flow: dense;
+  font-variant-numeric: tabular-nums;
+  --day-size: clamp(40px, 6dvh, 46px);
 }
 .days {
-  display: grid;
   grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 28px repeat(6, var(--day-size));
   text-align: center;
-  align-items: center;
 }
-.days span {
-  font-size: 12px;
-  color: var(--muted);
-  padding-bottom: 6px;
+.days > span {
+  font-size: 13px;
+  color: #a6b3c2;
 }
 .days button {
-  min-height: 40px;
-  padding: 0;
+  border-color: transparent;
   background: transparent;
-  color: white;
+  padding: 0;
+  min-height: 0;
+  color: #edf2f7;
+  font-size: 15px;
 }
-.days [aria-current="date"] {
+.days .adjacent {
+  color: #8290a0;
+}
+.days button span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: min(100%, 38px);
+  border-radius: 50%;
+}
+.days [aria-current="date"] span {
   color: var(--mint);
-  border-color: #446e62;
+  box-shadow: inset 0 0 0 1px #518879;
 }
-.days button[aria-pressed="true"] {
-  color: #11251d;
+.calendarOptions {
+  grid-template-columns: repeat(3, 1fr);
+  height: calc(28px + 6 * var(--day-size));
+  gap: 9px;
+  padding: 8px 0;
+}
+.calendarOptions button {
+  border-color: transparent;
+  font-size: 16px;
+  background: #212a35;
+}
+.days button[aria-pressed="true"] span,
+.calendarOptions button[aria-pressed="true"] {
+  color: #10231b;
   background: var(--mint);
+  box-shadow: none;
+  font-weight: 650;
+}
+.dateFooter {
+  border-top: 1px solid #35404d;
+  margin-top: 16px;
+  padding-top: 16px;
+  gap: 10px;
+}
+.dateFooter button {
+  flex: 1;
+  min-height: 52px;
+  background: #222c38;
+  color: var(--mint);
+  padding: 5px;
+  gap: 7px;
+}
+.dateFooter small {
+  color: #bec9d5;
+  font-size: 13px;
+}
+@media (max-width: 380px) {
+  .dateFooter button {
+    flex-direction: column;
+    gap: 0;
+  }
+  .calendarTitle button {
+    font-size: 15px;
+    padding: 0 3px;
+  }
+  .calendarTitle svg {
+    width: 12px;
+  }
 }
 .clockInputs label {
   flex: 1;
@@ -950,14 +1019,16 @@ dialog:has(.transaction) {
   margin-block: 12px 8px;
 }
 
+dialog.dateSheet,
 dialog.timeSheet {
   width: min(100%, 404px);
   padding: 18px 20px max(20px, env(safe-area-inset-bottom));
   max-height: 96dvh;
   scroll-padding: 12px;
-  background:
-    radial-gradient(ellipse at 50% 38%, #1c3034, transparent 65%), #141c25;
+  background: #151c25;
+  border-top: 1px solid #495460;
 }
+.dateSheet h3,
 .timeSheet h3 {
   font-size: 20px;
   max-width: 100%;
@@ -966,7 +1037,7 @@ dialog.timeSheet {
   gap: 7px;
   padding: 8px 12px;
   color: var(--mint);
-  background: #223138;
+  background: #242e39;
 }
 .timeSheet .clockInputs {
   margin: 24px 0 12px;
@@ -1025,6 +1096,7 @@ dialog.timeSheet {
   color: #e4edf4;
 }
 .dialDigits button[aria-pressed="true"] {
+  border-color: #446458;
   color: var(--mint);
   background: #25463f;
 }
@@ -1055,6 +1127,7 @@ dialog.timeSheet {
   padding-inline: 5px;
 }
 @media (max-width: 360px) {
+  dialog.dateSheet,
   dialog.timeSheet {
     padding-inline: 14px;
   }
@@ -1062,11 +1135,6 @@ dialog.timeSheet {
 @media (min-width: 560px) {
   .periods {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 360px) {
-  .datePanel .shortcuts button {
-    padding-inline: 4px;
   }
 }
 .meridiem {
@@ -1181,13 +1249,6 @@ dialog.timeSheet {
     gap: 6px;
     font-size: 13px;
   }
-  .datePanel {
-    padding: 8px;
-  }
-  .monthNav select {
-    padding: 4px;
-    font-size: 13px;
-  }
   .whenButtons button:first-child {
     flex: 1.12;
   }
@@ -1209,12 +1270,6 @@ dialog.timeSheet {
   }
   .whenButtons svg {
     width: 16px;
-  }
-  .monthNav button {
-    width: 32px;
-  }
-  .monthNav select:last-of-type {
-    max-width: 67px;
   }
   .clockInputs {
     gap: 5px;

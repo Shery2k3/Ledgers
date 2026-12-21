@@ -5,6 +5,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Keyboard,
+  X,
+  ChevronDown,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -30,31 +32,6 @@ export function When({
   const [day, time] = value.split("T");
   const [hour, minute] = time.split(":").map(Number);
   const [panel, setPanel] = useState<"date" | "time" | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  useGSAP(
-    () => {
-      if (panel !== "date") return;
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".datePanel", {
-          scale: 0.985,
-          opacity: 0.4,
-          duration: 0.16,
-          transformOrigin: "top",
-          clearProps: "transform,opacity",
-        });
-      });
-      return () => media.revert();
-    },
-    { scope: root, dependencies: [panel], revertOnUpdate: true },
-  );
-  useEffect(() => {
-    if (panel === "date") root.current?.scrollIntoView({ block: "nearest" });
-  }, [panel]);
-  const [month, setMonth] = useState(day.slice(0, 7));
-  const current = new Date(month + "-01T12:00");
-  const year = current.getFullYear(),
-    index = current.getMonth();
   const today = new Date(),
     yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
@@ -69,19 +46,14 @@ export function When({
     change(dayKey(date) + "T" + time);
     setPanel(null);
   }
-  function move(n: number) {
-    current.setMonth(index + n);
-    setMonth(dayKey(current).slice(0, 7));
-  }
   return (
-    <div className="when" ref={root}>
+    <div className="when">
       <div className="whenLabel">Date and time</div>
       <div className="whenButtons">
         <button
           type="button"
           aria-expanded={panel === "date"}
           onClick={() => {
-            setMonth(day.slice(0, 7));
             setPanel(panel === "date" ? null : "date");
           }}
         >
@@ -98,89 +70,13 @@ export function When({
         </button>
       </div>
       {panel === "date" && (
-        <section className="datePanel">
-          <div className="shortcuts">
-            {[today, yesterday].map((d, i) => (
-              <button key={i} type="button" onClick={() => select(d)}>
-                {i ? "Yesterday" : "Today"}
-              </button>
-            ))}
-          </div>
-          <div className="row monthNav">
-            <button
-              type="button"
-              aria-label="Previous month"
-              onClick={() => move(-1)}
-            >
-              <ChevronLeft />
-            </button>
-            <select
-              aria-label="Month"
-              value={index}
-              onChange={(e) => move(+e.target.value - index)}
-            >
-              {Array.from({ length: 12 }, (_, i) => (
-                <option key={i} value={i}>
-                  {new Date(2026, i, 1).toLocaleString("en-GB", {
-                    month: "long",
-                  })}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Year"
-              value={year}
-              onChange={(e) => move((+e.target.value - year) * 12)}
-            >
-              {Array.from(
-                { length: 101 },
-                (_, i) => today.getFullYear() + 10 - i,
-              )
-                .concat(year)
-                .filter((v, i, a) => a.indexOf(v) === i)
-                .map((y) => (
-                  <option key={y}>{y}</option>
-                ))}
-            </select>
-            <button
-              type="button"
-              aria-label="Next month"
-              onClick={() => move(1)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-          <div className="days">
-            {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
-              <span key={d}>{d}</span>
-            ))}
-            {Array.from(
-              { length: new Date(year, index + 1, 0).getDate() },
-              (_, i) => {
-                const date = new Date(year, index, i + 1, 12);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    style={
-                      i === 0
-                        ? { gridColumnStart: 1 + ((current.getDay() + 6) % 7) }
-                        : undefined
-                    }
-                    aria-label={label(date)}
-                    aria-current={
-                      dayKey(date) === dayKey(today) ? "date" : undefined
-                    }
-                    aria-pressed={dayKey(date) === day}
-                    onClick={() => select(date)}
-                  >
-                    {i + 1}
-                  </button>
-                );
-              },
-            )}
-          </div>
-        </section>
+        <DatePicker
+          day={day}
+          today={today}
+          yesterday={yesterday}
+          select={select}
+          close={() => setPanel(null)}
+        />
       )}
       {panel === "time" && (
         <TimePicker
@@ -197,6 +93,213 @@ export function When({
   );
 }
 
+function usePickerSheet() {
+  const sheet = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = sheet.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return sheet;
+}
+
+function DatePicker({
+  day,
+  today,
+  yesterday,
+  select,
+  close,
+}: {
+  day: string;
+  today: Date;
+  yesterday: Date;
+  select: (date: Date) => void;
+  close: () => void;
+}) {
+  const sheet = usePickerSheet();
+  const [view, show] = useState<"days" | "months" | "years">("days");
+  const [cursor, go] = useState(() => new Date(day.slice(0, 7) + "-01T12:00"));
+  const year = cursor.getFullYear(),
+    month = cursor.getMonth();
+  const [firstYear, page] = useState(year - 5);
+  const offset = (cursor.getDay() + 6) % 7;
+  const unit =
+    view === "days" ? "month" : view === "months" ? "year" : "12 years";
+  function move(delta: number) {
+    if (view === "years") page(firstYear + delta * 12);
+    else
+      go(new Date(year, month + delta * (view === "months" ? 12 : 1), 1, 12));
+  }
+  function years() {
+    page(year - 5);
+    show("years");
+  }
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".calendarGrid", {
+          opacity: 0.45,
+          scale: 0.985,
+          duration: 0.16,
+          clearProps: "transform,opacity",
+        });
+        gsap.from(".calendarTitle", {
+          opacity: 0.65,
+          y: 2,
+          duration: 0.14,
+          clearProps: "transform,opacity",
+        });
+      });
+      return () => media.revert();
+    },
+    {
+      scope: sheet,
+      dependencies: [view, cursor, firstYear],
+      revertOnUpdate: true,
+    },
+  );
+  return (
+    <dialog
+      ref={sheet}
+      className="dateSheet"
+      aria-label="Select date"
+      onCancel={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }}
+    >
+      <div className="row">
+        <h3>
+          {view === "days"
+            ? "Select date"
+            : view === "months"
+              ? "Select month"
+              : "Select year"}
+        </h3>
+        <button type="button" aria-label="Close calendar" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="monthNav">
+        <button
+          type="button"
+          aria-label={"Previous " + unit}
+          onClick={() => move(-1)}
+        >
+          <ChevronLeft />
+        </button>
+        <div className="calendarTitle" aria-live="polite">
+          {view === "days" && (
+            <button
+              type="button"
+              aria-label="Choose month"
+              onClick={() => show("months")}
+            >
+              {cursor.toLocaleString("en-GB", { month: "long" })}
+              <ChevronDown />
+            </button>
+          )}
+          {view !== "years" ? (
+            <button type="button" aria-label="Choose year" onClick={years}>
+              {year}
+              <ChevronDown />
+            </button>
+          ) : (
+            <strong>
+              {firstYear} &ndash; {firstYear + 11}
+            </strong>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label={"Next " + unit}
+          onClick={() => move(1)}
+        >
+          <ChevronRight />
+        </button>
+      </div>
+      {view === "days" ? (
+        <div className="calendarGrid days">
+          {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+            <span key={d}>{d}</span>
+          ))}
+          {Array.from({ length: 42 }, (_, i) => {
+            const date = new Date(year, month, i + 1 - offset, 12);
+            const key = dayKey(date);
+            return (
+              <button
+                type="button"
+                key={key}
+                aria-label={label(date)}
+                aria-current={key === dayKey(today) ? "date" : undefined}
+                aria-pressed={key === day}
+                className={date.getMonth() !== month ? "adjacent" : undefined}
+                onClick={() => select(date)}
+              >
+                <span>{date.getDate()}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="calendarGrid calendarOptions">
+          {Array.from({ length: 12 }, (_, i) =>
+            view === "months" ? (
+              <button
+                type="button"
+                key={i}
+                aria-pressed={month === i}
+                onClick={() => {
+                  go(new Date(year, i, 1, 12));
+                  show("days");
+                }}
+              >
+                {new Date(year, i, 1).toLocaleString("en-GB", {
+                  month: "short",
+                })}
+              </button>
+            ) : (
+              <button
+                type="button"
+                key={firstYear + i}
+                aria-pressed={year === firstYear + i}
+                onClick={() => {
+                  go(new Date(firstYear + i, month, 1, 12));
+                  show("months");
+                }}
+              >
+                {firstYear + i}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+      <div className="dateFooter">
+        {view === "days" ? (
+          [today, yesterday].map((d, i) => (
+            <button type="button" key={i} onClick={() => select(d)}>
+              {i ? "Yesterday" : "Today"}{" "}
+              <small aria-hidden="true">
+                {d.toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                })}
+              </small>
+            </button>
+          ))
+        ) : (
+          <button type="button" onClick={() => show("days")}>
+            <ChevronLeft />
+            Back to calendar
+          </button>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
 function TimePicker({
   hour,
   minute,
@@ -208,7 +311,7 @@ function TimePicker({
   apply: (value: string) => void;
   close: () => void;
 }) {
-  const sheet = useRef<HTMLDialogElement>(null);
+  const sheet = usePickerSheet();
   const [manual, type] = useState(false);
   const [hours, selectHours] = useState(true);
   const [h, setH] = useState(pad(hour % 12 || 12));
@@ -218,11 +321,6 @@ function TimePicker({
   const active = hours ? +h : +m;
   const steps = hours ? 12 : 60;
   const pointer = useRef<number | null>(null);
-  useEffect(() => {
-    const dialog = sheet.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -384,17 +482,33 @@ function TimePicker({
               <circle
                 cx="150"
                 cy="150"
-                r="131"
-                stroke="#334351"
-                strokeWidth="7"
-                fill="none"
+                r="135"
+                fill="#10161e"
+                stroke="#576474"
+                strokeWidth="1"
               />
               <circle
                 cx="150"
                 cy="150"
                 r="131"
-                stroke="#59bc99"
-                strokeWidth="7"
+                fill="none"
+                stroke="#303945"
+                strokeWidth="5"
+              />
+              <circle
+                cx="150"
+                cy="150"
+                r="126"
+                fill="#171e27"
+                stroke="#465260"
+                strokeWidth="1"
+              />
+              <circle
+                cx="150"
+                cy="150"
+                r="131"
+                stroke="#88d9bb"
+                strokeWidth="4"
                 fill="none"
                 transform="rotate(-90 150 150)"
                 pathLength="60"
@@ -406,7 +520,7 @@ function TimePicker({
                   key={i}
                   transform={"rotate(" + i * 6 + " 150 150)"}
                   d={i % 5 ? "M150 9v3" : "M150 6v6"}
-                  stroke={i % 5 ? "#425360" : "#9db4bf"}
+                  stroke={i % 5 ? "#596370" : "#ced5da"}
                   strokeWidth="1.6"
                 />
               ))}
@@ -425,15 +539,31 @@ function TimePicker({
                   </text>
                 );
               })}
-              <circle
-                cx="150"
-                cy="19"
-                r="10"
-                fill="#112b26"
-                stroke="#90f1c7"
-                strokeWidth="5"
-                transform={"rotate(" + (active * 360) / steps + " 150 150)"}
-              />
+              <g transform={"rotate(" + (active * 360) / steps + " 150 150)"}>
+                <circle
+                  cx="150"
+                  cy="19"
+                  r="12"
+                  fill="#0a1016"
+                  stroke="#697681"
+                />
+                <circle
+                  cx="150"
+                  cy="19"
+                  r="9"
+                  fill="#b2bec8"
+                  stroke="#f5f8fa"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx="150"
+                  cy="19"
+                  r="5"
+                  fill="#203633"
+                  stroke="#6a7b82"
+                />
+                <circle cx="150" cy="19" r="3" fill="#90f1c7" />
+              </g>
             </svg>
           </div>
           <div className="dialCenter">
