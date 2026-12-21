@@ -11,7 +11,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
   const shot = (name) => page.screenshot({ path: ".next/" + name + ".png" });
-  await page.goto("http://127.0.0.1:3001");
+  await page.goto(process.env.LEDGERS_TEST_URL || "http://127.0.0.1:3001");
   await page.getByRole("button", { name: "Got it", exact: true }).click();
   await page.getByText("Available balance").waitFor();
   await shot("home-ux");
@@ -26,8 +26,11 @@ try {
   await page.getByLabel("Month", { exact: true }).selectOption("1");
   await click("29 Feb 2024");
   await page.locator(".whenButtons button").last().click();
-  await page.getByLabel("Hour").selectOption("12");
-  await page.getByLabel("Minute").selectOption("07");
+  await click(":45");
+  assert.equal(await page.getByLabel("Minute", { exact: true }).inputValue(), "45");
+  await shot("time-ux");
+  await page.getByLabel("Hour").fill("12");
+  await page.getByLabel("Minute", { exact: true }).fill("07");
   await click("AM");
   await click("Done");
   await click("Save transaction");

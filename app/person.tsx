@@ -21,6 +21,7 @@ export function ExportStatement({
   person: string;
   close: () => void;
 }) {
+  const [mine, setMine] = useState(false);
   const [history, setHistory] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -31,7 +32,10 @@ export function ExportStatement({
     try {
       const { statementPdf } = await import("./statementPdf");
       const now = stamp();
-      const bytes = await statementPdf(statement(book, person, history), now);
+      const bytes = await statementPdf(
+        statement(book, person, history, mine),
+        now,
+      );
       if (!root.current) return;
       const link = document.createElement("a");
       link.href = URL.createObjectURL(
@@ -42,6 +46,7 @@ export function ExportStatement({
           "Statement",
           person.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60),
           history ? "history" : "outstanding",
+          mine ? "mine" : "recipient",
           now.slice(0, 10),
         ].join("-") + ".pdf";
       link.click();
@@ -54,7 +59,33 @@ export function ExportStatement({
   }
   return (
     <div className="stack" ref={root}>
-      <h3>Statement for {person}</h3>
+      <div>
+        <h3>{person}</h3>
+        <div
+          className="choiceBar viewpoint"
+          role="group"
+          aria-label="Statement viewpoint"
+        >
+          {[false, true].map((self) => (
+            <button
+              type="button"
+              key={String(self)}
+              disabled={busy}
+              aria-pressed={mine === self}
+              onClick={() => setMine(self)}
+            >
+              {self ? "My view" : "Their view"}
+            </button>
+          ))}
+        </div>
+        <small aria-live="polite">
+          {mine ? (
+            "For your records. Balances are shown from your side."
+          ) : (
+            <>In the PDF, &ldquo;you&rdquo; means {person}.</>
+          )}
+        </small>
+      </div>
       <div className="statementOptions">
         {[false, true].map((all) => (
           <label key={String(all)} className="check">

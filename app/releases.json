@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "title": "Clearer PDF statements",
+        "detail": "See outstanding amounts first, with history and archives clearly separated. Transaction PDFs group entries by month and show cash changes."
+      },
+      {
+        "title": "Choose who the statement is for",
+        "detail": "Debt PDFs open in Their view for sharing. Switch to My view for your own records."
+      },
+      {
+        "title": "Set a time faster",
+        "detail": "Type the exact time or tap a quarter-hour shortcut. Choose a date range directly when exporting transactions."
+      }
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-21",
     "changes": [

@@ -30,6 +30,20 @@ test("statement separates directions and only includes the recipient's share", (
     full.history.map((r) => r.amount),
     [5501, 2500, 1000, 2000],
   );
+  const mine = statement(b, "A", true, true);
+  assert.deepEqual([mine.owed, mine.credit], [500, 2501]);
+  assert.deepEqual(mine.open.map((r) => r.detail).sort(), [
+    "Owed to you",
+    "You owe",
+  ]);
+  assert.deepEqual(
+    mine.history.map((r) => r.detail),
+    ["Owed to you", "You owed", "You received", "Both balances reduced"],
+  );
+  assert.deepEqual(
+    full.history.map((r) => r.detail),
+    ["You owed", "Owed to you", "You paid", "Both balances reduced"],
+  );
   assert.doesNotMatch(JSON.stringify(full), /Other|Private|Cash/);
   b.entries.push(settle(b, "A", 2501, "Cash", [shared.id]));
   assert.deepEqual(

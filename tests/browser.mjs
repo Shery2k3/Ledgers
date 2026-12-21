@@ -59,13 +59,22 @@ try {
   for (const history of [false, true]) {
     await click("Export PDF");
     assert.ok(await page.getByLabel(/Outstanding only/).isChecked());
-    if (history) await page.getByLabel(/Include history/).check();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Their view" })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    if (history) {
+      await click("My view");
+      await page.getByLabel(/Include history/).check();
+    }
     const pending = page.waitForEvent("download");
     await click("Download PDF");
     const file = await pending;
     assert.match(
       file.suggestedFilename(),
-      history ? /Tester-history/ : /Tester-outstanding/,
+      history ? /Tester-history-mine/ : /Tester-outstanding-recipient/,
     );
     const bytes = await (await file.createReadStream()).toArray();
     assert.equal(

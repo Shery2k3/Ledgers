@@ -447,7 +447,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         {!modal && device.updateNotice}
         {choices.warning && <aside role="alert">{choices.warning}</aside>}
         {location.hostname === "127.0.0.1" &&
-          ["3002", "3003", "3004", "3005"].includes(location.port) && (
+          ["3002", "3003", "3004", "3005", "3006"].includes(location.port) && (
             <aside>
               Local review · Disposable accounts. Use sample data only.
             </aside>

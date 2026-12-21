@@ -6,6 +6,8 @@ import {
   ChevronRight,
   Check,
 } from "lucide-react";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
 import { stamp } from "./ledger";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -29,6 +31,31 @@ export function When({
   const [hour, minute] = time.split(":").map(Number);
   const [panel, setPanel] = useState<"date" | "time" | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (!panel) return;
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".datePanel", {
+          scale: 0.985,
+          opacity: 0.4,
+          duration: 0.16,
+          transformOrigin: "top",
+          clearProps: "transform,opacity",
+        });
+        if (panel === "time")
+          gsap.from(".clockInputs label, .minuteChoices button", {
+            y: 4,
+            opacity: 0,
+            duration: 0.15,
+            stagger: 0.02,
+            clearProps: "transform,opacity",
+          });
+      });
+      return () => media.revert();
+    },
+    { scope: root, dependencies: [panel], revertOnUpdate: true },
+  );
   useEffect(() => {
     if (panel) root.current?.scrollIntoView({ block: "nearest" });
   }, [panel]);
@@ -169,33 +196,17 @@ export function When({
       {panel === "time" && (
         <section className="datePanel">
           <div className="clockInputs">
-            <label>
-              Hour
-              <select
-                value={hour % 12 || 12}
-                onChange={(e) =>
-                  update(
-                    (+e.target.value % 12) + (period === "PM" ? 12 : 0),
-                    minute,
-                  )
-                }
-              >
-                {Array.from({ length: 12 }, (_, i) => (
-                  <option key={i}>{i + 1}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Minute
-              <select
-                value={pad(minute)}
-                onChange={(e) => update(hour, +e.target.value)}
-              >
-                {Array.from({ length: 60 }, (_, i) => (
-                  <option key={i}>{pad(i)}</option>
-                ))}
-              </select>
-            </label>
+            <TimePart
+              name="Hour"
+              value={hour % 12 || 12}
+              set={(h) => update((h % 12) + (period === "PM" ? 12 : 0), minute)}
+            />
+            <span aria-hidden="true">:</span>
+            <TimePart
+              name="Minute"
+              value={minute}
+              set={(m) => update(hour, m)}
+            />
             <div className="meridiem">
               {["AM", "PM"].map((p) => (
                 <button
@@ -210,6 +221,22 @@ export function When({
                 </button>
               ))}
             </div>
+          </div>
+          <div
+            className="choiceBar minuteChoices"
+            role="group"
+            aria-label="Quick minutes"
+          >
+            {[0, 15, 30, 45].map((m) => (
+              <button
+                type="button"
+                key={m}
+                aria-pressed={minute === m}
+                onClick={() => update(hour, m)}
+              >
+                :{pad(m)}
+              </button>
+            ))}
           </div>
           <div className="shortcuts">
             <button
@@ -233,5 +260,54 @@ export function When({
         </section>
       )}
     </div>
+  );
+}
+
+function TimePart({
+  name,
+  value,
+  set,
+}: {
+  name: "Hour" | "Minute";
+  value: number;
+  set: (n: number) => void;
+}) {
+  const [draft, edit] = useState<string | null>(null);
+  const hours = name === "Hour";
+  const min = hours ? 1 : 0,
+    max = hours ? 12 : 59;
+  return (
+    <label>
+      {name}
+      <input
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={2}
+        value={draft ?? pad(value)}
+        onFocus={(e) => e.currentTarget.select()}
+        onClick={(e) => e.currentTarget.select()}
+        onChange={(e) => {
+          const next = e.target.value;
+          if (!/^\d{0,2}$/.test(next)) return;
+          edit(next);
+          if (next && +next >= min && +next <= max) set(+next);
+        }}
+        required
+        pattern={hours ? "0?[1-9]|1[0-2]" : "[0-5]?[0-9]"}
+        onBlur={() => edit(null)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            edit(null);
+            const n = value + (e.key === "ArrowUp" ? 1 : -1);
+            set(n < min ? max : n > max ? min : n);
+          }
+        }}
+      />
+    </label>
   );
 }

@@ -122,16 +122,18 @@ export function ExportTransactions({
       }}
     >
       <fieldset disabled={busy}>
-        <label>
-          Period
-          <select value={period} onChange={(e) => range(e.target.value)}>
-            {["This month", "Last month", "All time", "Custom dates"].map(
-              (v) => (
-                <option key={v}>{v}</option>
-              ),
-            )}
-          </select>
-        </label>
+        <div className="choiceBar periods" role="group" aria-label="Period">
+          {["This month", "Last month", "All time", "Custom dates"].map((v) => (
+            <button
+              type="button"
+              key={v}
+              aria-pressed={period === v}
+              onClick={() => range(v)}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
         <div className="exportPair">
           <label>
             From

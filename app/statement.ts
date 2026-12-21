@@ -16,8 +16,17 @@ function description(e: Entry) {
 }
 
 // Positive balances are payable by the recipient of the statement.
-export function statement(book: Book, person: string, includeHistory: boolean) {
-  const items = dues(book, person);
+export function statement(
+  book: Book,
+  person: string,
+  includeHistory: boolean,
+  mine = false,
+) {
+  const direction = mine ? -1 : 1;
+  const items = dues(book, person).map(({ e, left }) => ({
+    e,
+    left: left * direction,
+  }));
   const open = items.map(({ e, left }) => ({
     date: e.date,
     title: description(e),
@@ -40,7 +49,7 @@ export function statement(book: Book, person: string, includeHistory: boolean) {
               archive: true,
             };
           }
-          const n = e.debts[person];
+          const n = e.debts[person] * direction;
           if (e.payments && n === 0)
             return {
               date: e.date,
@@ -64,6 +73,7 @@ export function statement(book: Book, person: string, includeHistory: boolean) {
     : [];
   return {
     person,
+    mine,
     owed,
     credit,
     open,

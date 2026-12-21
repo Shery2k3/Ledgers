@@ -58,9 +58,7 @@ try {
   await page.getByText("−Rs 782").first().waitFor();
   for (const format of ["PDF", "CSV"]) {
     await click("Export");
-    await page
-      .getByRole("combobox", { name: "Period" })
-      .selectOption("All time");
+    await click("All time");
     await page.getByRole("button", { name: new RegExp("^" + format) }).click();
     assert.ok(
       await page

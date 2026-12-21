@@ -81,11 +81,11 @@ The first upgrade from the older app activates the new service worker after all 
 
 ## Transaction exports
 
-On Overview, choose Export. Both dates are inclusive. Filter by account, spending or income. Archive rows are opt-in. Turn off descriptions to omit entry titles. Account and category names can still appear. Both PDF and CSV downloads are unencrypted and include exact amounts. The full amount differs from personal spending for shared bills. Transfers affect cash only when a single account is selected. CSV includes separate signed cash and net receivable changes. These files are for reporting, not restoration.
+On Overview, choose Export. Choose a preset or custom dates. Both dates are inclusive. PDFs group entries by month, list archived imports separately and show signed cash changes alongside full amounts. Filter by account, spending or income. Archive rows are opt-in. Turn off descriptions to omit entry titles. Account and category names can still appear. Both PDF and CSV downloads are unencrypted and include exact amounts. The full amount differs from personal spending for shared bills. Transfers affect cash only when a single account is selected. CSV includes separate signed cash and net receivable changes. These files are for reporting, not restoration.
 
 ## Personal statements
 
-Open People, select a person and choose Export PDF. Outstanding only lists remaining amounts. Include history adds original shares, repayments and offsets, with matching archived imports in a separate section. The PDF uses the recipient’s perspective and shows exact PKR amounts, including paisa. On a shared bill it shows only that person’s share.
+Open People, select a person and choose Export PDF. Outstanding only lists remaining amounts. Include history adds original shares, repayments and offsets, with matching archived imports in a separate section. Their view is the default for sharing. In this view, the PDF addresses the selected person as "you". Choose My view for your own records. Both show exact PKR amounts, including paisa. On a shared bill it shows only that person’s share.
 
 The download is created on the device and is unencrypted. Review descriptions and any archived notes before sharing. Hiding amounts on screen does not redact the PDF.
 
