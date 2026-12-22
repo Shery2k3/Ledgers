@@ -1,4 +1,4 @@
-import type { Book, Entry } from "./ledger.ts";
+import { originalDue, type Book, type Entry } from "./ledger.ts";
 
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -88,24 +88,40 @@ export function validate(value: unknown): Book {
           Number.isFinite(Number(e.source[2])),
       );
     ids.set(e.id, e);
+    if (e.overpayment !== undefined)
+      check(
+        e.payments &&
+          e.kind === "Repayment" &&
+          e.account &&
+          Number.isSafeInteger(e.overpayment) &&
+          e.overpayment * e.cash < 0 &&
+          Math.abs(e.overpayment) < Math.abs(e.cash),
+      );
   }
   const paid = new Map<string, number>();
-  for (const e of b.entries)
+  const earlier = new Set<string>();
+  for (const e of b.entries) {
     if (e.payments !== undefined) {
       check(numbers(e.payments) && Object.keys(e.debts).length === 1);
       const [person] = Object.keys(e.debts);
       let total = 0;
       for (const [target, n] of Object.entries(e.payments)) {
         const debt = ids.get(target);
-        check(debt && !debt.payments && debt.debts[person] * n > 0);
+        check(debt && (!debt.payments || earlier.has(target)));
+        const due = originalDue(debt, person);
+        check(due * n > 0 && (!e.cash || e.cash * n > 0));
         const key = JSON.stringify([person, target]);
         const amount = (paid.get(key) || 0) + n;
-        check(Math.abs(amount) <= Math.abs(debt.debts[person]));
+        check(Math.abs(amount) <= Math.abs(due));
         paid.set(key, amount);
         total += n;
       }
-      check(total === e.cash && total === -e.debts[person]);
+      check(
+        total === e.cash + (e.overpayment ?? 0) && e.cash === -e.debts[person],
+      );
     }
+    earlier.add(e.id);
+  }
   return b;
 }
 const encode = (bytes: Uint8Array) =>

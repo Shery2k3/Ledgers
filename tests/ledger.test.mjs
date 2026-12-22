@@ -37,7 +37,7 @@ test("partial payment, offset and outstanding shares stay independent", () => {
   b.entries.push(settle(b, "A", 200, "Cash", [meal.id]));
   assert.equal(balance(b, "Cash"), -1300);
   assert.equal(b.entries[2].income, 0);
-  assert.throws(() => settle(b, "A", 301, "Cash", [meal.id]));
+  assert.equal(settle(b, "A", 301, "Cash", [meal.id]).overpayment, -1);
   b.entries.push(
     settle(
       b,

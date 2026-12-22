@@ -13,6 +13,7 @@ import {
 } from "./vault";
 import { Book, balance, sum, formatMoney } from "./ledger";
 import { validate } from "./backup";
+import { PasswordField } from "./password";
 
 const message = (e: unknown) =>
   e instanceof Error ? e.message : "Could not reach the server.";
@@ -101,6 +102,77 @@ export function Gate({
     </main>
   );
 }
+function RecoverySetup({ user }: { user: User }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <details
+      onToggle={(e) => {
+        if (!e.currentTarget.open) {
+          setCode("");
+          setError("");
+          e.currentTarget.querySelector("form")?.reset();
+        }
+      }}
+    >
+      <summary>Password recovery</summary>
+      {code ? (
+        <aside className="stack" role="status">
+          <strong>Save your one-time recovery code</strong>
+          <code className="recoveryCode">{code}</code>
+          <small>
+            Store this in a password manager. Anyone with your email and this
+            code can reset your password. You won’t see the code again after
+            closing.
+          </small>
+          <button type="button" onClick={() => setCode("")}>
+            I’ve saved it
+          </button>
+        </aside>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            setBusy(true);
+            setError("");
+            try {
+              const result = await request("issueRecovery", {
+                expected: user.id,
+                email: user.email,
+                password: new FormData(form).get("password"),
+              });
+              form.reset();
+              setCode(result.recovery!);
+            } catch (err) {
+              setError(message(err));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <small>
+            Generate a one-time code now in case you forget your password. This
+            replaces any previous code.
+          </small>
+          <PasswordField
+            label="Current password"
+            name="password"
+            required
+            autoComplete="current-password"
+          />
+          {error && (
+            <small role="alert" className="red">
+              {error}
+            </small>
+          )}
+          <button disabled={busy}>Generate recovery code</button>
+        </form>
+      )}
+    </details>
+  );
+}
 export function Access({
   local,
   money = formatMoney,
@@ -113,6 +185,9 @@ export function Access({
   const [email, E] = useState(""),
     [password, P] = useState(""),
     [newAccount, N] = useState(false),
+    [recover, setRecover] = useState(false),
+    [recovery, setRecovery] = useState(""),
+    [done, setDone] = useState(false),
     [link, L] = useState(false),
     [busy, B] = useState(false),
     [error, X] = useState("");
@@ -122,6 +197,14 @@ export function Access({
     B(true);
     let signed: User | undefined;
     try {
+      if (recover) {
+        await request("resetPassword", { email, password, recovery });
+        P("");
+        setRecovery("");
+        setRecover(false);
+        setDone(true);
+        return;
+      }
       if (offline && navigator.onLine)
         throw Error("Use online sign in while connected.");
       if (
@@ -172,7 +255,14 @@ export function Access({
         void submit(false);
       }}
     >
-      <h3>{newAccount ? "Create account" : "Sign in"}</h3>
+      <h3>
+        {recover ? "Reset password" : newAccount ? "Create account" : "Sign in"}
+      </h3>
+      {done && (
+        <aside role="status">
+          Password updated. Sign in again, then save a new recovery code.
+        </aside>
+      )}
       <label>
         Email
         <input
@@ -183,20 +273,55 @@ export function Access({
           onChange={(e) => E(e.target.value)}
         />
       </label>
-      <label>
-        Password
-        <input
-          type="password"
-          minLength={12}
-          maxLength={128}
-          required
-          placeholder="At least 12 characters"
-          autoComplete={newAccount ? "new-password" : "current-password"}
-          value={password}
-          onChange={(e) => P(e.target.value)}
-        />
-      </label>
-      {local && !!local.revision && (
+      {recover && (
+        <>
+          <small>
+            Enter the code you saved under Account &amp; sync → Password
+            recovery. Without it, we can’t reset your password. Your ledger and
+            backups stay intact.
+          </small>
+          <label>
+            Recovery code
+            <input
+              required
+              autoComplete="one-time-code"
+              spellCheck={false}
+              value={recovery}
+              onChange={(e) => setRecovery(e.target.value)}
+            />
+          </label>
+        </>
+      )}
+      <PasswordField
+        key={recover ? "reset" : newAccount ? "register" : "login"}
+        label={recover ? "New password" : "Password"}
+        minLength={12}
+        maxLength={128}
+        required
+        placeholder="At least 12 characters"
+        autoComplete={
+          recover || newAccount ? "new-password" : "current-password"
+        }
+        value={password}
+        onChange={(e) => P(e.target.value)}
+      />
+      {!newAccount && !recover && (
+        <button
+          type="button"
+          className="link"
+          disabled={busy}
+          onClick={() => {
+            setRecover(true);
+            P("");
+            L(false);
+            X("");
+            setDone(false);
+          }}
+        >
+          Forgot password?
+        </button>
+      )}
+      {!recover && local && !!local.revision && (
         <>
           <label className="check">
             <input
@@ -222,26 +347,41 @@ export function Access({
         </small>
       )}
       <button disabled={busy} className="primary">
-        {busy ? "Please wait…" : newAccount ? "Create account" : "Sign in"}
+        {busy
+          ? "Please wait…"
+          : recover
+            ? "Reset password"
+            : newAccount
+              ? "Create account"
+              : "Sign in"}
       </button>
       <button
         disabled={busy}
         type="button"
         onClick={() => {
-          N(!newAccount);
+          N(!recover && !newAccount);
+          setRecover(false);
+          setRecovery("");
+          P("");
+          setDone(false);
           X("");
         }}
       >
-        {newAccount ? "Already registered? Sign in" : "Create an account"}
+        {recover
+          ? "Back to sign in"
+          : newAccount
+            ? "Already registered? Sign in"
+            : "Create an account"}
       </button>
-      {!newAccount && !local && (
+      {!recover && !newAccount && !local && (
         <button type="button" disabled={busy} onClick={() => submit(true)}>
           Unlock offline
         </button>
       )}
       <small>
-        Stay signed in for 30 days on a trusted device. Email verification and
-        password recovery are unavailable.
+        {recover
+          ? "Resetting ends existing cloud sessions. Offline copies can still be opened on previously trusted devices."
+          : "After signing in, save a recovery code under Account & sync."}
       </small>
     </form>
   );
@@ -476,6 +616,7 @@ export function useCloud(
       <div className="stack cloud">
         <h3>{user.email}</h3>
         {quickControl}
+        <RecoverySetup key={user.id} user={user} />
         <small>
           <CloudCheck />
           {status} · {info || "Your private account"}

@@ -1,4 +1,11 @@
-import { type Book, type Entry, dues, signedImport, sum } from "./ledger.ts";
+import {
+  type Book,
+  type Entry,
+  dues,
+  name,
+  signedImport,
+  sum,
+} from "./ledger.ts";
 
 export function personHistory(entries: Entry[], person: string) {
   return entries.filter(
@@ -8,7 +15,51 @@ export function personHistory(entries: Entry[], person: string) {
   );
 }
 
+export function editPerson(
+  book: Book,
+  person: string,
+  value: string,
+  regular: boolean,
+): Book {
+  const next = name(value);
+  if (
+    Object.keys(book.people).some(
+      (p) => p !== person && p.toLowerCase() === next.toLowerCase(),
+    )
+  )
+    throw Error("Name already in use.");
+  const people = { ...book.people };
+  delete people[person];
+  people[next] = regular;
+  const entries = book.entries.map((e) => {
+    if (e.archive && (e.historyAccount ?? e.source?.[4]) === "Debt " + person)
+      return { ...e, historyAccount: "Debt " + next };
+    if (!Object.hasOwn(e.debts, person)) return e;
+    const debts = Object.fromEntries(
+      Object.entries(e.debts).map(([p, n]) => [p === person ? next : p, n]),
+    );
+    const title = e.payments
+      ? e.cash > 0
+        ? next + " paid you"
+        : e.cash < 0
+          ? "You paid " + next
+          : "Offset with " + next
+      : e.title;
+    return { ...e, debts, title };
+  });
+  return { ...book, people, entries };
+}
+
+export function deletePerson(book: Book, person: string): Book {
+  if (personHistory(book.entries, person).length)
+    throw Error("Remove linked entries first or make this person one-time.");
+  const people = { ...book.people };
+  delete people[person];
+  return { ...book, people };
+}
+
 function description(e: Entry) {
+  if (e.overpayment) return "Overpayment";
   if (e.title !== e.kind) return e.title;
   if (["I owe", "Opening debt"].includes(e.kind)) return "Opening balance";
   if (["Lent", "Borrowed"].includes(e.kind)) return "Loan";

@@ -24,8 +24,10 @@ type User = {
   salt: string;
   password: string;
   cacheKey: string;
+  recoveryHash?: string;
+  epoch?: number;
 };
-type Login = { _id: string; owner: string; expires: Date };
+type Login = { _id: string; owner: string; expires: Date; epoch?: number };
 type Snapshot = { id: string; at: string; data: string };
 type Ledger = {
   _id: string;
@@ -120,7 +122,9 @@ export async function POST(req: NextRequest) {
   if (!session && action === "session") return reply({ user: null });
   try {
     const { users, sessions, ledgers, limits } = await store();
-    if (action === "login" || action === "register") {
+    if (
+      ["login", "register", "issueRecovery", "resetPassword"].includes(action)
+    ) {
       const email =
         typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
       const password = body.password;
@@ -154,6 +158,34 @@ export async function POST(req: NextRequest) {
         if (!bucket || bucket.count > max)
           return fail("Too many attempts. Try again in ten minutes.", 429);
       }
+      if (action === "resetPassword") {
+        const code =
+          typeof body.recovery === "string"
+            ? body.recovery.replace(/[-\s]/g, "").toLowerCase()
+            : "";
+        const invalid = () =>
+          fail(
+            "Check your email and recovery code. Codes can only be used once.",
+            400,
+          );
+        if (!/^[a-f0-9]{32}$/.test(code)) return invalid();
+        const recoveryHash = digest(code);
+        const salt = token();
+        // Consume the code and invalidate prior sessions in the same write.
+        // Keep the account ID and device encryption key intact.
+        const changed = await users.updateOne(
+          { email, recoveryHash },
+          {
+            $set: {
+              salt,
+              password: (await hash(password, salt)).toString("hex"),
+            },
+            $unset: { recoveryHash: "" },
+            $inc: { epoch: 1 },
+          },
+        );
+        return changed.matchedCount ? reply({ ok: true }) : invalid();
+      }
       let user = await users.findOne({ email });
       if (action === "register") {
         if (user)
@@ -181,12 +213,35 @@ export async function POST(req: NextRequest) {
         )
           return fail("Incorrect email or password.", 401);
       }
+      if (action === "issueRecovery") {
+        const active =
+          session &&
+          (await sessions.findOne({
+            _id: digest(session),
+            owner: user._id,
+            expires: { $gt: new Date() },
+          }));
+        if (
+          !active ||
+          body.expected !== user._id ||
+          (active.epoch ?? 0) !== (user.epoch ?? 0)
+        )
+          return fail("Please sign in again.", 401);
+        const recovery = randomBytes(16).toString("hex");
+        const saved = await users.updateOne(
+          { _id: user._id, salt: user.salt },
+          { $set: { recoveryHash: digest(recovery) } },
+        );
+        if (!saved.matchedCount) return fail("Please sign in again.", 401);
+        return reply({ recovery: recovery.match(/.{4}/g)!.join("-") });
+      }
       const value = token();
       const expires = new Date(Date.now() + maxAge * 1000);
       if (session) await sessions.deleteOne({ _id: digest(session) });
       await sessions.insertOne({
         _id: digest(value),
         owner: user._id,
+        epoch: user.epoch ?? 0,
         expires,
       });
       return sessionCookie(
@@ -212,11 +267,15 @@ export async function POST(req: NextRequest) {
         ? reply({ user: null })
         : fail("Please sign in again.", 401);
     const owner = login.owner;
+    const user = await users.findOne(
+      { _id: owner },
+      { projection: { email: 1, cacheKey: 1, epoch: 1 } },
+    );
+    if (!user || (user.epoch ?? 0) !== (login.epoch ?? 0))
+      return action === "session"
+        ? reply({ user: null })
+        : fail("Please sign in again.", 401);
     if (action === "session") {
-      const user = await users.findOne(
-        { _id: owner },
-        { projection: { email: 1, cacheKey: 1 } },
-      );
       return reply({
         user: user
           ? {

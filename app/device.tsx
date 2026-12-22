@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { PasswordField } from "./password";
 import { Download, History, HardDrive, WifiOff } from "lucide-react";
 import { Book, balance, sum, stamp } from "./ledger";
 import { pack, unpack, validate } from "./backup";
@@ -331,16 +332,13 @@ export function Backups({ book, load, capture, restore }: Props) {
             Move the complete ledger between devices. Use the same password when
             opening an encrypted file. Lost passwords cannot be recovered.
           </small>
-          <label>
-            Password (optional)
-            <input
-              type="password"
-              autoComplete="off"
-              placeholder="Blank for unencrypted JSON"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
+          <PasswordField
+            label="Password (optional)"
+            autoComplete="off"
+            placeholder="Blank for unencrypted JSON"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
           <button
             disabled={busy}
             className="primary"

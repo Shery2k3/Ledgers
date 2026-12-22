@@ -10,6 +10,8 @@ export type Entry = {
   income: number;
   debts: Record<string, number>;
   payments?: Record<string, number>;
+  // Signed part of a repayment still owed in the opposite direction.
+  overpayment?: number;
   to?: string;
   source?: string[];
   correctedAmount?: number;
@@ -131,6 +133,10 @@ export function balance(b: Book, a: string) {
     )
   );
 }
+export function originalDue(e: Entry, person: string) {
+  if (!Object.hasOwn(e.debts, person)) return 0;
+  return e.payments ? (e.overpayment ?? 0) : e.debts[person];
+}
 export function checkAllocations(b: Book, next: Entry) {
   const applied = new Map<string, number>();
   for (const payment of b.entries) {
@@ -140,7 +146,7 @@ export function checkAllocations(b: Book, next: Entry) {
     applied.set(person, (applied.get(person) || 0) + amount);
   }
   for (const [person, paid] of applied) {
-    const share = next.debts[person] || 0;
+    const share = originalDue(next, person);
     if (share * paid <= 0 || Math.abs(share) < Math.abs(paid))
       throw Error(
         "Keep " +
@@ -156,8 +162,8 @@ export function dues(b: Book, p: string) {
       for (const [id, n] of Object.entries(e.payments))
         paid.set(id, (paid.get(id) || 0) + n);
   return b.entries
-    .filter((e) => !e.payments && e.debts[p])
-    .map((e) => ({ e, left: e.debts[p] - (paid.get(e.id) || 0) }))
+    .filter((e) => originalDue(e, p))
+    .map((e) => ({ e, left: originalDue(e, p) - (paid.get(e.id) || 0) }))
     .filter((d) => d.left)
     .sort((a, b) => a.e.date.localeCompare(b.e.date));
 }
@@ -187,7 +193,11 @@ export function settle(
       payments[debt.id] = n;
       remaining -= n;
     }
-    if (remaining) throw Error("Payment exceeds selected balance.");
+    if (remaining) {
+      if (offset) throw Error("Offset exceeds selected balance.");
+      if (remaining === target) throw Error("Select a debt to settle.");
+      e.overpayment = -remaining;
+    }
   }
   return {
     ...e,

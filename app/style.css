@@ -1298,3 +1298,31 @@ dialog.timeSheet {
 .totals .stack {
   margin-top: 14px;
 }
+
+.passwordField > div {
+  position: relative;
+  margin-top: 7px;
+}
+.passwordField input {
+  padding-right: 50px;
+  width: 100%;
+}
+.passwordField button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  width: 44px;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+}
+.passwordField button:hover {
+  color: var(--mint);
+}
+.recoveryCode {
+  user-select: all;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  color: var(--mint);
+}

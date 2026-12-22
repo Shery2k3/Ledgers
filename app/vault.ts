@@ -26,6 +26,7 @@ type Offline = {
   quick?: { key: CryptoKey; expires: number };
 };
 type Answer = {
+  recovery?: string;
   user?: User | null;
   version: number;
   data?: string;

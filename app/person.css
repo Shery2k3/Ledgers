@@ -117,3 +117,23 @@
     max-width: 40%;
   }
 }
+
+.paymentPreview {
+  margin: 0;
+  border-left: 3px solid var(--mint);
+}
+.paymentPreview small {
+  margin-top: 4px;
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paymentPreview {
+    animation: paymentReveal 160ms ease-out;
+  }
+}
+@keyframes paymentReveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}

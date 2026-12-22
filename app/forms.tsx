@@ -25,6 +25,7 @@ import {
   dues,
   settle,
   checkAllocations,
+  formatMoney,
 } from "./ledger";
 const primaryKinds = ["Expense", "Shared", "Income"];
 const otherKinds = [
@@ -485,7 +486,14 @@ export function Payment({
   const base = old
     ? { ...b, entries: b.entries.filter((e) => e.id !== old.id) }
     : b;
-  const rows = dues(base, p).filter((d) => !dir || d.left * dir > 0);
+  // An edited payment cannot settle credit created by its own descendants.
+  const later = old
+    ? new Set(b.entries.slice(b.entries.indexOf(old)).map((e) => e.id))
+    : null;
+  const rows = dues(base, p).filter(
+    ({ e, left }) =>
+      (!dir || left * dir > 0) && !(e.payments && later?.has(e.id)),
+  );
   const [ids, I] = useState(
       old ? Object.keys(old.payments!) : id ? [id] : rows.map((d) => d.e.id),
     ),
@@ -507,7 +515,14 @@ export function Payment({
       sum(Object.values(old.payments!).filter((n) => n > 0))
     : max(ids);
   const [value, V] = useState(String(original / 100));
-  let rest = Number(value) * 100;
+  let rest = 0;
+  try {
+    rest = parse(value);
+  } catch {
+    /* Validate incomplete input on submit. */
+  }
+  const selected = max(ids);
+  const extra = dir && selected ? Math.max(0, rest - selected) : 0;
   return (
     <form
       onSubmit={(e) => {
@@ -522,14 +537,15 @@ export function Payment({
             !dir,
           );
           payment.date = date;
+          if (old) {
+            payment.id = old.id;
+            payment.title = old.title;
+            checkAllocations(base, payment);
+          }
           save({
             ...b,
             entries: old
-              ? b.entries.map((e) =>
-                  e.id === old.id
-                    ? { ...payment, id: old.id, title: old.title }
-                    : e,
-                )
+              ? b.entries.map((e) => (e.id === old.id ? payment : e))
               : [...b.entries, payment],
           });
         } catch (e) {
@@ -544,7 +560,22 @@ export function Payment({
       {!!dir && (
         <Select label="Account" value={account} set={A} items={accounts} />
       )}
-      <small>Selected {money(max(ids))} · Oldest first</small>
+      <div aria-live="polite">
+        {extra > 0 ? (
+          <aside className="paymentPreview">
+            <strong>
+              {dir > 0 ? "You’ll owe" : "They’ll owe you"}{" "}
+              {extra % 100 ? formatMoney(extra, true) : money(extra)} extra
+            </strong>
+            <small>
+              {money(selected)} settles the selected debts. The full payment{" "}
+              {dir > 0 ? "goes into" : "comes out of"} {account}.
+            </small>
+          </aside>
+        ) : (
+          <small>Selected {money(selected)} · Oldest first</small>
+        )}
+      </div>
       {rows.map(({ e, left }) => {
         const checked = ids.includes(e.id);
         const applied = checked ? Math.min(rest, Math.abs(left)) : 0;
@@ -562,7 +593,7 @@ export function Payment({
                 V(String(max(next) / 100));
               }}
             />
-            {e.title} · {money(left)}{" "}
+            {e.overpayment ? "Overpayment" : e.title} · {money(left)}{" "}
             {dir && applied > 0 ? " → " + money(applied) : ""}
           </label>
         );

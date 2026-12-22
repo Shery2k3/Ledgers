@@ -29,6 +29,7 @@ import {
   ChartPie,
 } from "lucide-react";
 import { Person, ExportStatement } from "./person";
+import { editPerson, deletePerson, personHistory } from "./statement";
 import { ExportTransactions } from "./exportTransactions";
 import {
   checkRelease,
@@ -141,6 +142,8 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
       if (renamed) choices.rename(modal, edit, renamed);
       cloud.pending();
       set(updated);
+      if (friend && !Object.hasOwn(updated.people, friend))
+        F(modal === "Person" && renamed ? renamed : "");
       U(restore || reset ? null : b);
       if (reset) {
         setResetText("");
@@ -273,7 +276,15 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         );
       }
       if (modal === "Person")
-        return save({ ...b, people: { ...b.people, [key]: true } });
+        return edit
+          ? save(
+              editPerson(b, edit, key, data.has("regular")),
+              false,
+              false,
+              false,
+              key,
+            )
+          : save({ ...b, people: { ...b.people, [key]: true } });
       const opening = parse(String(data.get("amount") || 0), true);
       const updated = { ...b.accounts, [key]: opening };
       if (edit && edit !== key) delete updated[edit];
@@ -799,9 +810,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 I(key);
                 M("Transaction");
               }}
-              regular={() =>
-                save({ ...b, people: { ...b.people, [friend]: true } })
-              }
+              edit={() => manage("Person", friend)}
               paid={() => add("Friend paid")}
             />
           ))}
@@ -813,7 +822,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         onCancel={() => M("")}
       >
         <div className="row top">
-          <h3 id="dialog-title">{modal}</h3>
+          <h3 id="dialog-title">
+            {modal === "Person" && edit ? "Edit person" : modal}
+          </h3>
           <button aria-label="Close" onClick={() => M("")}>
             <X />
           </button>
@@ -1030,6 +1041,12 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 {entries.find((e) => e.id === key)?.title} · {money(n)}
               </small>
             ))}
+            {item.overpayment && (
+              <small>
+                Overpayment · {item.overpayment < 0 ? "You owe" : "They owe"}{" "}
+                {money(Math.abs(item.overpayment))}
+              </small>
+            )}
             <button className="primary" onClick={() => M("Edit transaction")}>
               <Pencil />
               Edit
@@ -1082,7 +1099,36 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 />
               </label>
             )}
+            {modal === "Person" && edit && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  name="regular"
+                  defaultChecked={b.people[edit]}
+                />
+                <span>Keep in People when settled</span>
+              </label>
+            )}
             <button className="primary">Save</button>
+            {modal === "Person" &&
+              edit &&
+              (personHistory(b.entries, edit).length ? (
+                <small>
+                  People with linked entries can’t be deleted. Uncheck the box
+                  to hide them once settled.
+                </small>
+              ) : (
+                <button
+                  type="button"
+                  className="red"
+                  onClick={() => {
+                    if (confirm("Delete " + edit + " from People?"))
+                      void save(deletePerson(b, edit));
+                  }}
+                >
+                  Delete person
+                </button>
+              ))}
           </form>
         )}
       </dialog>

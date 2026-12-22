@@ -206,7 +206,7 @@ try {
   await q.context().setOffline(true);
   await q.reload();
   await q.getByLabel("Email").fill(email);
-  await q.getByLabel("Password").fill(password);
+  await q.getByLabel("Password", { exact: true }).fill(password);
   await click(q, "Unlock offline");
   await q.getByText("Available balance").waitFor();
   await expense(q, "400");
@@ -271,6 +271,52 @@ try {
   assert.equal(synced.entries.filter((e) => e.cash === -1780).length, 1);
   console.log(
     "Offline PWA update, draft, Quick open and subsequent sync passed",
+  );
+  const before = await api(p, read);
+  const original = (await api(p, { action: "session" })).user;
+  await settings(p);
+  await p.getByText("Password recovery", { exact: true }).click();
+  const field = p.getByLabel("Current password", { exact: true });
+  await field.fill(password);
+  await click(p, "Show password");
+  assert.equal(await field.getAttribute("type"), "text");
+  await click(p, "Hide password");
+  assert.equal(await field.getAttribute("type"), "password");
+  await click(p, "Generate recovery code");
+  const recovery = await p.locator(".recoveryCode").innerText();
+  const reset = {
+    action: "resetPassword",
+    email,
+    password: randomUUID(),
+    recovery,
+  };
+  const fresh = await profile();
+  assert.equal(
+    (await api(fresh, { ...reset, recovery: "0".repeat(32) })).code,
+    400,
+  );
+  await click(fresh, "Settings");
+  await click(fresh, "Sign in or create account");
+  await click(fresh, "Forgot password?");
+  await fresh.getByLabel("Email", { exact: true }).fill(email);
+  await fresh.getByLabel("Recovery code", { exact: true }).fill(recovery);
+  await fresh.getByLabel("New password", { exact: true }).fill(reset.password);
+  await click(fresh, "Reset password");
+  await fresh.getByText(/Password updated/).waitFor();
+  assert.equal((await api(p, read)).code, 401);
+  assert.equal((await api(fresh, reset)).code, 400);
+  assert.equal(
+    (await api(fresh, { action: "login", email, password })).code,
+    401,
+  );
+  const after = (
+    await api(fresh, { action: "login", email, password: reset.password })
+  ).user;
+  assert.equal(after.id, original.id);
+  assert.equal(after.key, original.key);
+  assert.deepEqual(await api(fresh, read), before);
+  console.log(
+    "Password visibility, reset, session revocation, single use, owner, key and ledger preservation passed",
   );
   assert.deepEqual(errors, []);
 } finally {

@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
-import { Download, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { Download, ArrowDownLeft, ArrowUpRight, Pencil } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
   type Book,
   type Entry,
   dues,
+  originalDue,
   signedImport,
   stamp,
   sum,
@@ -130,7 +131,7 @@ type PersonProps = {
   day: (s: string) => string;
   pay: (dir: number, id?: string) => void;
   view: (id: string) => void;
-  regular: () => void;
+  edit: () => void;
   paid: () => void;
 };
 export function Person({
@@ -141,7 +142,7 @@ export function Person({
   day,
   pay,
   view,
-  regular,
+  edit,
   paid,
 }: PersonProps) {
   const open = dues(book, person);
@@ -172,7 +173,17 @@ export function Person({
   return (
     <section className="personDetail" ref={root}>
       <div className="card personSummary">
-        <small>Net balance</small>
+        <div className="row">
+          <small>Net balance</small>
+          <button
+            className="link"
+            onClick={edit}
+            aria-label="Edit person"
+            title="Edit person"
+          >
+            <Pencil size={17} />
+          </button>
+        </div>
         <strong className="netAmount">{fmt(Math.abs(net))}</strong>
         <span className={net < 0 ? "red" : "green"}>
           {net > 0
@@ -208,11 +219,6 @@ export function Person({
           <button className="link" onClick={paid}>
             They paid for me
           </button>
-          {!book.people[person] && (
-            <button className="link" onClick={regular}>
-              Save as regular friend
-            </button>
-          )}
         </div>
       </div>
       <div className="card personItems">
@@ -265,11 +271,12 @@ export function Person({
                 );
               })
             : open.map(({ e, left }) => {
-                const applied = Math.abs(e.debts[person]) - Math.abs(left);
+                const applied =
+                  Math.abs(originalDue(e, person)) - Math.abs(left);
                 return (
                   <div className="line" key={e.id}>
                     <div>
-                      {e.title}
+                      {e.overpayment ? "Overpayment" : e.title}
                       <small>
                         {day(e.date)}
                         {applied > 0 && " · " + fmt(applied) + " settled"}
