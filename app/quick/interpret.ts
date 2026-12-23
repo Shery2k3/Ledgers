@@ -1,4 +1,4 @@
-import { dues, stamp, type Book } from "../ledger.ts";
+import { defaultAccount, dues, stamp, type Book } from "../ledger.ts";
 import {
   contains,
   historyFor,
@@ -81,6 +81,7 @@ export function interpret(
   history = historyFor(b),
   now = stamp(),
   hint?: Hint,
+  useLast = false,
 ): Draft | Problem {
   if (input.length > 240)
     return { error: "Describe one transaction in up to 240 characters." };
@@ -132,7 +133,7 @@ export function interpret(
       /\b(?:alag katay|alag kate|kat gaye alag|pound|dollar|usd|eur|aed|gbp|inr|sar|charges|surcharge|commission fee|transfer fee|atm fee|with a fee|plus fee)\b/,
     )
   )
-    return { error: "Use one PKR transaction. Record fees separately." };
+    return { error: "Use one PKR amount. Add a transfer fee during review." };
 
   if (
     has(
@@ -595,7 +596,8 @@ export function interpret(
       };
     overpayment = Math.max(0, money.paisa - outstanding);
   }
-  let account = ac[0]?.name || accounts[0],
+  let account =
+      ac[0]?.name || defaultAccount(b, accounts, kinds[intent], useLast),
     to = "";
   if (intent === "transfer") {
     if (ac.length > 2) return { error: "Name just the two accounts." };

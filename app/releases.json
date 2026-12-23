@@ -1,5 +1,27 @@
 [
   {
+    "version": "2.2.0",
+    "date": "2026-12-23",
+    "changes": [
+      {
+        "title": "Withdraw cash and include fees",
+        "detail": "Choose More → Withdraw cash or Transfer. Add an optional fee charged to the source account. Only the fee counts as spending."
+      },
+      {
+        "title": "Repeat a transaction",
+        "detail": "Open an expense, income entry or transfer and choose Repeat. Review the amount and accounts before saving a new copy dated today."
+      },
+      {
+        "title": "Calculate an amount",
+        "detail": "Tap the calculator beside the amount to add, subtract, multiply or divide. Apply the result before saving."
+      },
+      {
+        "title": "Remember your last account",
+        "detail": "In Accounts, turn on Use last account to start expenses and income with their own most recently used accounts on this device."
+      }
+    ]
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-23",
     "changes": [

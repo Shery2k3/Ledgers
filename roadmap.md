@@ -2,9 +2,15 @@
 
 ## Release order
 
-**v2.0 Hybrid Quick Add first.** This supersedes the order in docs/ledgers-v1.4-to-v2.md. Start from v1.3.0. Ship English and Roman Urdu (Latin only) entry, suggestions, personal history, editable review and optional Cloudflare assistance. Preserve manual entry, offline use and Undo. No automatic posting.
+**v2.2.0 release candidate · 23 December 2026.** Combines both convenience batches on top of v2.0.0 Hybrid Quick Add. See hybrid-feature-testing.md for the independent language pass. This supersedes the order in docs/ledgers-v1.4-to-v2.md. Check Git and Vercel for publication status. No live Cloudflare calls during testing.
 
-**v2.1 / v2.2 later.** Repeat transactions, account defaults, ATM shortcut, transfer fees and calculator are deferred. Keep all money calculations in the existing ledger logic.
+### Convenience features and verification
+
+- app/page.tsx and app/forms.tsx open Repeat from eligible expense, income and transfer details with a new timestamp and fresh ID on save. Closing returns to the original. Add → More → Withdraw cash prefills a transfer. Confirm missing accounts manually.
+- app/ledger.ts owns repeat eligibility, account defaults, ATM selection and fee math. Transfer.cash is the negative full debit, Transfer.spend is the fee, and transferred(entry) is the destination credit. Existing zero-fee rows work directly. Older app builds credit the full debit, so update synced clients before using fee-bearing transfers. Edit, delete and Undo operate on one entry. app/backup.ts checks this shape. app/report.ts and app/transactions.ts count only the fee as spending and exclude it from destination-only exports.
+- app/preferences.tsx stores the optional useLast toggle per device profile. Expense and Income separately use the latest eligible insertion. app/quick/interpret.ts gives explicit and learned accounts priority. Add fees in transfer review, one amount in Quick Add text.
+- app/AmountCalculator.tsx and app/calculator.ts implement the inline keypad and exact rational arithmetic with operator precedence and one final rounding to paisa. Use the calculator beside the main transaction amount.
+- npm test passed 40 tests including tests/convenience.test.mjs. npm run build, npm run test:cloud (disposable MongoDB, mock provider), npm run language:test and the harder set passed at the v2.0 regression baseline. Run node tests/convenience.mjs and node tests/quick.mjs against the production build via LEDGERS_TEST_URL for Chrome phone, desktop and offline checks.
 
 ## Source map
 
@@ -57,4 +63,4 @@ Sign in with a test ledger. Try an unfamiliar phrase such as “Nayab 450 Card�
 
 ### Remaining polish
 
-Focus on genuine new examples, contextual negation, compound number words, unusual date phrases, missed names in split bills and personal shortcuts. The form still controls saving and Manual starts a blank transaction. No multi-entry support, custom alias sync, transfer fee or calculator yet. Include new regression tests with parser changes.
+Focus on genuine new examples, contextual negation, compound number words, unusual date phrases, missed names in split bills and personal shortcuts. The form still controls saving and Manual starts a blank transaction. Multi-entry support and custom alias sync remain future work. Include new regression tests with parser changes.

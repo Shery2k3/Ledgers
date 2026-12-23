@@ -123,12 +123,70 @@ export function bill(e: Entry, shares: Record<string, number>, payer: string) {
     debts: payer === "Me" ? others : { [payer]: -Me },
   };
 }
+// A transfer's cash is the full source debit. Only its fee is spending.
+export function transferred(e: Entry) {
+  return -e.cash - e.spend;
+}
+export function transfer(
+  e: Entry,
+  to: string,
+  principal: number,
+  fee: string,
+  categories: string[],
+) {
+  if (!e.account || !to || e.account === to)
+    throw Error("Select different accounts.");
+  const spend = fee.trim() ? parse(fee, true) : 0;
+  if (spend < 0) throw Error("Enter a positive fee or leave it blank.");
+  const category = spend
+    ? e.category ||
+      categories.find((c) => c === "Payments") ||
+      categories.find((c) => c === "Other") ||
+      categories[0]
+    : "";
+  return { ...e, to, cash: -principal - spend, spend, category };
+}
+export function repeatable(e: Entry) {
+  return (
+    ["Expense", "Income", "Transfer"].includes(e.kind) &&
+    !e.source &&
+    !e.archive &&
+    !e.payments &&
+    !e.overpayment &&
+    !Object.keys(e.debts).length &&
+    !isReconciliation(e.category) &&
+    !!e.cash
+  );
+}
+export function defaultAccount(
+  b: Book,
+  accounts: string[],
+  kind: string,
+  useLast: boolean,
+) {
+  if (useLast && (kind === "Income" || kind === "Expense")) {
+    for (let i = b.entries.length - 1; i >= 0; i--) {
+      const e = b.entries[i];
+      if (e.kind === kind && repeatable(e) && accounts.includes(e.account))
+        return e.account;
+    }
+  }
+  return accounts[0];
+}
+export function withdrawal(accounts: string[]) {
+  const to = accounts.find((a) => a.toLowerCase() === "cash") || "";
+  const sources = accounts.filter((a) => a !== to);
+  return {
+    to,
+    account: accounts[0] !== to || sources.length === 1 ? sources[0] || "" : "",
+  };
+}
 export function balance(b: Book, a: string) {
   return (
     b.accounts[a] +
     sum(
       b.entries.map((e) =>
-        e.account === a ? e.cash : e.to === a ? -e.cash : 0,
+        e.account === a ? e.cash : e.to === a ? transferred(e) : 0,
       ),
     )
   );

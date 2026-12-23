@@ -22,7 +22,7 @@ export function QuickAdd({
   owner,
   manual,
 }: Props & { owner?: string; manual: () => void }) {
-  const { accounts, categories } = useChoices();
+  const { accounts, categories, useLast } = useChoices();
   const [text, setText] = useState(""),
     [review, setReview] = useState<Draft>(),
     [hint, setHint] = useState<Hint>(),
@@ -53,8 +53,18 @@ export function QuickAdd({
     [dismiss, text, book],
   );
   const result = useMemo(
-    () => interpret(text, book, accounts, categories, history, stamp(), hint),
-    [text, book, accounts, categories, history, hint],
+    () =>
+      interpret(
+        text,
+        book,
+        accounts,
+        categories,
+        history,
+        stamp(),
+        hint,
+        useLast,
+      ),
+    [text, book, accounts, categories, history, hint, useLast],
   );
   const masked = maskText(text, b);
   useEffect(() => {

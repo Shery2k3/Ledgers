@@ -184,7 +184,7 @@ export function CategoryPicker({
           onClick={() => toggle(!open)}
         >
           <Badge book={book} category={value} />
-          {value} ▾
+            {value || "Choose category"} ▾
         </button>
       </label>
       {open && (

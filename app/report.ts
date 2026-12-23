@@ -5,6 +5,7 @@ export function measure(e: Entry, metric: Metric) {
   if (e.archive) return 0;
   if (metric === "Income") return e.income;
   if (metric === "My spending") return e.spend;
+  if (e.kind === "Transfer") return e.spend || 0;
   if (e.source) return e.spend;
   return e.kind === "Shared" || e.kind === "Expense" ? Math.max(0, -e.cash) : 0;
 }
@@ -29,7 +30,8 @@ export function report(
     const date = e.date.slice(0, 10),
       amount = measure(e, metric);
     if (date < start || date > end) continue;
-    if (e.kind !== "Transfer" && e.cash) {
+    if (e.kind === "Transfer") outflows += e.spend || 0;
+    else if (e.cash) {
       inflows += Math.max(0, e.cash);
       outflows += Math.max(0, -e.cash);
     }

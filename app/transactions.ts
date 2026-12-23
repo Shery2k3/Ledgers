@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { type Entry, sum, signedImport } from "./ledger.ts";
+import { type Entry, sum, signedImport, transferred } from "./ledger.ts";
 
 export type Filters = {
   from: string;
@@ -21,7 +21,9 @@ export function transactions(entries: Entry[], filters: Filters) {
         (archive || !e.archive) &&
         (!account || e.account === account || e.to === account) &&
         (scope === "All transactions" ||
-          (scope === "My spending" ? e.spend > 0 : e.income > 0))
+          (scope === "My spending"
+            ? e.spend > 0 && e.to !== account
+            : e.income > 0))
       );
     })
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -30,16 +32,16 @@ export function transactions(entries: Entry[], filters: Filters) {
       const offset = e.kind === "Offset";
       const cash = transfer
         ? !account
-          ? 0
+          ? -e.spend || 0
           : e.to === account
-            ? -e.cash
+            ? transferred(e)
             : e.cash
         : e.cash;
       const debt = sum(Object.values(e.debts));
       const amount = offset
         ? sum(Object.values(e.payments ?? {}).filter((x) => x > 0))
         : transfer
-          ? Math.abs(e.cash)
+          ? transferred(e)
           : e.source
             ? Math.abs(signedImport(e))
             : Math.abs(e.cash || e.spend || debt);
@@ -58,7 +60,7 @@ export function transactions(entries: Entry[], filters: Filters) {
         to: e.to || "",
         category: e.category,
         cash,
-        spend: e.spend,
+        spend: transfer && account === e.to ? 0 : e.spend,
         income: e.income,
         debt,
       };

@@ -28,6 +28,7 @@ import {
   Eye,
   EyeOff,
   Pencil,
+  Repeat2,
   ChartPie,
 } from "lucide-react";
 import { Person, ExportStatement } from "./person";
@@ -64,6 +65,9 @@ import {
   stamp,
   name,
   parse,
+  repeatable,
+  transferred,
+  formatMoney,
 } from "./ledger";
 import { Add, Payment } from "./forms";
 import { Importer } from "./import";
@@ -210,6 +214,11 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
   const spending = sum(month.map((e) => e.spend)),
     income = sum(month.map((e) => e.income));
   const item = entries.find((e) => e.id === id);
+  const repeating =
+    modal === "New transaction" && item && repeatable(item) ? item : undefined;
+  function closeDialog() {
+    M(repeating ? "Transaction" : "");
+  }
   const locked = entries.some((e) => e.payments?.[id]);
   const fmt = (n: number) => (hidden ? "••••" : money(n));
   function go(i: number, p = "") {
@@ -345,7 +354,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 {day(e.date)} ·{" "}
                 {e.archive
                   ? (e.historyAccount ?? e.source?.[4])
-                  : e.category || e.kind}
+                  : e.kind === "Transfer" && e.spend
+                    ? "Transfer incl. fee"
+                    : e.category || e.kind}
               </small>
             </div>
             <strong className={e.archive ? "muted" : amount > 0 ? "green" : ""}>
@@ -855,13 +866,16 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         inert={device.updating}
         ref={dialog}
         aria-labelledby="dialog-title"
-        onCancel={() => M("")}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeDialog();
+        }}
       >
         <div className="row top">
           <h3 id="dialog-title">
             {modal === "Person" && edit ? "Edit person" : modal}
           </h3>
-          <button aria-label="Close" onClick={() => M("")}>
+          <button aria-label="Close" onClick={closeDialog}>
             <X />
           </button>
         </div>
@@ -1022,6 +1036,8 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             {...props}
             friend={friend}
             initialKind={kind}
+            repeat={repeating}
+            setupAccount={() => manage("Account")}
             old={modal === "Edit transaction" ? item : undefined}
           />
         )}
@@ -1062,10 +1078,22 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 </details>
               </aside>
             )}
-            {item.account && (
-              <div>
-                {item.account} {money(item.cash)} {item.to && " → " + item.to}
-              </div>
+            {item.kind === "Transfer" && item.spend > 0 ? (
+              <aside className="stack">
+                <div>
+                  {item.account} paid {formatMoney(-item.cash, true)}
+                </div>
+                <div>
+                  {item.to} received {formatMoney(transferred(item), true)}
+                </div>
+                <small>Transfer fee {formatMoney(item.spend, true)}</small>
+              </aside>
+            ) : (
+              item.account && (
+                <div>
+                  {item.account} {money(item.cash)} {item.to && " → " + item.to}
+                </div>
+              )
             )}
             <div>
               Personal spend {money(item.spend)} · Income {money(item.income)}
@@ -1086,10 +1114,18 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 {money(Math.abs(item.overpayment))}
               </small>
             )}
-            <button className="primary" onClick={() => M("Edit transaction")}>
-              <Pencil />
-              Edit
-            </button>
+            <div className="row">
+              <button className="primary" onClick={() => M("Edit transaction")}>
+                <Pencil />
+                Edit
+              </button>
+              {repeatable(item) && (
+                <button onClick={() => M("New transaction")}>
+                  <Repeat2 />
+                  Repeat
+                </button>
+              )}
+            </div>
             {locked ? (
               <small>
                 Linked payments must remain covered. Remove them before deleting

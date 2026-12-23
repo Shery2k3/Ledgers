@@ -80,6 +80,15 @@ export function validate(value: unknown): Book {
         Object.keys(e.debts).every((p) => Object.hasOwn(b.people, p)),
     );
     check(e.archive === undefined || typeof e.archive === "boolean");
+    if (e.kind === "Transfer" && e.spend) {
+      check(
+        e.account &&
+          e.to &&
+          e.to !== e.account &&
+          -e.cash > e.spend &&
+          !e.income,
+      );
+    }
     if (e.source !== undefined)
       check(
         Array.isArray(e.source) &&

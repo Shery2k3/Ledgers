@@ -6,6 +6,7 @@ import { Badge } from "./categories";
 import { ArrowUp, ArrowDown, Trash2, Pencil } from "lucide-react";
 
 type Preferences = {
+  useLast?: boolean;
   showPaisa?: boolean;
   primary: string;
   order: string[];
@@ -96,6 +97,7 @@ export function usePreferences(vault: Vault, book: Book) {
     }
   }
   return {
+    useLast: !!prefs.useLast,
     showPaisa: !!prefs.showPaisa,
     money: (n: number) => formatMoney(n, prefs.showPaisa),
     loaded,
@@ -117,19 +119,29 @@ export function useChoices() {
   return value;
 }
 export function AccountPreferences() {
-  const { accounts, update } = useChoices();
+  const { accounts, update, useLast } = useChoices();
   return (
-    <label className="defaultChoice">
-      Default account on this device
-      <select
-        value={accounts[0]}
-        onChange={(e) => update({ primary: e.target.value })}
-      >
-        {accounts.map((a) => (
-          <option key={a}>{a}</option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label className="defaultChoice">
+        Default account on this device
+        <select
+          value={accounts[0]}
+          onChange={(e) => update({ primary: e.target.value })}
+        >
+          {accounts.map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={useLast}
+          onChange={(e) => update({ useLast: e.target.checked })}
+        />
+        Use last account for expenses and income separately
+      </label>
+    </>
   );
 }
 export function CategoryList({

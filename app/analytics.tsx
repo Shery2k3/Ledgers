@@ -244,7 +244,7 @@ export function Analytics({
                         )}
                         <small>
                           Includes recorded bank movements and debt payments.
-                          Transfers and history-only imports are excluded.
+                          Transfer fees count as outflows. Money moved between accounts and history-only imports are excluded.
                         </small>
                       </div>
                     </details>

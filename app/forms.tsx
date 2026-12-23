@@ -1,4 +1,5 @@
 import { useChoices } from "./preferences";
+import { Calculator } from "./AmountCalculator";
 import { kinds, type Draft } from "./quick/interpret";
 import { useState, useRef, useEffect } from "react";
 import { CategoryPicker } from "./categories";
@@ -7,6 +8,8 @@ import {
   Check,
   ChevronDown,
   ArrowLeftRight,
+  Banknote,
+  Calculator as CalculatorIcon,
   HandCoins,
   ArrowUpRight,
   ArrowDownLeft,
@@ -27,10 +30,15 @@ import {
   settle,
   checkAllocations,
   formatMoney,
+  defaultAccount,
+  transfer,
+  transferred,
+  withdrawal,
 } from "./ledger";
 const primaryKinds = ["Expense", "Shared", "Income"];
 const otherKinds = [
   ["Transfer", "Move money between accounts", ArrowLeftRight],
+  ["Withdraw cash", "Transfer money to Cash at an ATM", Banknote],
   ["Friend paid", "Record your share of a bill they covered", ReceiptText],
   ["Lent", "Give someone money to pay back", ArrowUpRight],
   ["Borrowed", "Receive money you’ll pay back", ArrowDownLeft],
@@ -77,6 +85,11 @@ export function Select({
     <label>
       {label}
       <select value={value} onChange={(e) => set(e.target.value)}>
+        {!value && (
+          <option value="" disabled>
+            Choose account
+          </option>
+        )}
         {items.map((x) => (
           <option key={x}>{x}</option>
         ))}
@@ -114,46 +127,79 @@ export function Add({
   save,
   friend = "",
   old,
+  repeat,
+  setupAccount,
   initialKind = "Expense",
   draft,
 }: Props & {
   friend?: string;
   old?: Entry;
+  repeat?: Entry;
+  setupAccount?: () => void;
   initialKind?: string;
   draft?: Draft;
 }) {
-  const { accounts, categories, money } = useChoices();
+  const { accounts, categories, money, useLast } = useChoices();
+  const source = old || repeat;
+  const originalCategory =
+    repeat && !categories.includes(repeat.category) ? "" : source?.category;
+  const [calculating, setCalculating] = useState(false);
+  const [atm, setAtm] = useState(false);
+  const [fee, setFee] = useState(
+    source?.kind === "Transfer" && source.spend
+      ? String(source.spend / 100)
+      : "",
+  );
+  const selectedAccounts = useRef(new Map<string, string>());
   const [more, showMore] = useState(false);
   const [error, setError] = useState("");
   const amountInput = useRef<HTMLInputElement>(null);
   const expenseCategory = useRef(
-    old?.category || draft?.category || categories[0],
+    source?.kind === "Expense"
+      ? originalCategory || ""
+      : draft?.category || categories[0],
   );
   const incomeCategory = useRef(
-    categories.includes("Salary") ? "Salary" : categories[0],
+    source?.kind === "Income"
+      ? originalCategory || ""
+      : categories.includes("Salary")
+        ? "Salary"
+        : categories[0],
   );
   useEffect(() => {
     if (!draft && window.matchMedia("(pointer:fine)").matches)
       amountInput.current?.focus();
+    if (repeat && window.matchMedia("(pointer:fine)").matches)
+      amountInput.current?.select();
   }, []);
   const [kind, K] = useState<string>(
-      old?.kind || (draft ? kinds[draft.intent] : initialKind),
+      source?.kind || (draft ? kinds[draft.intent] : initialKind),
     ),
-    [title, T] = useState(old?.title || draft?.title || ""),
+    [title, T] = useState(source?.title || draft?.title || ""),
     [date, D] = useState(old?.date || draft?.date || stamp()),
-    [category, C] = useState(old?.category || draft?.category || categories[0]),
-    [account, A] = useState(old?.account || draft?.account || accounts[0]),
+    [category, C] = useState(
+      originalCategory ?? draft?.category ?? categories[0],
+    ),
+    [account, A] = useState(
+      () =>
+        source?.account ||
+        draft?.account ||
+        defaultAccount(b, accounts, kind, useLast),
+    ),
     [to, B] = useState(
-      old?.to ||
+      source?.to ||
         draft?.to ||
         accounts.find((a) => a !== account) ||
         accounts[0],
     );
   const [amount, M] = useState(
-      old
+      source
         ? String(
-            Math.abs(old.cash || old.spend || Object.values(old.debts)[0]) /
-              100,
+            (source.kind === "Transfer"
+              ? transferred(source)
+              : Math.abs(
+                  source.cash || source.spend || Object.values(source.debts)[0],
+                )) / 100,
           )
         : draft?.amount || "",
     ),
@@ -208,6 +254,23 @@ export function Add({
     }
   }
   function choose(next: string) {
+    const withdrawing = next === "Withdraw cash";
+    if (withdrawing) next = "Transfer";
+    setCalculating(false);
+    selectedAccounts.current.set(kind, account);
+    if (withdrawing) {
+      const defaults = withdrawal(accounts);
+      A(defaults.account);
+      B(defaults.to);
+      T("ATM withdrawal");
+    } else {
+      A(
+        selectedAccounts.current.get(next) ??
+          defaultAccount(b, accounts, next, useLast),
+      );
+      if (atm && title === "ATM withdrawal") T("");
+    }
+    setAtm(withdrawing);
     if (kind === "Income") incomeCategory.current = category;
     else if (expense || shared) expenseCategory.current = category;
     C(next === "Income" ? incomeCategory.current : expenseCategory.current);
@@ -233,8 +296,13 @@ export function Add({
       preview = shares();
     } catch {}
   const previewTotal = sum(Object.values(preview));
-  const shareMoney = (n: number) => n % 100 ? formatMoney(n, true) : money(n);
+  const shareMoney = (n: number) => (n % 100 ? formatMoney(n, true) : money(n));
   function submit() {
+    if (calculating) return;
+    if ((shared || expense || kind === "Income") && !category)
+      throw Error("Choose a visible category.");
+    if (!opening && kind !== "Friend paid" && !accounts.includes(account))
+      throw Error("Choose an account.");
     if ((shared || direct) && newName.trim())
       throw Error("Add the person or clear their name before saving.");
     let e = entry(
@@ -258,9 +326,9 @@ export function Add({
       e.cash = n;
       e.income = n;
     } else if (kind === "Transfer") {
-      if (account === to) throw Error("Select different accounts.");
-      e.to = to;
-      e.cash = -n;
+      if (!accounts.includes(to)) throw Error("Choose a destination account.");
+      if (old) e.category = old.category;
+      e = transfer(e, to, n, fee, categories);
     } else {
       e.debts = {
         [person]: kind === "Lent" || kind === "Opening debt" ? n : -n,
@@ -324,7 +392,7 @@ export function Add({
                     {k}
                     <small>{hint}</small>
                   </div>
-                  {kind === k && <Check />}
+                  {(atm ? "Withdraw cash" : kind) === k && <Check />}
                 </button>
               ))}
             </div>
@@ -335,7 +403,7 @@ export function Add({
                 className="link"
                 onClick={() => showMore(true)}
               >
-                {kind} <ChevronDown />
+                {atm ? "Withdraw cash" : kind} <ChevronDown />
               </button>
             )
           )}
@@ -363,26 +431,46 @@ export function Add({
           />
         </div>
       )}
-      {(!shared || mode !== "Custom") && (
-        <label className="amountField">
-          {shared
-            ? mode === "Equal"
-              ? "Bill total"
-              : "Amount per person"
-            : "Amount (PKR)"}
-          <span>
-            <b aria-hidden>Rs</b>
-            <input
-              ref={amountInput}
-              required
-              autoComplete="off"
-              placeholder="0.00"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => M(e.target.value)}
-            />
-          </span>
-        </label>
+      {calculating && (
+        <Calculator
+          initial={amount}
+          cancel={() => setCalculating(false)}
+          apply={(value) => {
+            M(value);
+            setCalculating(false);
+            setError("");
+          }}
+        />
+      )}
+      {!calculating && (!shared || mode !== "Custom") && (
+        <div className="amountTools">
+          <label className="amountField">
+            {shared
+              ? mode === "Equal"
+                ? "Bill total"
+                : "Amount per person"
+              : "Amount (PKR)"}
+            <span>
+              <b aria-hidden>Rs</b>
+              <input
+                ref={amountInput}
+                required
+                autoComplete="off"
+                placeholder="0.00"
+                inputMode="decimal"
+                value={amount}
+                onChange={(e) => M(e.target.value)}
+              />
+            </span>
+          </label>
+          <button
+            type="button"
+            aria-label="Calculator"
+            onClick={() => setCalculating(true)}
+          >
+            <CalculatorIcon />
+          </button>
+        </div>
       )}
       {shared && (
         <>
@@ -475,12 +563,43 @@ export function Add({
           />
         )}
         {!opening && kind !== "Friend paid" && (
-          <Select label="Account" items={accounts} value={account} set={A} />
+          <Select
+            label={kind === "Transfer" ? "From" : "Account"}
+            items={accounts}
+            value={account}
+            set={A}
+          />
         )}
         {kind === "Transfer" && (
           <Select label="To" value={to} items={accounts} set={B} />
         )}
       </div>
+      {kind === "Transfer" &&
+        (accounts.length < 2 ? (
+          <aside className="stack">
+            Transfers need a second account.
+            {setupAccount && (
+              <button type="button" onClick={setupAccount}>
+                Add account
+              </button>
+            )}
+          </aside>
+        ) : (
+          <>
+            <Amount
+              label="Transfer fee (optional)"
+              value={fee}
+              set={setFee}
+              required={false}
+            />
+            <TransferSummary
+              amount={amount}
+              fee={fee}
+              account={account}
+              to={to}
+            />
+          </>
+        ))}
       <label>
         Description
         <input
@@ -496,13 +615,36 @@ export function Add({
             {error}
           </small>
         )}
-        <button className="primary">
+        <button
+          className="primary"
+          disabled={calculating || (kind === "Transfer" && accounts.length < 2)}
+        >
           <Check />
           Save transaction
         </button>
       </footer>
     </form>
   );
+}
+function TransferSummary({
+  amount,
+  fee,
+  account,
+  to,
+}: Record<"amount" | "fee" | "account" | "to", string>) {
+  if (!account || !to || account === to || !fee.trim()) return null;
+  try {
+    const n = parse(amount),
+      charge = parse(fee);
+    return (
+      <small>
+        {account} pays {formatMoney(n + charge, true)} · {to} receives{" "}
+        {formatMoney(n, true)}
+      </small>
+    );
+  } catch {
+    return null;
+  }
 }
 export function Payment({
   b,

@@ -764,6 +764,17 @@ dialog:has(.transaction) {
 .moreKinds .line {
   padding-block: 10px;
 }
+.amountTools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: 8px;
+  align-items: end;
+}
+.amountTools > button { height: 60px; padding: 0; color: var(--mint); }
+.calcKeys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calcKeys button:nth-child(4n) { color: var(--mint); }
+.calc .row { flex-wrap: wrap; }
+.calc button { padding: 10px; min-height: 44px; }
 .transaction .amountField span {
   display: flex;
   align-items: center;
