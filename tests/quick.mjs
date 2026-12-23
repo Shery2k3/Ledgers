@@ -29,6 +29,15 @@ try {
   await click("Quick Add");
   await query.waitFor();
   await shot("quick");
+  await query.fill("KFC burger khaya 1000 10 Dec 11pm");
+  await page
+    .locator(".quickResult")
+    .getByText(/10 Dec.*11:00 pm/i)
+    .waitFor();
+  await click("Review transaction");
+  assert.equal(await page.getByLabel("Amount (PKR)").inputValue(), "1000");
+  await button("11:00 PM").waitFor();
+  await click("Edit text");
   await query.fill("had KFC burger 500");
   await click("Review transaction");
   assert.equal(await page.getByLabel("Amount (PKR)").inputValue(), "500");

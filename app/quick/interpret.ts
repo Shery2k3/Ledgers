@@ -6,6 +6,7 @@ import {
   matchPattern,
   normalize,
 } from "./language.ts";
+import { extractWhen } from "./when.ts";
 import { extractAmount } from "./amount.ts";
 export const kinds = {
   expense: "Expense",
@@ -31,7 +32,11 @@ export type Draft = Hint & {
   learned: boolean;
   overpayment: number;
 };
-export type Problem = { error: string; online?: boolean; choose?: boolean };
+export type Problem = {
+  error: string;
+  online?: boolean;
+  choose?: boolean;
+  times?: { label: string; value: string }[];
 export function maskText(input: string, b: Book) {
   let masked = " " + normalize(input) + " ";
   for (const [type, names] of [
@@ -75,6 +80,12 @@ export function interpret(
   now = stamp(),
   hint?: Hint,
 ): Draft | Problem {
+  if (input.length > 240)
+    return { error: "Describe one transaction in up to 240 characters." };
+  const when = extractWhen(input, now);
+  if ("error" in when) return when as Problem;
+  input = when.text;
+  const dated = when.date;
   let s = normalize(input).replace(/'s\b/g, "");
   for (const p of Object.keys(b.people)) {
     const key = normalize(p);
@@ -100,8 +111,7 @@ export function interpret(
     )
   )
     return { error: "Who was involved? Enter their name." };
-  if (!s || input.length > 240)
-    return { error: "Describe one transaction in up to 240 characters." };
+  if (!s) return { error: "Describe one transaction in up to 240 characters." };
   if (
     group("negation").length ||
     has(
@@ -121,9 +131,7 @@ export function interpret(
     )
   )
     return { error: "Use one PKR transaction. Record fees separately." };
-  const dated = input.match(
-    /\b(\d{1,2}) (jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?) (\d{4})\b/i,
-  );
+
   if (
     has(
       /\b(?:kuch kam|zara kam|thora kam|thora less|under (?!payments|food|fuel|shopping|other)\w+|shy of|just over|more than|less than|approximately|andazay|andazan|roughly|taqreeban)\b/,
@@ -131,9 +139,7 @@ export function interpret(
   )
     return { error: "Enter an exact amount." };
   const money = extractAmount(
-    input
-      .replace(dated?.[0] ?? "", "")
-      .replace(/\b\d+ (?:din ke liye|days? only)\b/gi, ""),
+    input.replace(/\b\d+ (?:din ke liye|days? only)\b/gi, ""),
   );
   if ("error" in money) return money;
   const dates = group("date").filter(
@@ -147,14 +153,15 @@ export function interpret(
     (day && !["today", "yesterday", "two_ago", "night"].includes(day.key)) ||
     (/\b(kal|parso|parson)\b/.test(s) &&
       !has(
-        /\b(?:diye|diya|liye|liya|tha|thi|thay|the|kiya|kiye|gayi|gaya|mila|mile|khaya|khayi|hua|hui|paid|spent|bought|lent|borrowed|dalwaya|para|pari|milay|nikale|nikaale|aaye|ki|di|pi|bheja|mili|chukaye|bhara|li|khareeda|laga|lagay|bhare|kamaye|gaye)\b/,
+        /\b(?:diye|diya|liye|liya|tha|thi|thay|the|kia|kiya|kiye|gayi|gaya|mila|mile|khaya|khayi|hua|hui|paid|spent|bought|lent|borrowed|dalwaya|para|pari|milay|nikale|nikaale|aaye|ki|di|pi|bheja|mili|chukaye|bhara|li|khareeda|laga|lagay|bhare|kamaye|gaye)\b/,
       )) ||
     dates.some((d) => day && !day.form.includes(d.form) && d.key !== day.key)
   )
     return {
       error: "Which day? Try today or yesterday, or pick a date in Manual.",
     };
-  if (dated && dates.length) return { error: "Use one date." };
+  if (dated && dates.some((d) => d.key !== "night"))
+    return { error: "Use one date." };
   const offset = has(
     /\b(?:parso|parson|two days ago|2 days ago|day before yesterday)\b/,
   )
@@ -164,18 +171,12 @@ export function interpret(
       : 0;
   const date = new Date(now.slice(0, 10) + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() - offset);
-  if (dated) {
-    const month = "jan feb mar apr may jun jul aug sep oct nov dec"
-      .split(" ")
-      .indexOf(dated[2].slice(0, 3).toLowerCase());
-    date.setUTCFullYear(+dated[3], month, +dated[1]);
-    if (
-      date.getUTCMonth() !== month ||
-      date.toISOString().slice(0, 10) > now.slice(0, 10) ||
-      +dated[3] < 1900
-    )
-      return { error: "Check the transaction date." };
-  }
+  const timestamp =
+    (dated || date.toISOString().slice(0, 10)) + "T" + when.time;
+  if (timestamp > now)
+    return {
+      error: "Check the time. Enter a transaction that has already happened.",
+    };
   const names = entities(
       s.replace(/\bgul ahmed\b/g, "shop"),
       Object.keys(b.people),
@@ -566,8 +567,6 @@ export function interpret(
     amount: String(money.paisa / 100),
     account,
     to,
-    date: date.toISOString().slice(0, 10) + now.slice(10),
-    people,
     each:
       has(
         /\b(?:each|per person|per head|a head|fi kas|fi banda|fee kas|apiece)\b/,

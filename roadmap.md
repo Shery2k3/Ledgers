@@ -25,6 +25,7 @@ Verified the production build, 29 unit tests, both corpus checks, Chrome phone a
 | app/quick/language.json | Generated 39,916-byte index of 401 lexical groups and 195 patterns. Regenerate with npm run language:index after source changes. Keep this file in Git. |
 | app/quick/language.ts | Token trie, pattern lookup, prefix suggestions, bounded spelling distance with adjacent transpositions, history summaries |
 | app/quick/amount.ts | Numeric PKR formats, scale suffixes, number words, quantity handling and exact paisa validation |
+| app/quick/when.ts | Extract named dates and clock spans before pricing. Yearless dates use the most recent occurrence. Ambiguous baje times prompt for AM or PM. |
 | app/quick/interpret.ts | Local interpretation, dates, people, transfers, debt direction, category and account hints, settlement checks and masking |
 | app/quick/QuickAdd.tsx and quick.css | Overview dialog, autocomplete, sample sentences, review, new person confirmation and opt-in online help |
 | app/forms.tsx | Existing Add and Payment take a draft. All commits still go through normal forms and their validation. |

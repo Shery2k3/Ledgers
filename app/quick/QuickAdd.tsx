@@ -264,6 +264,17 @@ export function QuickAdd({
                 })}
               </strong>
               <div>{details}</div>
+              <small>
+                {new Date(result.date + "Z").toLocaleString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  hour12: true,
+                  timeZone: "UTC",
+                })}
+              </small>
               {result.overpayment > 0 && (
                 <small>
                   Rs {result.overpayment / 100} over the balance. Review the
@@ -283,6 +294,15 @@ export function QuickAdd({
           ) : (
             <>
               <div>{result.error}</div>
+              {result.times && (
+                <div className="chips">
+                  {result.times.map((t) => (
+                    <button key={t.label} onClick={() => pick(t.value, true)}>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {result.error.startsWith("Use the exact name") &&
                 canAdd &&
                 closeName && (

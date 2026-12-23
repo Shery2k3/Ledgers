@@ -45,6 +45,21 @@ test("PKR formats, split totals and calendar boundaries", () => {
   assert.equal(draft("moved 200 to Cash from HBL").account, "HBL");
   assert.equal(draft("Arsal ne 1300 wapis diye").overpayment, 30000);
 });
+  const q = draft("KFC burger khaya 500 ka 21 december ko 10 baje");
+  assert.deepEqual(
+    q.times.map((t) => draft(t.value).date),
+    ["2025-12-21T10:00", "2025-12-21T22:00"],
+  );
+  for (const t of ["10pm", "10:00 PM", "raat ko 10 baje", "22:00"]) {
+    const row = draft("KFC burger khaya 500 21 Dec " + t);
+    assert.equal(row.amount, "500");
+    assert.equal(row.date, "2025-12-21T22:00");
+    assert.equal(row.title, "KFC burger");
+  }
+  assert.equal(draft("chai 150 yesterday 12:05am").date, "2025-12-31T00:05");
+  for (const bad of ["31 Feb", "24:10", "13pm", "10pm 11pm", "21 Dec 22 Dec"])
+    assert.ok(draft("chai 100 " + bad).error);
+});
 test("who owes whom and direction of repayments", () => {
   for (const [s, kind] of [
     ["arsal ko 1k udhar diye", "lent"],
@@ -125,3 +140,27 @@ test("Cloudflare may suggest only a type and category", async () => {
     ),
   );
 });
+
+test("dated and timed entries keep the clock out of the amount", () => {
+  const exact = draft("KFC burger khaya 1000 10 Dec 11pm");
+  assert.equal(exact.amount, "1000");
+  assert.equal(exact.date, "2025-12-10T23:00");
+  assert.equal(exact.title, "KFC burger");
+  assert.equal(
+    draft("Paid 860.75 for noodles on December 10 at 11 pm").date,
+    "2025-12-10T23:00",
+  );
+  assert.equal(draft("chai pi 120 raat 12 baje").date, "2026-01-01T00:00");
+  assert.equal(
+    draft("chai 125 aaj 11pm").error?.includes("already happened"),
+    true,
+  );
+  assert.equal(draft("paid 740 for tea yesterday at 9").times.length, 2);
+  for (const input of [
+    "chai 230 10/12 11pm",
+    "chai 90 raat 9am",
+    "chai 80 0 baje",
+  ])
+    assert.ok(draft(input).error, input);
+});
+
