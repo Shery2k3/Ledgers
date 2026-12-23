@@ -17,7 +17,9 @@
 
 Built in the working tree. Check Git and Vercel for deployment status before publishing. The local release does not require a database migration. Online classification was tested with a mock, not live credentials. Keep the current scope until real-world language and mobile checks are complete.
 
-Verified the production build, 29 unit tests, both corpus checks, Chrome phone and desktop smoke tests including offline repayment, and the disposable cloud integration suite. The in-app preview shows an unsaved KFC example. No external publication or live provider request during development.
+Verified the production build, 31 unit tests, both corpus checks, Chrome phone and desktop smoke tests including offline repayment, and the disposable cloud integration suite. No external publication or live provider request during development.
+
+Quick Add now recognizes joint meals with named friends and assumes the user paid. A total is split equally including Me. “Each” is a per-person amount. Review missing names before adding them. Keep unequal custom divisions manual. The starter loan example always uses X.
 
 | Path | Responsibility |
 | --- | --- |

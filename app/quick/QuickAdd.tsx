@@ -31,13 +31,22 @@ export function QuickAdd({
     [loading, wait] = useState(false);
   const [selected, select] = useState(-1),
     [dismiss, hide] = useState(false);
-  const [person, setPerson] = useState("");
+  const [added, setAdded] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null),
     generation = useRef(0);
   const history = useMemo(() => historyFor(b), [b]);
   const book = useMemo(
-    () => (person ? { ...b, people: { ...b.people, [person]: true } } : b),
-    [b, person],
+    () =>
+      added.length
+        ? {
+            ...b,
+            people: {
+              ...b.people,
+              ...Object.fromEntries(added.map((p) => [p, true])),
+            },
+          }
+        : b,
+    [b, added],
   );
   const choices = useMemo(
     () => (dismiss ? [] : suggestions(text, book)),
@@ -54,7 +63,7 @@ export function QuickAdd({
       generation.current++;
     };
   }, [review]);
-  function change(value: string) {
+  function change(value: string, keepPeople = false) {
     generation.current++;
     setText(value);
     setHint(undefined);
@@ -63,10 +72,10 @@ export function QuickAdd({
     hide(false);
     select(-1);
     setOnline(false);
-    setPerson("");
+    if (!keepPeople) setAdded([]);
   }
-  function pick(value: string) {
-    change(value);
+  function pick(value: string, keepPeople = false) {
+    change(value, keepPeople);
     input.current?.focus();
   }
   async function assist() {
@@ -130,10 +139,15 @@ export function QuickAdd({
     );
   const ready = !("error" in result);
   const candidate =
+    ((!ready && result.missing) || undefined) ??
     text.match(
-      /(?:^|\s)(?:loaned|lent|lend|borrowed\s+(?:[\d.,k]+\s+)?from)\s+([a-zA-Z]{2,30})\b/i,
-    )?.[1] ?? text.match(/(?:^|\s)([a-zA-Z]{2,30})\s+(?:ko|ne|se)\s/i)?.[1];
-  const fresh = candidate && candidate[0].toUpperCase() + candidate.slice(1);
+      /(?:^|\s)(?:loaned|lent|lend|borrowed\s+(?:[\d.,k]+\s+)?from)\s+([a-zA-Z]{1,30})\b/i,
+    )?.[1] ??
+    text.match(/(?:^|\s)([a-zA-Z]{1,30})\s+(?:ko|ne|se)\s/i)?.[1];
+  const typedName = candidate
+    ? (text.match(new RegExp("\\b" + candidate + "\\b", "i"))?.[0] ?? candidate)
+    : undefined;
+  const fresh = typedName && typedName[0].toUpperCase() + typedName.slice(1);
   const closeName = fresh
     ? suggestions(fresh, b).find(
         (m) => m.type === "Person" && normalize(m.label) !== normalize(fresh),
@@ -141,7 +155,8 @@ export function QuickAdd({
     : undefined;
   const canAdd =
     fresh &&
-    !Object.keys({ ...b.people, ...b.accounts }).some(
+    /^[a-zA-Z]{1,30}$/.test(fresh) &&
+    !Object.keys({ ...book.people, ...b.accounts }).some(
       (s) => normalize(s) === normalize(fresh),
     ) &&
     !/^(someone|me|i|you|from|him|her|them|my|to|us|main|mujh|apne)$/i.test(
@@ -186,7 +201,7 @@ export function QuickAdd({
           spellCheck={false}
           role="combobox"
           aria-expanded={!!choices.length}
-          aria-controls="quickOptions"
+          aria-controls={choices.length ? "quickOptions" : undefined}
           aria-autocomplete="list"
           aria-activedescendant={
             selected >= 0 ? "option" + selected : undefined
@@ -218,27 +233,30 @@ export function QuickAdd({
           }}
         />
       </div>
-      <div id="quickOptions" role="listbox" aria-label="Suggestions">
-        {choices.map(({ value, label, type }, i) => (
-          <button
-            key={label}
-            id={"option" + i}
-            role="option"
-            aria-selected={selected === i}
-            onClick={() => pick(value)}
-          >
-            {label}
-            <small>{type}</small>
-          </button>
-        ))}
-      </div>
+      {!!choices.length && (
+        <div id="quickOptions" role="listbox" aria-label="Suggestions">
+          {choices.map(({ value, label, type }, i) => (
+            <button
+              key={label}
+              id={"option" + i}
+              role="option"
+              tabIndex={-1}
+              aria-selected={selected === i}
+              onClick={() => pick(value)}
+            >
+              {label}
+              <small>{type}</small>
+            </button>
+          ))}
+        </div>
+      )}
       {!text.trim() ? (
         <div className="quickExamples">
           <small>Try English or Roman Urdu</small>
           {[
             "Had KFC burger 500",
             "Petrol dalwaya 3k",
-            (Object.keys(b.people)[0] || "Arsal") + " ko 1000 udhar diye",
+            "X ko 1000 udhar diye",
           ].map((s) => (
             <button key={s} onClick={() => pick(s)}>
               {s}
@@ -262,6 +280,7 @@ export function QuickAdd({
                 {Number(result.amount).toLocaleString("en-PK", {
                   maximumFractionDigits: 2,
                 })}
+                {result.intent === "shared" && result.each ? " each" : ""}
               </strong>
               <div>{details}</div>
               <small>
@@ -275,14 +294,20 @@ export function QuickAdd({
                   timeZone: "UTC",
                 })}
               </small>
+              {result.intent === "shared" && (
+                <small>
+                  You paid · {result.people.length + 1} people including you ·{" "}
+                  {result.each ? "Per person" : "Split equally"}
+                </small>
+              )}
               {result.overpayment > 0 && (
                 <small>
                   Rs {result.overpayment / 100} over the balance. Review the
                   extra amount before recording payment.
                 </small>
               )}
-              {person && (
-                <small>New person · {person} will be added on save.</small>
+              {added.length > 0 && (
+                <small>{added.join(", ")} will be added on save.</small>
               )}
               <button className="primary" onClick={proceed}>
                 {result.overpayment
@@ -308,7 +333,13 @@ export function QuickAdd({
                 closeName && (
                   <button
                     onClick={() =>
-                      pick(text.replace(candidate!, () => closeName.label))
+                      pick(
+                        text.replace(
+                          new RegExp("\\b" + candidate + "\\b", "i"),
+                          () => closeName.label,
+                        ),
+                        true,
+                      )
                     }
                   >
                     Did you mean {closeName.label}?
@@ -318,7 +349,7 @@ export function QuickAdd({
                 <button
                   onClick={() => {
                     try {
-                      setPerson(personName(fresh));
+                      setAdded([...added, personName(fresh)]);
                       warn("");
                     } catch {
                       warn("Choose another name.");

@@ -232,6 +232,8 @@ export function Add({
     try {
       preview = shares();
     } catch {}
+  const previewTotal = sum(Object.values(preview));
+  const shareMoney = (n: number) => n % 100 ? formatMoney(n, true) : money(n);
   function submit() {
     if ((shared || direct) && newName.trim())
       throw Error("Add the person or clear their name before saving.");
@@ -455,12 +457,12 @@ export function Add({
           {Object.entries(preview).map(([p, n]) => (
             <div className="row" key={p}>
               {p}
-              <span>{money(n)}</span>
+              <span>{shareMoney(n)}</span>
             </div>
           ))}
           <hr />
-          Total paid {money(sum(Object.values(preview)))} · Owed{" "}
-          {money(sum(Object.values(preview)) - (preview.Me || 0))}
+          Total paid {shareMoney(previewTotal)} · Owed{" "}
+          {shareMoney(previewTotal - (preview.Me || 0))}
         </aside>
       )}
       <div className="row paymentFields">

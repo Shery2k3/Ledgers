@@ -5,7 +5,7 @@
     "changes": [
       {
         "title": "Quick Add",
-        "detail": "Type “KFC burger 500” or “Arsal ko 1000 udhar diye” on Overview. Check the suggested transaction and edit any field before saving."
+        "detail": "Type “KFC burger 500 21 Dec 10pm” or “X ko 1000 udhar diye” on Overview. For shared meals, enter the bill total or add “each” for a per-person amount. Review before saving."
       },
       {
         "title": "Suggestions that work offline",

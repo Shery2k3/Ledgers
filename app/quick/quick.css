@@ -34,9 +34,7 @@
   outline: 0;
   box-shadow: none;
   width: 100%;
-}
-#quickOptions:empty {
-  display: none;
+  min-width: 0;
 }
 .quickPanel button:not(.primary),
 .quickBack button {
@@ -73,6 +71,7 @@
   gap: 10px;
   line-height: 1.45;
   color: #dbe5f0;
+  overflow-wrap: anywhere;
 }
 .quickResult strong {
   font-size: 27px;

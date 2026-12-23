@@ -37,6 +37,8 @@ export type Problem = {
   online?: boolean;
   choose?: boolean;
   times?: { label: string; value: string }[];
+  missing?: string;
+};
 export function maskText(input: string, b: Book) {
   let masked = " " + normalize(input) + " ";
   for (const [type, names] of [
@@ -258,9 +260,61 @@ export function interpret(
   const friend = has(
     /\b(?:i owe|covered my|lautaunga|lautane hain|deney hain unko|dene hain unko|cover kiye|mere zimme|unka udhaar|cover kiya|mere liye diye|mera kharcha|mujh pe udhaar|meri jagah|mujhe wapas dene|mere kiraye|mera kiraya bhara)\b/,
   );
-  const share = has(
-    /\b(?:split|equal|barabar|each|per person|per head|half half|fi kas|fee kas|aadha aadha|baant|shares|divide)\b/,
+  // A joint meal with the speaker implies the speaker paid. Verify every
+  // participant before offering an equal split, including unknown names.
+  const meal = s.match(
+    /^(?:(?:aaj|kal|today|yesterday) )?(.+?) ((?:kfc |pizza hut )?(?:burgers?|dinner|lunch|breakfast|pizza|chai|tea|khana|biryani|briyani|biriyani|nashta|meal))\b/,
   );
+  const prefix = meal?.[1] ?? "";
+  const together =
+    !!meal &&
+    /\b(?:mene|maine|main ne|mein ne|me|i)\b/.test(prefix) &&
+    /\b(?:and|aur|or|with)\b/.test(prefix) &&
+    !loan &&
+    !repaid &&
+    !friend &&
+    !has(/\b(?:paid|pay|covered|owe|split|gave|received)\b/);
+  const share =
+    together ||
+    has(
+      /\b(?:split|equal|barabar|each|per person|per head|half half|fi kas|fee kas|aadha aadha|baant|shares|divide)\b/,
+    );
+  if (share && has(/\b(?:excluding|without) (?:me|myself)\b/))
+    return { error: "Choose the participants and shares in Manual." };
+  const withPeople = share
+    ? s.match(
+        /\b(?:(?:split|divide|divided)\b.*?\b(?:with|between|among)|each with|per person with|per head with)\s+(.+)/,
+      )?.[1]
+    : undefined;
+  let sharedPeople = people;
+  if (together || withPeople) {
+    let list = together ? prefix : (withPeople ?? "");
+    if (withPeople && !together)
+      for (const suffix of [
+        normalize(money.raw),
+        ...ac.map((a) => a.key),
+        ...dates.map((d) => d.form),
+      ])
+        list = (" " + list + " ").replace(" " + suffix + " ", " ").trim();
+    const participants = entities(list, Object.keys(b.people));
+    sharedPeople = participants.map((p) => p.name);
+    if (together && people.some((p) => !sharedPeople.includes(p)))
+      return { error: "Confirm who paid and the split in Manual." };
+    for (const { key } of participants)
+      list = (" " + list + " ").replaceAll(" " + key + " ", "  ").trim();
+    const missing = list
+      .replace(
+        /\b(?:main ne|mein ne|mene|maine|me|i|ne|and|aur|with|had|ate|got|ordered|went for|apni|apna|ki|ka|for|from|on|via|using|total|each|per person|per head|equally|pkr|rs|rupees)\b/g,
+        " ",
+      )
+      .trim()
+      .split(/\s+/)[0];
+    if (missing || !sharedPeople.length)
+      return {
+        error: "Use the exact name of everyone sharing this bill.",
+        missing,
+      };
+  }
   if (
     has(/\b(?:ko|ne)\b/) &&
     !people.length &&
@@ -425,7 +479,13 @@ export function interpret(
   if (!intent) return unknown;
   if (loan && repaid && !friend && !intent.startsWith("repayment"))
     return unknown;
-  if (intent === "shared" && has(/\b(?:they paid|he paid|she paid|paid by)\b/))
+  if (
+    intent === "shared" &&
+    (people.some((person) => contains(s, normalize(person) + " paid")) ||
+      has(
+        /\b(?:they paid|he paid|she paid|paid by|covered it|ne pay kiya|ne pay kia|ne bill diya)\b/,
+      ))
+  )
     return { error: "Confirm who paid and the split in Manual." };
   const direct = [
     "lent",
@@ -436,13 +496,13 @@ export function interpret(
   ].includes(intent);
   if (
     (direct && people.length !== 1) ||
-    (intent === "shared" && !people.length)
+    (intent === "shared" && !sharedPeople.length)
   )
     return {
       error: "Use the exact name of a person in People, or add them in Manual.",
     };
   if (!direct && intent !== "shared" && people.length && !hint) return unknown;
-  if (intent === "shared" && has(/\b(?:with|aur|and)\s+\w+$/)) {
+  if (intent === "shared" && !withPeople && has(/\b(?:with|aur|and)\s+\w+$/)) {
     const last = s.split(" ").at(-1)!;
     if (
       !/\d/.test(last) &&
@@ -455,7 +515,7 @@ export function interpret(
   if (
     intent === "shared" &&
     has(
-      /\b(?:kaise|divide(?! equally)|unequal|custom|excluding me|without me|i owe|paid by)\b/,
+      /\b(?:kaise|divide(?! equally)|unequal|custom|excluding (?:me|myself)|without (?:me|myself)|i owe|paid by)\b/,
     )
   )
     return { error: "Choose the participants and shares in Manual." };
@@ -538,7 +598,7 @@ export function interpret(
         : has(/\b(?:petorl|petrol|diesel)\b/)
           ? "Fuel"
           : has(
-                /\b(?:buffet|daawat|dinner|burger|burgre|khane|samosay|samoson|roll|rolls|samosas|milk|eggs|chicken|khana|meal|fries|rice|nashtay|ate at)\b/,
+                /\b(?:buffet|daawat|dinner|burger|burgre|biryani|briyani|biriyani|khane|samosay|samoson|roll|rolls|samosas|milk|eggs|chicken|khana|meal|fries|rice|nashtay|ate at)\b/,
               )
             ? "Food"
             : has(
@@ -567,6 +627,8 @@ export function interpret(
     amount: String(money.paisa / 100),
     account,
     to,
+    date: timestamp,
+    people: intent === "shared" ? sharedPeople : people,
     each:
       has(
         /\b(?:each|per person|per head|a head|fi kas|fi banda|fee kas|apiece)\b/,

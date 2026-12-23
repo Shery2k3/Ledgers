@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { initial, entry } from "../app/ledger.ts";
+import { initial, entry, parse, split } from "../app/ledger.ts";
 import { interpret, maskText } from "../app/quick/interpret.ts";
 import { suggestions } from "../app/quick/language.ts";
 import { classify, validateHint } from "../app/quick/provider.ts";
@@ -45,6 +45,7 @@ test("PKR formats, split totals and calendar boundaries", () => {
   assert.equal(draft("moved 200 to Cash from HBL").account, "HBL");
   assert.equal(draft("Arsal ne 1300 wapis diye").overpayment, 30000);
 });
+test("separate local calendar and clock tokens from PKR", () => {
   const q = draft("KFC burger khaya 500 ka 21 december ko 10 baje");
   assert.deepEqual(
     q.times.map((t) => draft(t.value).date),
@@ -59,6 +60,21 @@ test("PKR formats, split totals and calendar boundaries", () => {
   assert.equal(draft("chai 150 yesterday 12:05am").date, "2025-12-31T00:05");
   for (const bad of ["31 Feb", "24:10", "13pm", "10pm 11pm", "21 Dec 22 Dec"])
     assert.ok(draft("chai 100 " + bad).error);
+});
+test("joint meals resolve all parties and distinguish total from each", () => {
+  const book = { ...b, people: { ...b.people, Wasay: true } };
+  const pair = draft("arsal and mene burger khaya 1000 each", book);
+  assert.equal(pair.intent, "shared");
+  assert.equal(pair.each, true);
+  assert.deepEqual(pair.people, ["Arsal"]);
+  const text = "mene arsal and wasay ne dinner kia 4000";
+  assert.equal(draft(text).missing, "wasay");
+  const group = draft(text + " 21 Dec 10pm", book);
+  assert.equal(group.intent, "shared");
+  assert.equal(group.each, false);
+  assert.equal(group.amount, "4000");
+  assert.deepEqual(group.people, ["Arsal", "Wasay"]);
+  assert.ok(draft(text + " 60/40", book).error);
 });
 test("who owes whom and direction of repayments", () => {
   for (const [s, kind] of [
@@ -162,5 +178,65 @@ test("dated and timed entries keep the clock out of the amount", () => {
     "chai 80 0 baje",
   ])
     assert.ok(draft(input).error, input);
+});
+
+test("mixed-language joint meals include Me and every confirmed guest", () => {
+  const book = {
+    ...b,
+    people: { ...b.people, Wasay: true, "Zoya Iqbal": true },
+  };
+  const ambiguous = draft("Arsal and mene briyani khayi 900 kal 9 baje", book);
+  assert.deepEqual(
+    ambiguous.times.map((t) => t.label),
+    ["9:00 AM", "9:00 PM"],
+  );
+  for (const [index, time] of ["09:00", "21:00"].entries()) {
+    const result = draft(ambiguous.times[index].value, book);
+    assert.equal(result.intent, "shared");
+    assert.equal(result.date, "2025-12-31T" + time);
+    assert.equal(result.category, "Food");
+    assert.deepEqual(
+      split(parse(result.amount), ["Me", ...result.people], "Equal", {}),
+      {
+        Me: 45000,
+        Arsal: 45000,
+      },
+    );
+  }
+  const joint = "Arsal wasay and mene dinner kia 4000";
+  assert.equal(draft(joint).missing, "wasay");
+  const result = draft(joint, book);
+  assert.equal(result.title, "dinner");
+  assert.deepEqual(
+    split(parse(result.amount), ["Me", ...result.people], "Equal", {}),
+    {
+      Me: 133334,
+      Arsal: 133333,
+      Wasay: 133333,
+    },
+  );
+  assert.equal(
+    draft("Dinner 900 split with Arsal and Hira yesterday", book).missing,
+    "hira",
+  );
+  assert.equal(
+    draft("Split lunch with Arsal, Daniyal and Wasay for 2400", book).missing,
+    "daniyal",
+  );
+  assert.equal(
+    draft("Split 1500 between Arsal and Hira yesterday", book).missing,
+    "hira",
+  );
+  assert.deepEqual(
+    draft("Split brunch 620.45 with Zoya Iqbal and Arsal yesterday", book)
+      .people,
+    ["Zoya Iqbal", "Arsal"],
+  );
+  for (const text of [
+    "Split dinner 500 each with Arsal excluding myself",
+    "Arsal and I had lunch 900 Wasay ne paise diye",
+    "Wasay paid 820 for pizza split with Arsal",
+  ])
+    assert.ok(draft(text, book).error, text);
 });
 
