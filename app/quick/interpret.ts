@@ -1,0 +1,589 @@
+import { dues, stamp, type Book } from "../ledger.ts";
+import {
+  contains,
+  historyFor,
+  lookup,
+  matchPattern,
+  normalize,
+} from "./language.ts";
+import { extractAmount } from "./amount.ts";
+export const kinds = {
+  expense: "Expense",
+  income: "Income",
+  lent: "Lent",
+  borrowed: "Borrowed",
+  shared: "Shared",
+  friend_paid: "Friend paid",
+  transfer: "Transfer",
+  repayment_in: "Paid you",
+  repayment_out: "You paid",
+} as const;
+export type Intent = keyof typeof kinds;
+export type Hint = { intent: Intent; category: string };
+export type Draft = Hint & {
+  amount: string;
+  people: string[];
+  account: string;
+  to: string;
+  date: string;
+  title: string;
+  each: boolean;
+  learned: boolean;
+  overpayment: number;
+};
+export type Problem = { error: string; online?: boolean; choose?: boolean };
+export function maskText(input: string, b: Book) {
+  let masked = " " + normalize(input) + " ";
+  for (const [type, names] of [
+    ["person", Object.keys(b.people)],
+    ["account", Object.keys(b.accounts)],
+  ] as const) {
+    names
+      .sort((a, c) => c.length - a.length)
+      .forEach((name, i) => {
+        masked = masked.replaceAll(
+          " " + normalize(name) + " ",
+          " " + type + (i + 1) + " ",
+        );
+      });
+  }
+  return masked.trim();
+}
+function entities(s: string, names: string[]) {
+  let rest = " " + s + " ";
+  return names
+    .map((name) => ({ name, key: normalize(name) }))
+    .filter((e) => e.key)
+    .sort((a, b) => b.key.length - a.key.length)
+    .filter((e) => {
+      if (!rest.includes(" " + e.key + " ")) return false;
+      rest = rest.replaceAll(" " + e.key + " ", "  ");
+      return true;
+    })
+    .sort(
+      (a, b) =>
+        (" " + s + " ").indexOf(" " + a.key + " ") -
+        (" " + s + " ").indexOf(" " + b.key + " "),
+    );
+}
+export function interpret(
+  input: string,
+  b: Book,
+  accounts: string[],
+  categories: string[],
+  history = historyFor(b),
+  now = stamp(),
+  hint?: Hint,
+): Draft | Problem {
+  let s = normalize(input).replace(/'s\b/g, "");
+  for (const p of Object.keys(b.people)) {
+    const key = normalize(p);
+    if (key.length < 3) continue;
+    for (const suffix of ["ko", "se", "ne"]) {
+      if (
+        contains(s, key + suffix) &&
+        !Object.keys(b.people).some((n) => normalize(n) === key + suffix)
+      )
+        s = (" " + s + " ")
+          .replace(" " + key + suffix + " ", " " + key + " " + suffix + " ")
+          .trim();
+    }
+  }
+  const hits = lookup(s);
+  const has = (re: RegExp) => re.test(s);
+  const group = (g: string) => hits.filter((w) => w.group === g);
+  const intentHit = (kind: string) =>
+    group("intent").some((w) => w.hint === kind);
+  if (
+    has(
+      /\b(?:kisi aur ne|kis ne|kisne|kon tha|kaun tha|someone paid|i forget who)\b/,
+    )
+  )
+    return { error: "Who was involved? Enter their name." };
+  if (!s || input.length > 240)
+    return { error: "Describe one transaction in up to 240 characters." };
+  if (
+    group("negation").length ||
+    has(
+      /\b(?:won't|didn t|didnt|will|might|would|should|could|maybe|planning|remind|tomorrow|tmrw|pending|failed|kaash|kash|nearly|almost|reh gaya|walked away|mil jaye|plan hai|yaad dilana|plan to|soch|how much|kitna|dena hai|lunga|karunga|dunga kal|nahi|naheen|nhi|mat|cancel|next week)\b/,
+    ) ||
+    input.includes("?")
+  )
+    return {
+      error:
+        "This may be a question, plan or failed payment. Describe a completed transaction.",
+    };
+  if (
+    /[$£€%]/.test(input) ||
+    group("currency").some((w) => !["rupee", "paisa"].includes(w.key)) ||
+    has(
+      /\b(?:alag katay|alag kate|kat gaye alag|pound|dollar|usd|eur|aed|gbp|inr|sar|charges|surcharge|commission fee|transfer fee|atm fee|with a fee|plus fee)\b/,
+    )
+  )
+    return { error: "Use one PKR transaction. Record fees separately." };
+  const dated = input.match(
+    /\b(\d{1,2}) (jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?) (\d{4})\b/i,
+  );
+  if (
+    has(
+      /\b(?:kuch kam|zara kam|thora kam|thora less|under (?!payments|food|fuel|shopping|other)\w+|shy of|just over|more than|less than|approximately|andazay|andazan|roughly|taqreeban)\b/,
+    )
+  )
+    return { error: "Enter an exact amount." };
+  const money = extractAmount(
+    input
+      .replace(dated?.[0] ?? "", "")
+      .replace(/\b\d+ (?:din ke liye|days? only)\b/gi, ""),
+  );
+  if ("error" in money) return money;
+  const dates = group("date").filter(
+      (d) => !contains(s, d.form + " tak") && !contains(s, "until " + d.form),
+    ),
+    day = dates[0];
+  if (
+    has(
+      /\b(?:this month(?! s| rent)|last month|last week|pichlay haftay|pichle hafte|mahine|pichlay maheenay|iss month(?! ka rent)|kisi din)\b/,
+    ) ||
+    (day && !["today", "yesterday", "two_ago", "night"].includes(day.key)) ||
+    (/\b(kal|parso|parson)\b/.test(s) &&
+      !has(
+        /\b(?:diye|diya|liye|liya|tha|thi|thay|the|kiya|kiye|gayi|gaya|mila|mile|khaya|khayi|hua|hui|paid|spent|bought|lent|borrowed|dalwaya|para|pari|milay|nikale|nikaale|aaye|ki|di|pi|bheja|mili|chukaye|bhara|li|khareeda|laga|lagay|bhare|kamaye|gaye)\b/,
+      )) ||
+    dates.some((d) => day && !day.form.includes(d.form) && d.key !== day.key)
+  )
+    return {
+      error: "Which day? Try today or yesterday, or pick a date in Manual.",
+    };
+  if (dated && dates.length) return { error: "Use one date." };
+  const offset = has(
+    /\b(?:parso|parson|two days ago|2 days ago|day before yesterday)\b/,
+  )
+    ? 2
+    : has(/\b(?:kal|yday|yesterday|last night)\b/)
+      ? 1
+      : 0;
+  const date = new Date(now.slice(0, 10) + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() - offset);
+  if (dated) {
+    const month = "jan feb mar apr may jun jul aug sep oct nov dec"
+      .split(" ")
+      .indexOf(dated[2].slice(0, 3).toLowerCase());
+    date.setUTCFullYear(+dated[3], month, +dated[1]);
+    if (
+      date.getUTCMonth() !== month ||
+      date.toISOString().slice(0, 10) > now.slice(0, 10) ||
+      +dated[3] < 1900
+    )
+      return { error: "Check the transaction date." };
+  }
+  const names = entities(
+      s.replace(/\bgul ahmed\b/g, "shop"),
+      Object.keys(b.people),
+    ),
+    people = names.map((p) => p.name);
+  const ac = entities(s, accounts);
+  for (const alias of group("account")) {
+    if (
+      ac.some(
+        (a) =>
+          a.key === alias.form ||
+          contains(a.key, alias.form) ||
+          contains(alias.form, a.key),
+      )
+    )
+      continue;
+    const name = accounts.find((a) => normalize(a) === normalize(alias.hint));
+    if (!name)
+      return {
+        error:
+          "Which account? “" +
+          alias.form +
+          "” is not in your ledger. Use an existing account name.",
+      };
+    if (!ac.some((a) => a.name === name)) ac.push({ name, key: alias.form });
+  }
+  ac.sort(
+    (a, c) =>
+      (" " + s + " ").indexOf(" " + a.key + " ") -
+      (" " + s + " ").indexOf(" " + c.key + " "),
+  );
+  const merchant = group("merchant")[0];
+  const cat = group("category").find((w) => w.hint !== "Other");
+  const slots: [string, string][] = [
+    [normalize(money.raw), "amount"],
+    ...names.map((n) => [n.key, "person"] as [string, string]),
+    ...ac.map((a) => [a.key, "account"] as [string, string]),
+  ];
+  if (merchant) slots.push([merchant.form, "merchant"]);
+  if (day) slots.push([day.form, "date"]);
+  if (cat) slots.push([cat.form, "category"]);
+  const pattern = matchPattern(s, slots);
+  const personal = history.find((row) => contains(s, row.key));
+  const actor = names[0]?.key;
+  const from =
+    !!actor &&
+    [
+      "from " + actor,
+      actor + " se",
+      actor + " say",
+      actor + " ne",
+      actor + " lent me",
+      actor + " loaned me",
+      actor + " paid me",
+      actor + " repaid",
+      actor + " returned",
+    ].some((t) => contains(s, t));
+  const toward =
+    !!actor &&
+    [
+      "to " + actor,
+      actor + " ko",
+      "repaid " + actor,
+      "paid " + actor,
+      "lent " + actor,
+      "loaned " + actor,
+      actor + " borrowed",
+      "returned " + actor,
+    ].some((t) => contains(s, t));
+  const withdrawal = has(
+    /\b(?:withdraw|withdrawal|withdrew|drew|atm|nikaal|nikaale|nikale|nikala|nikaala|cash out|took .+ out in cash)\b/,
+  );
+  const repaid = has(
+    /\b(?:repaid|repay|repayment|wapas|wapis|back|lauta|lautaya|lautaye|return kiye|returned|chuka diye|chuka diya|chukaya|chukaye|loan clear|partial payment)\b/,
+  );
+  const loan = has(
+    /\b(?:udhaar|udhar|udhr|qarz|karz|loan|loaned|lent|lend|borrow|borrowed|lended)\b/,
+  );
+  const friend = has(
+    /\b(?:i owe|covered my|lautaunga|lautane hain|deney hain unko|dene hain unko|cover kiye|mere zimme|unka udhaar|cover kiya|mere liye diye|mera kharcha|mujh pe udhaar|meri jagah|mujhe wapas dene|mere kiraye|mera kiraya bhara)\b/,
+  );
+  const share = has(
+    /\b(?:split|equal|barabar|each|per person|per head|half half|fi kas|fee kas|aadha aadha|baant|shares|divide)\b/,
+  );
+  if (
+    has(/\b(?:ko|ne)\b/) &&
+    !people.length &&
+    ac.length < 2 &&
+    !intentHit("income") &&
+    !loan &&
+    !repaid &&
+    !friend &&
+    !share &&
+    !has(
+      /\b(?:tailor|landlord|pharmacy|dawa|electric|darzi|silai|doctor|driver|rikshay|delivery|pohanchane|client|kal|aaj|raat|dec)\b/,
+    ) &&
+    !dated
+  )
+    return {
+      error: "Use the exact name of a person in People, or add them in Manual.",
+    };
+  const unknown = {
+    error:
+      "Was this spending, income or something else? Add a verb or choose a type.",
+    online: true,
+    choose: true,
+  };
+  if (
+    has(
+      /\b(?:forgot|direction bhool|unclear|or|ya|ya phir|unclear|unsure|ya to|ya shayad|pta nahi|pata nahi)\b/,
+    )
+  )
+    return { error: "Choose one amount, account and transaction type." };
+  let intent: Intent | undefined;
+  if (pattern === "unknown" && !hint) return unknown;
+  if (
+    has(
+      /\b(?:divide equally|thirds|half mera|half main|half mine|fi banda|aadha mera|ek tihai|a head|one third each|aadhe mere|baantenge|equal shares|split equally)\b/,
+    )
+  )
+    intent = "shared";
+  else if (loan && !repaid && has(/\b(?:borrowed|took a loan)\b.*\bfrom me\b/))
+    intent = "lent";
+  else if (
+    loan &&
+    !repaid &&
+    has(/\b(?:gave me|lent me|loaned me|i borrowed|i took|maine liya)\b/)
+  )
+    intent = "borrowed";
+  else if (
+    has(
+      /\b(?:in debt to|taking a loan|loan from|owe .+ for a loan|borrowed money from)\b/,
+    ) &&
+    !repaid
+  )
+    intent = "borrowed";
+  else if (
+    loan &&
+    has(/\b(?:mere diye hue|i gave|spotted|loan to|spot|lent money to)\b/) &&
+    !repaid
+  )
+    intent = "lent";
+  else if (
+    has(
+      /\b(?:wapas karna hai|i owe them for|mujhe wapas karne|paid on my behalf)\b/,
+    )
+  )
+    intent = "friend_paid";
+  else if (
+    !from &&
+    has(
+      /\b(?:installment|instalment|my debt|chuka ke|loan ki qist|meri qist|wapas kar diye)\b/,
+    ) &&
+    !has(/\b(?:he paid|she paid|unhon ne)\b/)
+  )
+    intent = "repayment_out";
+  else if (has(/\b(?:recovered|squared up with me|paid off .+ owed me)\b/))
+    intent = "repayment_in";
+  else if (pattern && Object.hasOwn(kinds, pattern)) intent = pattern as Intent;
+  else if (friend || (from && has(/\bpaid .+ for my\b/)))
+    intent = "friend_paid";
+  else if (share) intent = "shared";
+  else if (
+    repaid &&
+    (people.length ||
+      loan ||
+      has(/\b(?:repay|repaid|wapas|wapis|repayment|lauta|lautaya|lautaye)\b/))
+  ) {
+    if (
+      has(/\b(?:chuka diye|chuka diya|loan clear|return kiye)\b/) &&
+      !has(/\bne\b/)
+    )
+      intent = "repayment_out";
+    else if (
+      has(/\b(?:i paid|maine|main ne|i repaid|my loan back|i returned)\b/) ||
+      (toward && !from)
+    )
+      intent = "repayment_out";
+    else if (
+      from ||
+      has(
+        /\b(?:paid me|repaid me|repayment .+ (?:receive|recieve)|got .+ back|received .+ back|wapas milay|wapas mile|ne .+ wapis|ne .+ wapas)\b/,
+      )
+    )
+      intent = "repayment_in";
+    else if (has(/^(?:repaid|returned|paid back)\b/)) intent = "repayment_out";
+  } else if (loan) {
+    if (
+      has(
+        /\b(?:borrowed from me|borrowed .+ from me|mujh se .+ (?:liye|borrow)|mujhse .+ liye|i lent|i loaned)\b/,
+      )
+    )
+      intent = "lent";
+    else if (
+      has(/\b(?:lent me|loaned me|i borrowed|ne mujhe|ne mjhe|ne mujhko)\b/)
+    )
+      intent = "borrowed";
+    else if (from !== toward) {
+      if (has(/\bne\b/) && has(/\b(?<!ke |is )(?:liye|liya|borrow|borrowed)\b/))
+        intent = "lent";
+      else if (
+        !has(/\bne\b/) &&
+        ((from && has(/\b(?:diye|diya)\b/)) ||
+          (toward && has(/\b(?<!ke |is )(?:liye|liya)\b/)))
+      )
+        return unknown;
+      else intent = from ? "borrowed" : "lent";
+    } else if (has(/\b(?:loaned|lent|lend)\b/)) intent = "lent";
+    else if (has(/\b(?:borrow|borrowed)\b/)) intent = "borrowed";
+  } else if (
+    withdrawal ||
+    has(/\b(?:transfer|transferred|moved|topped up|deposit|deposited)\b/) ||
+    (ac.length >= 2 &&
+      has(
+        /\b(?:se|to|from|bheje|sent|daale|jama|debit|credit|debited|source|credited)\b/,
+      ))
+  )
+    intent = "transfer";
+  else if (
+    people.length ||
+    has(/\b(?:ne mujhe|sent to|owe|paid me|\w+ne mujhe|\w+ko .+ diye)\b/)
+  )
+    intent = hint?.intent;
+  else if (
+    has(
+      /\b(?:made .+ from|received my .+ pay|take home pay|net pay|aaye mehnatanay|tuition brought in|muawza|earning|tutoring|salary|tankhwa|tankha|earn|aaye inaam|aaye jeet|income|freelanc\w*|client|gaahak|kamaye|earned|my pay|private lessons|kamai|bonus|inaam|wages)\b/,
+    ) ||
+    intentHit("income")
+  )
+    intent = "income";
+  else if (
+    cat ||
+    merchant ||
+    personal ||
+    intentHit("expense") ||
+    has(
+      /\b(?:stitching|meal|roll|doctor|mad mein|kharcha|pohanchane|chicken|bought|paid|spent|spend|pay kiye|pay kiya|lagay|khareedne|tohfay|chuka diye|ticket|rikshay|specialist|nashtay|fries|rice|kharch|expense|had|ate|khaya|khana|khane|kiraya|rolls|samosay|delivery|petrol|petorl|burger|burgre|lunch|taxi)\b/,
+    )
+  )
+    intent = "expense";
+  if (loan && !people.length)
+    return {
+      error: "Use the exact name of a person in People, or add them in Manual.",
+    };
+  if (!intent && hint) intent = hint.intent;
+  if (!intent) return unknown;
+  if (loan && repaid && !friend && !intent.startsWith("repayment"))
+    return unknown;
+  if (intent === "shared" && has(/\b(?:they paid|he paid|she paid|paid by)\b/))
+    return { error: "Confirm who paid and the split in Manual." };
+  const direct = [
+    "lent",
+    "borrowed",
+    "friend_paid",
+    "repayment_in",
+    "repayment_out",
+  ].includes(intent);
+  if (
+    (direct && people.length !== 1) ||
+    (intent === "shared" && !people.length)
+  )
+    return {
+      error: "Use the exact name of a person in People, or add them in Manual.",
+    };
+  if (!direct && intent !== "shared" && people.length && !hint) return unknown;
+  if (intent === "shared" && has(/\b(?:with|aur|and)\s+\w+$/)) {
+    const last = s.split(" ").at(-1)!;
+    if (
+      !/\d/.test(last) &&
+      !names.some((n) => n.key.endsWith(last)) &&
+      !ac.some((a) => a.key.endsWith(last)) &&
+      !["me", "i", "main", "today", "yesterday", "kal"].includes(last)
+    )
+      return { error: "Check that everyone in this split is in People." };
+  }
+  if (
+    intent === "shared" &&
+    has(
+      /\b(?:kaise|divide(?! equally)|unequal|custom|excluding me|without me|i owe|paid by)\b/,
+    )
+  )
+    return { error: "Choose the participants and shares in Manual." };
+  let overpayment = 0;
+  if (intent.startsWith("repayment")) {
+    const outstanding = dues(b, people[0]).reduce(
+      (n, d) => n + Math.max(0, d.left * (intent === "repayment_in" ? 1 : -1)),
+      0,
+    );
+    if (!outstanding)
+      return {
+        error:
+          "No matching open debt for " +
+          people[0] +
+          ". Check the direction in People.",
+      };
+    overpayment = Math.max(0, money.paisa - outstanding);
+  }
+  let account = ac[0]?.name || accounts[0],
+    to = "";
+  if (intent === "transfer") {
+    if (ac.length > 2) return { error: "Name just the two accounts." };
+    if (withdrawal) {
+      to = accounts.find((a) => normalize(a) === "cash") || "";
+      account = ac.find((a) => a.name !== to)?.name || "";
+    } else {
+      const reverse =
+        ac[1] &&
+        [
+          "from " + ac[1].key,
+          "from my " + ac[1].key,
+          "from my own " + ac[1].key,
+          "source mera " + ac[1].key,
+          "source " + ac[1].key,
+          "debited " + ac[1].key,
+          ac[1].key + " se",
+        ].some((t) => contains(s, t));
+      account = ac[reverse ? 1 : 0]?.name;
+      to = ac[reverse ? 0 : 1]?.name;
+    }
+    if (!account || !to || account === to)
+      return { error: "Which accounts? Try “Card to Cash 500 transfer”." };
+  } else if (ac.length > 1)
+    return { error: "Which single account did you use?" };
+  const title = input
+    .replace(dated?.[0] ?? "", " ")
+    .replace(new RegExp(money.raw.replaceAll(".", "\\."), "i"), " ")
+    .replace(
+      /\b(?:rs\.?|pkr|rupees|spent|paid|had|ate|bought|yesterday|today|kal|aaj|for|at|on|via|by|from|se|pe|mein|my|i)\b/gi,
+      " ",
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  const cleanTitle = ac.reduce(
+    (t, a) =>
+      t
+        .replace(new RegExp("\\b" + a.key + "\\b", "i"), " ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    title,
+  );
+  const explicit = entities(s, categories)[0]?.name;
+  const learned = !!personal && intent === "expense";
+  if (
+    learned &&
+    !ac.length &&
+    personal.account &&
+    accounts.includes(personal.account)
+  )
+    account = personal.account;
+  const category =
+    explicit ||
+    (learned && personal.category) ||
+    (intent === "income"
+      ? has(/\b(?:salary|tankhwa|tankha|pay|wages)\b/)
+        ? "Salary"
+        : "Other"
+      : has(/\b(?:chai|chaaai|tea|teas|doodh patti)\b/)
+        ? "Tea"
+        : has(/\b(?:petorl|petrol|diesel)\b/)
+          ? "Fuel"
+          : has(
+                /\b(?:buffet|daawat|dinner|burger|burgre|khane|samosay|samoson|roll|rolls|samosas|milk|eggs|chicken|khana|meal|fries|rice|nashtay|ate at)\b/,
+              )
+            ? "Food"
+            : has(
+                  /\b(?:taxi|ride|rikshay|fare|ticket|bus|sawari|get home|get to the)\b/,
+                )
+              ? "Transportation"
+              : has(
+                    /\b(?:maalik|landlord|paani ki mad|gas ki mad|electric|sewerage|nikaasi|rent|bill|dukaan ka kiraya|mera kiraya|ghar ka kiraya|internet|bundle)\b/,
+                  )
+                ? "Bills"
+                : has(/\b(?:dawa|doctor|tablets|specialist|syrup)\b/)
+                  ? "Health"
+                  : has(
+                        /\b(?:stitching|darzi|silai|towels|bedsheets|tauliye|clothes)\b/,
+                      )
+                    ? "Shopping"
+                    : has(/\btohfay\b/)
+                      ? "Social"
+                      : cat?.hint ||
+                        merchant?.hint ||
+                        hint?.category ||
+                        "Other");
+  return {
+    intent,
+    overpayment,
+    amount: String(money.paisa / 100),
+    account,
+    to,
+    date: date.toISOString().slice(0, 10) + now.slice(10),
+    people,
+    each:
+      has(
+        /\b(?:each|per person|per head|a head|fi kas|fi banda|fee kas|apiece)\b/,
+      ) && !has(/\b(?:half each|half main|half mera|one third each|thirds)\b/),
+    title: withdrawal
+      ? "ATM withdrawal"
+      : direct || intent === "transfer"
+        ? ""
+        : learned
+          ? personal.title
+          : cleanTitle,
+    category: categories.includes(category)
+      ? category
+      : categories.includes("Other")
+        ? "Other"
+        : categories[0],
+    learned,
+  };
+}

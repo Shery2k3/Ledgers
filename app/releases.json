@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-23",
+    "changes": [
+      {
+        "title": "Quick Add",
+        "detail": "Type “KFC burger 500” or “Arsal ko 1000 udhar diye” on Overview. Check the suggested transaction and edit any field before saving."
+      },
+      {
+        "title": "Suggestions that work offline",
+        "detail": "Complete names, correct spelling and reuse familiar categories from your saved expenses. Quick Add works in English and Roman Urdu."
+      },
+      {
+        "title": "Optional online help",
+        "detail": "When available, signed-in users can review and send a difficult phrase to Cloudflare for a suggestion. Your ledger stays out of the request."
+      }
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-22",
     "changes": [

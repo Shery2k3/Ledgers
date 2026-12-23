@@ -3,6 +3,7 @@ import { publishChangelogs } from "./changelogs";
 import { MongoClient, MongoServerError } from "mongodb";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { validate } from "../../backup";
+import { classify } from "../../quick/provider";
 
 export const runtime = "nodejs";
 const maxAge = 30 * 86400;
@@ -290,6 +291,45 @@ export async function POST(req: NextRequest) {
     // The cookie alone selects the owner. This check rejects a stale tab after a user switch.
     if (body.expected !== owner)
       return fail("The signed-in account changed.", 403);
+    if (action === "interpret") {
+      const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+      const key = process.env.CLOUDFLARE_AI_TOKEN;
+      if (!account || !key)
+        return fail(
+          "Online help isn't configured. Use Manual or try another phrase.",
+          503,
+        );
+      if (
+        typeof body.text !== "string" ||
+        !body.text.trim() ||
+        body.text.length > 300
+      )
+        return fail("Use a shorter description.", 400);
+      for (const [scope, duration, max] of [
+        [owner, 600000, 12],
+        ["daily", 86400000, 800],
+      ] as const) {
+        const window = Math.floor(Date.now() / duration);
+        const bucket = await limits.findOneAndUpdate(
+          { _id: digest("quick:" + scope + ":" + window) },
+          {
+            $inc: { count: 1 },
+            $setOnInsert: { expires: new Date((window + 1) * duration) },
+          },
+          { upsert: true, returnDocument: "after" },
+        );
+        if (!bucket || bucket.count > max)
+          return fail("Online limit reached. Continue on device.", 429);
+      }
+      try {
+        const hint = await classify(body.text, account, key);
+        return hint
+          ? reply({ hint })
+          : fail("I couldn't determine the transaction. Try Manual.", 422);
+      } catch {
+        return fail("Online help is unavailable. Continue on device.", 503);
+      }
+    }
     if (action === "logout") {
       await sessions.deleteOne({ _id: login._id, owner });
       return sessionCookie(reply({ ok: true }), "");

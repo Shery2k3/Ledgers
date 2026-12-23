@@ -1,4 +1,5 @@
 import { useChoices } from "./preferences";
+import { kinds, type Draft } from "./quick/interpret";
 import { useState, useRef, useEffect } from "react";
 import { CategoryPicker } from "./categories";
 import { When } from "./when";
@@ -114,38 +115,54 @@ export function Add({
   friend = "",
   old,
   initialKind = "Expense",
-}: Props & { friend?: string; old?: Entry; initialKind?: string }) {
+  draft,
+}: Props & {
+  friend?: string;
+  old?: Entry;
+  initialKind?: string;
+  draft?: Draft;
+}) {
   const { accounts, categories, money } = useChoices();
   const [more, showMore] = useState(false);
   const [error, setError] = useState("");
   const amountInput = useRef<HTMLInputElement>(null);
-  const expenseCategory = useRef(old?.category || categories[0]);
+  const expenseCategory = useRef(
+    old?.category || draft?.category || categories[0],
+  );
   const incomeCategory = useRef(
     categories.includes("Salary") ? "Salary" : categories[0],
   );
   useEffect(() => {
-    if (window.matchMedia("(pointer:fine)").matches)
+    if (!draft && window.matchMedia("(pointer:fine)").matches)
       amountInput.current?.focus();
   }, []);
-  const [kind, K] = useState(old?.kind || initialKind),
-    [title, T] = useState(old?.title || ""),
-    [date, D] = useState(old?.date || stamp()),
-    [category, C] = useState(old?.category || categories[0]),
-    [account, A] = useState(old?.account || accounts[0]),
-    [to, B] = useState(old?.to || accounts[1] || accounts[0]);
+  const [kind, K] = useState<string>(
+      old?.kind || (draft ? kinds[draft.intent] : initialKind),
+    ),
+    [title, T] = useState(old?.title || draft?.title || ""),
+    [date, D] = useState(old?.date || draft?.date || stamp()),
+    [category, C] = useState(old?.category || draft?.category || categories[0]),
+    [account, A] = useState(old?.account || draft?.account || accounts[0]),
+    [to, B] = useState(
+      old?.to ||
+        draft?.to ||
+        accounts.find((a) => a !== account) ||
+        accounts[0],
+    );
   const [amount, M] = useState(
       old
         ? String(
             Math.abs(old.cash || old.spend || Object.values(old.debts)[0]) /
               100,
           )
-        : "",
+        : draft?.amount || "",
     ),
     [people, P] = useState(b.people),
     [newName, N] = useState(""),
     [temp, H] = useState(false),
     [person, F] = useState(
       friend ||
+        draft?.people[0] ||
         Object.keys(old?.debts || {})[0] ||
         Object.keys(people)[0] ||
         "",
@@ -153,9 +170,15 @@ export function Add({
   const [who, W] = useState(
       old?.kind === "Shared"
         ? [...(old.spend ? ["Me"] : []), ...Object.keys(old.debts)]
-        : ["Me"],
+        : ["Me", ...(draft?.people || [])],
     ),
-    [mode, S] = useState(old?.kind === "Shared" ? "Custom" : "Per person"),
+    [mode, S] = useState(
+      old?.kind === "Shared"
+        ? "Custom"
+        : draft && !draft.each
+          ? "Equal"
+          : "Per person",
+    ),
     [custom, U] = useState<Record<string, string>>(
       old
         ? Object.fromEntries(
@@ -324,6 +347,11 @@ export function Add({
           only. No cash or spending change.
         </small>
       )}
+      {draft && direct && !opening && person && (
+        <small className="quickDirection">
+          {kind === "Lent" ? person + " owes you" : "You owe " + person}
+        </small>
+      )}
       {shared && (
         <div className="splitMode">
           <Choice
@@ -481,7 +509,8 @@ export function Payment({
   id,
   dir,
   old,
-}: Props & { p: string; id: string; dir: number; old?: Entry }) {
+  draft,
+}: Props & { p: string; id: string; dir: number; old?: Entry; draft?: Draft }) {
   const { accounts, money } = useChoices();
   const base = old
     ? { ...b, entries: b.entries.filter((e) => e.id !== old.id) }
@@ -497,8 +526,8 @@ export function Payment({
   const [ids, I] = useState(
       old ? Object.keys(old.payments!) : id ? [id] : rows.map((d) => d.e.id),
     ),
-    [account, A] = useState(old?.account || accounts[0]);
-  const [date, setDate] = useState(old?.date || stamp());
+    [account, A] = useState(old?.account || draft?.account || accounts[0]);
+  const [date, setDate] = useState(old?.date || draft?.date || stamp());
   const [error, setError] = useState("");
   const max = (keys: string[]) =>
     Math.min(
@@ -514,7 +543,7 @@ export function Payment({
     ? Math.abs(old.cash) ||
       sum(Object.values(old.payments!).filter((n) => n > 0))
     : max(ids);
-  const [value, V] = useState(String(original / 100));
+  const [value, V] = useState(draft?.amount || String(original / 100));
   let rest = 0;
   try {
     rest = parse(value);

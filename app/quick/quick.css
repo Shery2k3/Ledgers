@@ -1,0 +1,143 @@
+.quickActions .manualLaunch span,
+.quickActions .splitLaunch span {
+  margin-left: -6px;
+}
+.quickPanel {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.quickPanel label {
+  font-size: 14px;
+  color: #c8d3e0;
+}
+.quickField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0e151e;
+  border: 1px solid #3e4c5a;
+  border-radius: 14px;
+  padding: 0 15px;
+  color: var(--mint);
+}
+.quickField:focus-within {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #90f1c712;
+}
+.quickField input {
+  background: transparent;
+  border: 0;
+  padding: 17px 0;
+  color: white;
+  font-size: 18px;
+  outline: 0;
+  box-shadow: none;
+  width: 100%;
+}
+#quickOptions:empty {
+  display: none;
+}
+.quickPanel button:not(.primary),
+.quickBack button {
+  background: transparent;
+  padding-inline: 6px;
+}
+.quickPanel button:not(.primary):hover,
+.quickBack button:hover,
+#quickOptions [aria-selected="true"] {
+  background: #26343f;
+}
+.quickExamples button,
+#quickOptions button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  font-weight: 440;
+}
+.quickExamples > small {
+  margin: 8px 6px;
+}
+.quickExamples svg {
+  color: var(--muted);
+  width: 16px;
+}
+#quickOptions small {
+  text-transform: capitalize;
+}
+.quickResult {
+  border-radius: 14px;
+  background: #101720;
+  padding: 17px;
+  display: grid;
+  gap: 10px;
+  line-height: 1.45;
+  color: #dbe5f0;
+}
+.quickResult strong {
+  font-size: 27px;
+  letter-spacing: -0.7px;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.quickResult .primary {
+  width: 100%;
+  margin-top: 6px;
+}
+.quickResult summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding-block: 9px;
+  color: var(--mint);
+}
+.quickResult details p {
+  overflow-wrap: anywhere;
+}
+.quickResult button:not(.primary) {
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+}
+.quickFoot,
+.quickBack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.quickBack {
+  margin: 6px 0 12px;
+}
+.quickBack button,
+.quickDirection,
+.quickFoot svg {
+  color: var(--mint);
+}
+.quickFoot svg {
+  width: 15px;
+}
+.quickFoot small {
+  gap: 5px;
+}
+.quickFoot button {
+  font-size: 13px;
+}
+@media (max-width: 840px) {
+  .overviewHeading .quickActions:has(.quickLaunch) {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 7px;
+    width: 100%;
+  }
+  .quickActions .manualLaunch span,
+  .quickActions .splitLaunch span {
+    display: none;
+  }
+  .overviewHeading .quickActions button {
+    padding-inline: 5px;
+    gap: 5px;
+  }
+}

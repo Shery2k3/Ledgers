@@ -124,6 +124,41 @@ try {
   await p.locator("header").getByText("Synced").waitFor();
   assert.equal(await p.locator("h2").innerText(), "−Rs 525");
   const owner = (await api(p, { action: "session" })).user.id;
+  // Keep this suite offline even when a developer has configured real keys.
+  process.env.CLOUDFLARE_ACCOUNT_ID = "fixture";
+  process.env.CLOUDFLARE_AI_TOKEN = "fixture";
+  const originalFetch = globalThis.fetch;
+  const prompts = [];
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith("https://api.cloudflare.com/"))
+      return originalFetch(url, init);
+    prompts.push(JSON.parse(init.body).messages[1].content);
+    return Response.json({
+      result: { response: { intent: "expense", category: "Food" } },
+    });
+  };
+  try {
+    await click(p, "Quick Add");
+    await p.getByLabel("What happened?").fill("Nayab 450 Card");
+    await p.getByText("Try online help").click();
+    assert.deepEqual(prompts, []);
+    await click(p, "Send for suggestion");
+    await click(p, "Review transaction");
+    assert.equal(await p.getByLabel("Amount (PKR)").inputValue(), "450");
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0], /^nayab 450 account\d+$/);
+    await click(p, "Close");
+    assert.equal(
+      (await api(p, { action: "interpret", text: "hi", expected: "different" }))
+        .code,
+      403,
+    );
+    console.log(
+      "Opt-in classification, local amount and account masking passed",
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
   const read = { action: "read", expected: owner, version: 0 };
   const first = await api(p, read);
   assert.equal(JSON.parse(first.data).entries[1].cash, -62525);

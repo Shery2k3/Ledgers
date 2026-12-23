@@ -1,4 +1,6 @@
 "use client";
+import { QuickAdd } from "./quick/QuickAdd";
+import { Zap } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Vault } from "./vault";
 import { Gate, Access, useCloud, Launch } from "./cloud";
@@ -459,7 +461,19 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         {!modal && device.updateNotice}
         {choices.warning && <aside role="alert">{choices.warning}</aside>}
         {location.hostname === "127.0.0.1" &&
-          ["3002", "3003", "3004", "3005", "3006", "3007", "3008", "3009", "3010", "3011", "3012"].includes(location.port) && (
+          [
+            "3002",
+            "3003",
+            "3004",
+            "3005",
+            "3006",
+            "3007",
+            "3008",
+            "3009",
+            "3010",
+            "3011",
+            "3012",
+          ].includes(location.port) && (
             <aside>
               Local review · Disposable accounts. Use sample data only.
             </aside>
@@ -493,6 +507,15 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             </button>
           )}
           <div className="quickActions">
+            {tab === 0 && (
+              <button
+                className="primary quickLaunch"
+                onClick={() => M("Quick Add")}
+              >
+                <Zap />
+                Quick Add
+              </button>
+            )}
             {friend && (
               <button onClick={() => M("Export PDF")}>
                 <FileDown />
@@ -500,16 +523,29 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
               </button>
             )}
             <button
-              className="primary"
+              className={tab === 0 ? "manualLaunch" : "primary"}
+              aria-label={friend ? "Add debt" : "Add transaction"}
               onClick={() => add(friend ? "Opening debt" : "Expense")}
             >
               <Plus />
-              {friend ? "Add debt" : "Add transaction"}
+              {friend ? (
+                "Add debt"
+              ) : tab === 0 ? (
+                <>
+                  Add<span>transaction</span>
+                </>
+              ) : (
+                "Add transaction"
+              )}
             </button>
             {tab === 0 && (
-              <button onClick={() => add("Shared")}>
+              <button
+                className="splitLaunch"
+                aria-label="Split a bill"
+                onClick={() => add("Shared")}
+              >
                 <Split />
-                Split a bill
+                Split<span>a bill</span>
               </button>
             )}
           </div>
@@ -988,6 +1024,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             initialKind={kind}
             old={modal === "Edit transaction" ? item : undefined}
           />
+        )}
+        {modal === "Quick Add" && (
+          <QuickAdd {...props} owner={vault.user?.id} manual={() => add()} />
         )}
         {modal === "Settle up" && (
           <Payment {...props} p={friend} id={id} dir={dir} />

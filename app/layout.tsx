@@ -3,6 +3,7 @@ import "./style.css";
 import "./polish.css";
 import "./planning.css";
 import "./person.css";
+import "./quick/quick.css";
 export const metadata = {
   title: "Ledgers",
   description: "Personal spending and shared bills",
