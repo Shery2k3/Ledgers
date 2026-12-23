@@ -135,6 +135,23 @@ try {
     "Cash",
   );
   await click("Close");
+  for (let index = 0; index < 2; index++) {
+    await start("Bought Blue Lantern 730 Card");
+    await click("Review transaction");
+    await click("Save transaction");
+    await page.locator("dialog[open]").waitFor({ state: "hidden" });
+  }
+  await start("Blue Lantern 745");
+  await page.getByText("From past entries", { exact: true }).waitFor();
+  await page
+    .locator(".quickResult")
+    .getByText(/Expense · .* · Card/)
+    .waitFor();
+  await click("Close");
+  await click("Undo");
+  await start("Blue Lantern 745");
+  assert.equal(await button("Review transaction").count(), 0);
+  await click("Close");
   await page.setViewportSize({ width: 1280, height: 900 });
   await start("petrol dalwaya 3k");
   await shot("desktop");

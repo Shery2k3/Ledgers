@@ -291,3 +291,25 @@ test("ambiguous, signed and compound amounts stay out of the draft", () => {
   assert.equal(draft("Bought fruit for seven hundred").amount, "700");
 });
 
+test("history needs agreement and an exact description", () => {
+  const row = {
+    ...entry("Expense", "Blue Lantern"),
+    spend: 73000,
+    cash: -73000,
+    account: "HBL",
+    category: "Food",
+  };
+  const duplicate = { ...row, id: "again" };
+  const word = "Blue Lantern 745";
+  for (const second of [
+    { ...duplicate, account: "Cash", category: "Shopping" },
+    { ...duplicate, archive: true },
+    { ...duplicate, source: ["imported"] },
+  ])
+    assert.ok(draft(word, { ...b, entries: [row, second] }).error);
+  const book = { ...b, entries: [row, duplicate] };
+  assert.equal(draft(word, book).learned, true);
+  assert.equal(draft(word + " Cash", book).account, "Cash");
+  assert.notEqual(draft("Blue Lantern parking 745", book).learned, true);
+  assert.ok(draft(word, { ...book, entries: [row] }).error);
+});

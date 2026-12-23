@@ -225,7 +225,6 @@ export function interpret(
   if (day) slots.push([day.form, "date"]);
   if (cat) slots.push([cat.form, "category"]);
   const pattern = matchPattern(s, slots);
-  const personal = history.find((row) => contains(s, row.key));
   const actor = names[0]?.key;
   const from =
     !!actor &&
@@ -348,6 +347,30 @@ export function interpret(
     )
   )
     return { error: "Choose one amount, account and transaction type." };
+  const meSource = has(/\b(?:from me|mujh se|mujhse|mere se)\b/);
+  const meDestination = has(/\b(?:to me|mujhe|mujhko|mjhe)\b/);
+  const takingBack = has(/\b(?:liye|liya|li|took|collected|got|received)\b/);
+  const givingBack = has(/\b(?:diye|diya|di|paid|sent|returned|repaid)\b/);
+  const escape = (value: string) =>
+    value.replace(/[.*+?^$\{\}()|[\]\\]/g, "\\$&");
+  const description = (
+    together ? input.slice(input.toLowerCase().lastIndexOf(meal![2])) : input
+  )
+    .replace(new RegExp(escape(money.raw), "i"), " ")
+    .replace(
+      /\b(?:rs\.?|pkr|rupees|spent|paid|had|ate|bought|yesterday|today|kal|aaj|for|at|on|via|by|from|se|pe|mein|my|i)\b/gi,
+      " ",
+    )
+    .replace(/\b(?:khaya|khayi|kia|kiya|each|ka|ki|ko)\b/gi, " ");
+  const cleanTitle = ac
+    .reduce(
+      (title, { key }) =>
+        title.replace(new RegExp("\\b" + escape(key) + "\\b", "gi"), " "),
+      description,
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  const personal = history.find(({ key }) => key === normalize(cleanTitle));
   let intent: Intent | undefined;
   if (pattern === "unknown" && !hint) return unknown;
   if (together) intent = "shared";
@@ -608,23 +631,6 @@ export function interpret(
       return { error: "Which accounts? Try “Card to Cash 500 transfer”." };
   } else if (ac.length > 1)
     return { error: "Which single account did you use?" };
-  const title = input
-    .replace(dated?.[0] ?? "", " ")
-    .replace(new RegExp(money.raw.replaceAll(".", "\\."), "i"), " ")
-    .replace(
-      /\b(?:rs\.?|pkr|rupees|spent|paid|had|ate|bought|yesterday|today|kal|aaj|for|at|on|via|by|from|se|pe|mein|my|i)\b/gi,
-      " ",
-    )
-    .replace(/\s+/g, " ")
-    .trim();
-  const cleanTitle = ac.reduce(
-    (t, a) =>
-      t
-        .replace(new RegExp("\\b" + a.key + "\\b", "i"), " ")
-        .replace(/\s+/g, " ")
-        .trim(),
-    title,
-  );
   const explicit = entities(s, categories)[0]?.name;
   const learned = !!personal && intent === "expense";
   if (

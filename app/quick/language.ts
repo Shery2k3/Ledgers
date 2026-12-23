@@ -150,5 +150,6 @@ export function historyFor(b: Book) {
         category: common("category"),
         account: common("account"),
       };
-    });
+    })
+    .filter((row) => row.category || row.account);
 }
