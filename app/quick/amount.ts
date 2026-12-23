@@ -71,6 +71,9 @@ wordValues.set("sau", 100);
 const words = [...wordValues.keys()]
   .filter((s) => wordValues.get(s)! >= 100)
   .sort((a, b) => b.length - a.length);
+const shortNumbers = [...wordValues.keys()].filter(
+  (word) => wordValues.get(word)! < 100,
+);
 const suffix = new RegExp("^\\s*(" + [...units.keys()].join("|") + ")\\b", "i");
 export function extractAmount(input: string) {
   const text = input
@@ -82,7 +85,7 @@ export function extractAmount(input: string) {
     error: "Enter one exact PKR amount, for example 1,250.50.",
   };
   if (
-    /(?:^|\s)[-+.]\d|\d[+*/%]|\b(?:about|roughly|maybe|around|approximately|taqreeban|lagbhag|andaazan|paisa|paisay|pennies)\b/.test(
+    /[-+\u2212]\s*\d|(?:^|[^\d])\.\d|\d[+*/%]|[\u00bc-\u00be\u2150-\u215e]|\b(?:about|roughly|maybe|around|approximately|taqreeban|lagbhag|andaazan|paisa|paisay|pennies)\b/.test(
       text,
     )
   )
@@ -134,6 +137,13 @@ export function extractAmount(input: string) {
       /\b(?:sawa|sawaa|paune|paunay|saarhay|saadhe|plus|minus)\b/.test(
         normalized,
       )
+    )
+      return invalid;
+    const wordStart = (" " + normalized + " ").indexOf(" " + word + " ");
+    const tail = normalized.slice(wordStart + word.length).trim();
+    const remainder = tail.replace(/^(?:and|aur) /, "");
+    if (
+      shortNumbers.some((w) => remainder === w || remainder.startsWith(w + " "))
     )
       return invalid;
     const remaining = normalized.replace(word, "");

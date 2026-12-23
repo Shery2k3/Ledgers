@@ -240,3 +240,20 @@ test("mixed-language joint meals include Me and every confirmed guest", () => {
     assert.ok(draft(text, book).error, text);
 });
 
+
+test("ambiguous, signed and compound amounts stay out of the draft", () => {
+  for (const text of [
+    "pizza (−850)",
+    "chai (.95)",
+    "chai 650 and ⅕",
+    "chai 200–300",
+    "chai fifteen hundred and twenty",
+    "chai do hazaar aur teen sau",
+    "paid 900 for dinner but it was declined",
+    "groceries PKR 300 and EUR 2",
+  ])
+    assert.ok(draft(text).error, text);
+  assert.equal(draft("KFC 2 burgers for PKR 1,245.05").amount, "1245.05");
+  assert.equal(draft("Bought fruit for seven hundred").amount, "700");
+});
+
