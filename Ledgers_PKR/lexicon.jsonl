@@ -1,0 +1,401 @@
+{"id":"L0001","lang":"ur-Latn","class":"category","canonical":"nashta","forms":["nashta","nashta karna","naashta","nashta pani"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0002","lang":"ur-Latn","class":"category","canonical":"lunch","forms":["dopahar ka khana","dopehar ka khana","dopahar ka khaana"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0003","lang":"ur-Latn","class":"category","canonical":"dinner","forms":["raat ka khana","raat ka khaana","rat ka khana"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0004","lang":"ur-Latn","class":"category","canonical":"meal","forms":["khana","khaana","khane ke","khanay ka"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0005","lang":"ur-Latn","class":"category","canonical":"groceries","forms":["rashan","raashan","rashan pani","raashan paani"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0006","lang":"ur-Latn","class":"category","canonical":"vegetables","forms":["sabzi","sabziyan","sabziyaan","sabji"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0007","lang":"ur-Latn","class":"category","canonical":"fruit","forms":["phal","phalon","taaza phal"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0008","lang":"ur-Latn","class":"category","canonical":"milk","forms":["doodh","dudh","doodh wala","doodh ka"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0009","lang":"ur-Latn","class":"category","canonical":"bread","forms":["roti","rotiyan","rotiyaan","chapati","chapatiyan"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0010","lang":"ur-Latn","class":"category","canonical":"flatbread","forms":["paratha","paratha roll","parathay","parathe"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0011","lang":"ur-Latn","class":"category","canonical":"eggs","forms":["anda","anday","ande","anday wala"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0012","lang":"ur-Latn","class":"category","canonical":"rice","forms":["chawal","chaawal","chawal ki bori"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0013","lang":"ur-Latn","class":"category","canonical":"flour","forms":["atta","aata","aatay ka","aate ki"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0014","lang":"ur-Latn","class":"category","canonical":"lentils","forms":["daal","dal","daalein","daal chawal"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0015","lang":"ur-Latn","class":"category","canonical":"meat","forms":["gosht","gosht wala","goshat","qeemay ka"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0016","lang":"ur-Latn","class":"category","canonical":"chicken","forms":["murghi","murgi","murgh","murghay ka"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0017","lang":"ur-Latn","class":"category","canonical":"biryani","forms":["biryani","biryani ki deg","biryani ki plate","biriyani"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0018","lang":"ur-Latn","class":"category","canonical":"pulao","forms":["pulao","pulaav","pilao","pulao ki deg"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0019","lang":"ur-Latn","class":"category","canonical":"kebab","forms":["kabab","kebab","kabab roll","seekh kabab"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0020","lang":"ur-Latn","class":"category","canonical":"barbecue","forms":["tikka","tikkay","malai boti","boti tikka"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0021","lang":"ur-Latn","class":"category","canonical":"nihari","forms":["nihari","nehaari","nihari naan"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0022","lang":"ur-Latn","class":"category","canonical":"haleem","forms":["haleem","daleem","haleem ki plate"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0023","lang":"ur-Latn","class":"category","canonical":"snack","forms":["samosa","samosay","samose","samosa chaat"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0024","lang":"ur-Latn","class":"category","canonical":"fritters","forms":["pakoray","pakore","pakoray wala"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0025","lang":"ur-Latn","class":"category","canonical":"chaat","forms":["chaat","chana chaat","dahi baray","dahi bhallay"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0026","lang":"ur-Latn","class":"category","canonical":"sweets","forms":["mithai","mithaai","mithai ka dabba","meetha"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0027","lang":"ur-Latn","class":"category","canonical":"juice","forms":["gannay ka ras","ganne ka juice","gannay ka juice"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0028","lang":"ur-Latn","class":"category","canonical":"naan","forms":["naan","naan roti","kulcha","naan chanay"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0029","lang":"ur-Latn","class":"category","canonical":"yogurt","forms":["dahi","dahee","dahi ka dabba"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0030","lang":"ur-Latn","class":"category","canonical":"sugar","forms":["cheeni","chini","cheeni ki theli"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0031","lang":"ur-Latn","class":"category","canonical":"oil","forms":["khane ka tel","ghee","desi ghee"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0032","lang":"ur-Latn","class":"category","canonical":"fish","forms":["machli","machhli","machhi"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0033","lang":"ur-Latn","class":"category","canonical":"water","forms":["paani ki bottle","pani ki botal","paani ki botal"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0034","lang":"en","class":"category","canonical":"breakfast","forms":["breakfast","brekkie","bfast","brunch"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0035","lang":"en","class":"category","canonical":"lunch","forms":["lunch","office lunch","lunch break meal"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0036","lang":"en","class":"category","canonical":"dinner","forms":["dinner","dinner out","supper"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0037","lang":"en","class":"category","canonical":"groceries","forms":["groceries","grocery run","grocery shopping","weekly shop"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0038","lang":"en","class":"category","canonical":"snack","forms":["snack","snacks","snack run","chips"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0039","lang":"en","class":"category","canonical":"pizza","forms":["pizza","pizzas","pizza slice","pizza deal"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0040","lang":"en","class":"category","canonical":"burger","forms":["burger","burgers","burger meal","burger deal"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0041","lang":"en","class":"category","canonical":"sandwich","forms":["sandwich","sandwiches","club sandwich","chicken sandwich"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0042","lang":"en","class":"category","canonical":"dessert","forms":["dessert","desserts","ice cream","icecream"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0043","lang":"en","class":"category","canonical":"takeaway","forms":["takeaway","take away","takeout","take out"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0044","lang":"en","class":"category","canonical":"coffee","forms":["coffee","iced coffee","latte","cappuccino"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0045","lang":"en","class":"category","canonical":"bakery","forms":["bread","loaf","buns","bakery items"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0046","lang":"en","class":"category","canonical":"drinks","forms":["cold drink","soft drink","soda","juice"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0047","lang":"en","class":"category","canonical":"produce","forms":["vegetables","veggies","fruit and veg","fresh produce"],"hint":"Food","context":"Meal or grocery purchase","risk":"low"}
+{"id":"L0048","lang":"ur-Latn","class":"category","canonical":"chai","forms":["chai","chaye","chaay","chaai","chaa","chae"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0049","lang":"ur-Latn","class":"category","canonical":"milky","forms":["doodh patti","doodhpatti","dudh patti","doodh pati"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0050","lang":"ur-Latn","class":"category","canonical":"strong","forms":["karak chai","kadak chai","karak chaye","karrak chai"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0051","lang":"ur-Latn","class":"category","canonical":"pink","forms":["kashmiri chai","kashmiri chaye","gulabi chai","noon chai"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0052","lang":"ur-Latn","class":"category","canonical":"green","forms":["sabz chai","sabz chaye","qahwa","kehwa","kahwa"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0053","lang":"ur-Latn","class":"category","canonical":"spiced","forms":["elaichi chai","ilaichi wali chai","masala chai"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0054","lang":"ur-Latn","class":"category","canonical":"cup","forms":["ek chai","do chai","chai ki pyali","chai ka cup"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0055","lang":"en","class":"category","canonical":"tea","forms":["tea","tea break","tea round","cup of tea"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0056","lang":"en","class":"category","canonical":"milk_tea","forms":["milk tea","milky tea","strong tea"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0057","lang":"en","class":"category","canonical":"green_tea","forms":["green tea","herbal tea","mint tea"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0058","lang":"en","class":"category","canonical":"black_tea","forms":["black tea","plain tea","lemon tea"],"hint":"Tea","context":"Prepared tea purchase","risk":"low"}
+{"id":"L0059","lang":"en","class":"category","canonical":"petrol","forms":["petrol","petrol fill","petrol refill","petrol top up"],"hint":"Fuel","context":"Vehicle or generator refuelling","risk":"low"}
+{"id":"L0060","lang":"en","class":"category","canonical":"diesel","forms":["diesel","high speed diesel","hsd","diesel refill"],"hint":"Fuel","context":"Vehicle or generator refuelling","risk":"low"}
+{"id":"L0061","lang":"en","class":"category","canonical":"fuel","forms":["fuel","refuel","refuelling","fuel topup"],"hint":"Fuel","context":"Vehicle or generator refuelling","risk":"low"}
+{"id":"L0062","lang":"en","class":"category","canonical":"gas","forms":["cng","cng refill","cng fill"],"hint":"Fuel","context":"Vehicle or generator refuelling","risk":"low"}
+{"id":"L0063","lang":"en","class":"category","canonical":"tank","forms":["full tank","tank full","tank refill"],"hint":"Fuel","context":"Vehicle or generator refuelling","risk":"low"}
+{"id":"L0064","lang":"ur-Latn","class":"category","canonical":"fill","forms":["petrol bharwaya","petrol dalwaya","petrol dalvaya","petrol dala"],"hint":"Fuel","context":"Vehicle refuelling only","risk":"context"}
+{"id":"L0065","lang":"ur-Latn","class":"category","canonical":"oil","forms":["tel","tail","gaari ka tel","gari ka tail"],"hint":"Fuel","context":"Vehicle refuelling only","risk":"context"}
+{"id":"L0066","lang":"ur-Latn","class":"category","canonical":"tank","forms":["tanki bharwai","taanki bharwayi","tanki full karai"],"hint":"Fuel","context":"Vehicle refuelling only","risk":"context"}
+{"id":"L0067","lang":"ur-Latn","class":"category","canonical":"fare","forms":["kiraya","kiraaya","kiraye ke","karaya"],"hint":"Transportation","context":"Travel rather than housing","risk":"context"}
+{"id":"L0068","lang":"ur-Latn","class":"category","canonical":"rickshaw","forms":["riksha","rickshaw","rikshay ka","rickshay ke"],"hint":"Transportation","context":"Travel rather than housing","risk":"context"}
+{"id":"L0069","lang":"ur-Latn","class":"category","canonical":"bus","forms":["bus ka kiraya","bus ka ticket","bus ka karaya"],"hint":"Transportation","context":"Travel rather than housing","risk":"context"}
+{"id":"L0070","lang":"ur-Latn","class":"category","canonical":"train","forms":["rail ka ticket","rail ka kiraya","gaari ka ticket"],"hint":"Transportation","context":"Travel rather than housing","risk":"context"}
+{"id":"L0071","lang":"ur-Latn","class":"category","canonical":"coach","forms":["gaari ka kiraya","van ka kiraya","coach ka kiraya"],"hint":"Transportation","context":"Travel rather than housing","risk":"context"}
+{"id":"L0072","lang":"ur-Latn","class":"category","canonical":"toll","forms":["chungi","chungi ke","rahdari"],"hint":"Transportation","context":"Travel rather than housing","risk":"context"}
+{"id":"L0073","lang":"en","class":"category","canonical":"cab","forms":["taxi","cab","taxi fare","cab fare"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0074","lang":"en","class":"category","canonical":"ride","forms":["ride","ride home","ride fare","ride charges"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0075","lang":"en","class":"category","canonical":"bus","forms":["bus fare","bus ticket","bus pass","bus ride"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0076","lang":"en","class":"category","canonical":"train","forms":["train ticket","rail fare","train fare","railway ticket"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0077","lang":"en","class":"category","canonical":"flight","forms":["flight ticket","plane ticket","airfare","air ticket"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0078","lang":"en","class":"category","canonical":"toll","forms":["toll","tolls","toll tax","toll fee"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0079","lang":"en","class":"category","canonical":"parking","forms":["parking","parking fee","car parking","parking charges"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0080","lang":"en","class":"category","canonical":"commute","forms":["commute","commuting","transport","transportation"],"hint":"Transportation","context":"Travel or fare paid","risk":"low"}
+{"id":"L0081","lang":"ur-Latn","class":"category","canonical":"rent","forms":["kiraya","ghar ka kiraya","makaan ka kiraya","kamray ka kiraya"],"hint":"Bills","context":"Household or recurring service charge","risk":"context"}
+{"id":"L0082","lang":"ur-Latn","class":"category","canonical":"power","forms":["bijli","bijli ka bill","bijli ke paise","bijli ka bil"],"hint":"Bills","context":"Household or recurring service charge","risk":"context"}
+{"id":"L0083","lang":"ur-Latn","class":"category","canonical":"water","forms":["paani ka bill","pani ka bill","paani ke paise"],"hint":"Bills","context":"Household or recurring service charge","risk":"context"}
+{"id":"L0084","lang":"ur-Latn","class":"category","canonical":"gas","forms":["gas ka bill","gas ka bil","gas ke paise"],"hint":"Bills","context":"Household or recurring service charge","risk":"context"}
+{"id":"L0085","lang":"ur-Latn","class":"category","canonical":"recharge","forms":["load karaya","load karwaya","balance dalwaya","load dalwaya"],"hint":"Bills","context":"Household or recurring service charge","risk":"context"}
+{"id":"L0086","lang":"en","class":"category","canonical":"rent","forms":["rent","house rent","room rent","flat rent"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0087","lang":"en","class":"category","canonical":"electricity","forms":["electricity bill","power bill","electric bill","electricity"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0088","lang":"en","class":"category","canonical":"water","forms":["water bill","water charges","water supply bill"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0089","lang":"en","class":"category","canonical":"gas","forms":["gas bill","gas charges","natural gas bill"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0090","lang":"en","class":"category","canonical":"utilities","forms":["utilities","utility bill","utility bills","monthly utilities"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0091","lang":"en","class":"category","canonical":"internet","forms":["internet bill","wifi bill","broadband bill","net bill"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0092","lang":"en","class":"category","canonical":"mobile","forms":["mobile bill","phone bill","postpaid bill","cell bill"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0093","lang":"en","class":"category","canonical":"bundle","forms":["data bundle","mobile package","data package","weekly bundle"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0094","lang":"en","class":"category","canonical":"recharge","forms":["recharge","mobile load","mobile top up","easyload"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0095","lang":"en","class":"category","canonical":"maintenance","forms":["maintenance fee","society charges","building maintenance"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0096","lang":"en","class":"category","canonical":"subscription","forms":["subscription","monthly subscription","subscription fee","renewal fee"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0097","lang":"en","class":"category","canonical":"cable","forms":["cable bill","tv bill","cable charges"],"hint":"Bills","context":"Service or rent payment","risk":"context"}
+{"id":"L0098","lang":"en","class":"category","canonical":"medicine","forms":["meds","medicine","medicines","medication"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0099","lang":"en","class":"category","canonical":"pharmacy","forms":["pharmacy","chemist","drugstore","medical store"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0100","lang":"en","class":"category","canonical":"doctor","forms":["doctor visit","doctor fee","consultation fee","clinic fee"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0101","lang":"en","class":"category","canonical":"dentist","forms":["dentist","dental work","dental visit","dental fees"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0102","lang":"en","class":"category","canonical":"lab","forms":["lab test","blood test","lab charges","blood work"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0103","lang":"en","class":"category","canonical":"hospital","forms":["hospital bill","hospital charges","hospital fees"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0104","lang":"en","class":"category","canonical":"vision","forms":["eye checkup","eye test","eye exam","eye drops"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0105","lang":"en","class":"category","canonical":"therapy","forms":["physio","physiotherapy","therapy session"],"hint":"Health","context":"Personal healthcare","risk":"low"}
+{"id":"L0106","lang":"ur-Latn","class":"category","canonical":"medicine","forms":["dawa","dawai","dawaai","dawain","dawaiyan"],"hint":"Health","context":"Care or medicine purchase","risk":"low"}
+{"id":"L0107","lang":"ur-Latn","class":"category","canonical":"treatment","forms":["ilaaj","ilaj","ilaaj ke paise"],"hint":"Health","context":"Care or medicine purchase","risk":"low"}
+{"id":"L0108","lang":"ur-Latn","class":"category","canonical":"doctor","forms":["doctor ki fees","doctor ko dikhaya","hakeem ki fees"],"hint":"Health","context":"Care or medicine purchase","risk":"low"}
+{"id":"L0109","lang":"ur-Latn","class":"category","canonical":"hospital","forms":["aspataal","asptaal","haspataal","dawakhana"],"hint":"Health","context":"Care or medicine purchase","risk":"low"}
+{"id":"L0110","lang":"ur-Latn","class":"category","canonical":"tablets","forms":["goliyan","goliyaan","dawa ki goli"],"hint":"Health","context":"Care or medicine purchase","risk":"low"}
+{"id":"L0111","lang":"ur-Latn","class":"category","canonical":"clothes","forms":["kapray","kapre","kapde","kapron ke"],"hint":"Shopping","context":"Personal item purchase","risk":"low"}
+{"id":"L0112","lang":"ur-Latn","class":"category","canonical":"shoes","forms":["jootay","joote","jutay","jooton ke"],"hint":"Shopping","context":"Personal item purchase","risk":"low"}
+{"id":"L0113","lang":"ur-Latn","class":"category","canonical":"stitching","forms":["silai","silaai","darzi ki silai","silayi"],"hint":"Shopping","context":"Personal item purchase","risk":"low"}
+{"id":"L0114","lang":"ur-Latn","class":"category","canonical":"bedding","forms":["chaadar","chadar","chaadrein","chadrein"],"hint":"Shopping","context":"Personal item purchase","risk":"low"}
+{"id":"L0115","lang":"ur-Latn","class":"category","canonical":"jewelry","forms":["zewar","zaywar","chooriyan","churiyan"],"hint":"Shopping","context":"Personal item purchase","risk":"low"}
+{"id":"L0116","lang":"en","class":"category","canonical":"shopping","forms":["shopping","clothes shopping","retail shopping"],"hint":"Shopping","context":"Personal goods purchase","risk":"low"}
+{"id":"L0117","lang":"en","class":"category","canonical":"clothing","forms":["clothes","clothing","outfit","dress"],"hint":"Shopping","context":"Personal goods purchase","risk":"low"}
+{"id":"L0118","lang":"en","class":"category","canonical":"footwear","forms":["shoes","sneakers","footwear","sandals"],"hint":"Shopping","context":"Personal goods purchase","risk":"low"}
+{"id":"L0119","lang":"en","class":"category","canonical":"electronics","forms":["headphones","earphones","charger","power bank"],"hint":"Shopping","context":"Personal goods purchase","risk":"low"}
+{"id":"L0120","lang":"en","class":"category","canonical":"books","forms":["books","textbooks","book purchase","stationery"],"hint":"Shopping","context":"Personal goods purchase","risk":"low"}
+{"id":"L0121","lang":"en","class":"category","canonical":"cosmetics","forms":["makeup","make up","cosmetics","skincare"],"hint":"Shopping","context":"Personal goods purchase","risk":"low"}
+{"id":"L0122","lang":"ur-Latn","class":"category","canonical":"wedding","forms":["salaami","salami","shaadi ki salaami","shadi ka tohfa"],"hint":"Social","context":"Gift or celebration expense","risk":"context"}
+{"id":"L0123","lang":"ur-Latn","class":"category","canonical":"gift","forms":["tohfa","tohfa diya","tuhfa","tohfe"],"hint":"Social","context":"Gift or celebration expense","risk":"context"}
+{"id":"L0124","lang":"ur-Latn","class":"category","canonical":"eid","forms":["eidi","eidee","eidi di"],"hint":"Social","context":"Gift or celebration expense","risk":"context"}
+{"id":"L0125","lang":"en","class":"category","canonical":"gift","forms":["gift","birthday gift","wedding gift","present"],"hint":"Social","context":"Personal gift or celebration","risk":"context"}
+{"id":"L0126","lang":"en","class":"category","canonical":"party","forms":["party expenses","birthday party","farewell party"],"hint":"Social","context":"Personal gift or celebration","risk":"context"}
+{"id":"L0127","lang":"en","class":"category","canonical":"salary","forms":["salary","monthly salary","salary credit","base salary"],"hint":"Salary","context":"Employment pay received","risk":"low"}
+{"id":"L0128","lang":"en","class":"category","canonical":"wages","forms":["wages","paycheck","pay cheque","paycheque"],"hint":"Salary","context":"Employment pay received","risk":"low"}
+{"id":"L0129","lang":"en","class":"category","canonical":"net_pay","forms":["net pay","take home pay","monthly pay"],"hint":"Salary","context":"Employment pay received","risk":"low"}
+{"id":"L0130","lang":"ur-Latn","class":"category","canonical":"pay","forms":["tankhwa","tankhwah","tankha","tankhah","tankhuwa"],"hint":"Salary","context":"Employment pay received","risk":"low"}
+{"id":"L0131","lang":"ur-Latn","class":"category","canonical":"wage","forms":["ujrat","mazdoori","mazduri","maheene ki tankhwa"],"hint":"Salary","context":"Employment pay received","risk":"low"}
+{"id":"L0132","lang":"en","class":"category","canonical":"payments","forms":["payments category","under payments","file under payments"],"hint":"Payments","context":"Explicit category selection","risk":"context"}
+{"id":"L0133","lang":"en","class":"category","canonical":"other","forms":["miscellaneous","misc expenses","under other","other category"],"hint":"Other","context":"Explicit miscellaneous classification only","risk":"context"}
+{"id":"L0134","lang":"en","class":"merchant","canonical":"kfc","forms":["kfc","k f c","kentucky fried chicken"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0135","lang":"en","class":"merchant","canonical":"mcdonalds","forms":["mcdonalds","mcdonald's","mcd","mcds"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0136","lang":"en","class":"merchant","canonical":"savour","forms":["savour foods","savor foods","savour"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0137","lang":"en","class":"merchant","canonical":"bundu","forms":["bundu khan","bundoo khan","bundukhan"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0138","lang":"en","class":"merchant","canonical":"cheezious","forms":["cheezious","cheezious pizza","cheezious burger"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0139","lang":"en","class":"merchant","canonical":"dominos","forms":["domino's","dominos","domino's pizza"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0140","lang":"en","class":"merchant","canonical":"pizza_hut","forms":["pizza hut","pizzahut","pizza hut delivery"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0141","lang":"en","class":"merchant","canonical":"hardees","forms":["hardees","hardee's","hardees burger"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0142","lang":"en","class":"merchant","canonical":"optp","forms":["optp","o p t p","one potato two potato"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0143","lang":"en","class":"merchant","canonical":"kababjees","forms":["kababjees","kabab jees","kababjees fried chicken"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0144","lang":"en","class":"merchant","canonical":"student","forms":["student biryani","student biriyani","student biryani centre"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0145","lang":"en","class":"merchant","canonical":"bbq","forms":["barbeque tonight","bbq tonight","bar b q tonight","barbq tonight"],"hint":"Food","context":"Named seller with evidence of food","risk":"context"}
+{"id":"L0146","lang":"en","class":"merchant","canonical":"foodpanda","forms":["foodpanda","food panda","foodpanda shops"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0147","lang":"en","class":"merchant","canonical":"daraz","forms":["daraz","daraz pk","daraz online"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0148","lang":"en","class":"merchant","canonical":"imtiaz","forms":["imtiaz","imtiaz store","imtiaz super market","imtiaz supermarket"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0149","lang":"en","class":"merchant","canonical":"chase","forms":["chase up","chaseup","chase up store"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0150","lang":"en","class":"merchant","canonical":"metro","forms":["metro cash and carry","metro store","metro supermarket"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0151","lang":"en","class":"merchant","canonical":"carrefour","forms":["carrefour","carrefour market","carrefour hypermarket"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0152","lang":"en","class":"merchant","canonical":"naheed","forms":["naheed","naheed supermarket","naheed store"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0153","lang":"en","class":"merchant","canonical":"alfatah","forms":["al fatah","alfatah","al fatah store"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0154","lang":"en","class":"merchant","canonical":"tcs","forms":["tcs","t c s","tcs express"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0155","lang":"en","class":"merchant","canonical":"leopards","forms":["leopards","leopards courier","leopard courier"],"hint":null,"context":"Merchant alone does not establish category","risk":"context"}
+{"id":"L0156","lang":"en","class":"merchant","canonical":"pso","forms":["pso","p s o","pakistan state oil","pso pump"],"hint":"Fuel","context":"Confirm fuel was purchased","risk":"context"}
+{"id":"L0157","lang":"en","class":"merchant","canonical":"shell","forms":["shell","shell pump","shell station"],"hint":"Fuel","context":"Confirm fuel was purchased","risk":"context"}
+{"id":"L0158","lang":"en","class":"merchant","canonical":"attock","forms":["attock petroleum","attock pump","attock petrol"],"hint":"Fuel","context":"Confirm fuel was purchased","risk":"context"}
+{"id":"L0159","lang":"en","class":"merchant","canonical":"total","forms":["total parco","total pump","total petrol station"],"hint":"Fuel","context":"Confirm fuel was purchased","risk":"context"}
+{"id":"L0160","lang":"en","class":"merchant","canonical":"bykea","forms":["bykea","bykea ride","bykea bike"],"hint":"Transportation","context":"Confirm a passenger ride","risk":"context"}
+{"id":"L0161","lang":"en","class":"merchant","canonical":"indrive","forms":["indrive","in drive","indriver","in driver"],"hint":"Transportation","context":"Confirm a passenger ride","risk":"context"}
+{"id":"L0162","lang":"en","class":"merchant","canonical":"yango","forms":["yango","yango ride","yango cab"],"hint":"Transportation","context":"Confirm a passenger ride","risk":"context"}
+{"id":"L0163","lang":"en","class":"merchant","canonical":"daewoo","forms":["daewoo","daewoo express","daewoo bus"],"hint":"Transportation","context":"Confirm a passenger ride","risk":"context"}
+{"id":"L0164","lang":"en","class":"merchant","canonical":"faisal","forms":["faisal movers","faisal movers bus","faisal movers express"],"hint":"Transportation","context":"Confirm a passenger ride","risk":"context"}
+{"id":"L0165","lang":"en","class":"merchant","canonical":"ke","forms":["k electric","k-electric","ke bill","kelectric"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0166","lang":"en","class":"merchant","canonical":"lesco","forms":["lesco","lesco bill","lahore electric supply company"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0167","lang":"en","class":"merchant","canonical":"iesco","forms":["iesco","iesco bill","islamabad electric supply company"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0168","lang":"en","class":"merchant","canonical":"ssgc","forms":["ssgc","sui southern","sui southern gas"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0169","lang":"en","class":"merchant","canonical":"sngpl","forms":["sngpl","sui northern","sui northern gas"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0170","lang":"en","class":"merchant","canonical":"ptcl","forms":["ptcl","p t c l","ptcl flash fiber"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0171","lang":"en","class":"merchant","canonical":"storm","forms":["stormfiber","storm fiber","storm fibre"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0172","lang":"en","class":"merchant","canonical":"naya","forms":["nayatel","naya tel","nayatel internet"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0173","lang":"en","class":"merchant","canonical":"jazz","forms":["jazz","jazz load","jazz bundle"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0174","lang":"en","class":"merchant","canonical":"zong","forms":["zong","zong load","zong package"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0175","lang":"en","class":"merchant","canonical":"ufone","forms":["ufone","u fone","ufone load"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0176","lang":"en","class":"merchant","canonical":"telenor","forms":["telenor","telenor load","telenor package"],"hint":"Bills","context":"Named utility or telecom payment","risk":"context"}
+{"id":"L0177","lang":"en","class":"merchant","canonical":"dvago","forms":["dvago","dvago pharmacy","dvago medical"],"hint":"Health","context":"Medicine or pharmacy context","risk":"context"}
+{"id":"L0178","lang":"en","class":"merchant","canonical":"dawaai","forms":["dawaai pk","dawaai pharmacy","dawaai online"],"hint":"Health","context":"Medicine or pharmacy context","risk":"context"}
+{"id":"L0179","lang":"en","class":"merchant","canonical":"fazal","forms":["fazal din","fazal din pharmacy","fazal din's"],"hint":"Health","context":"Medicine or pharmacy context","risk":"context"}
+{"id":"L0180","lang":"en","class":"account","canonical":"cash","forms":["cash","in cash","cash payment","cash in hand"],"hint":"Cash","context":"Explicit physical money","risk":"protected"}
+{"id":"L0181","lang":"ur-Latn","class":"account","canonical":"cash","forms":["naqad","naqd","nagad","naqdi","nakad"],"hint":"Cash","context":"Explicit physical money","risk":"protected"}
+{"id":"L0182","lang":"en","class":"account","canonical":"card","forms":["card","by card","on card","my card","via card"],"hint":"Card","context":"Explicit card source without a more specific account","risk":"protected"}
+{"id":"L0183","lang":"mixed","class":"account","canonical":"card","forms":["card se","card pe","card say","card par"],"hint":"Card","context":"Explicit card source","risk":"protected"}
+{"id":"L0184","lang":"en","class":"account","canonical":"hbl","forms":["hbl","h b l","habib bank","habib bank limited"],"hint":"HBL","context":"Named account rather than branch location","risk":"protected"}
+{"id":"L0185","lang":"en","class":"account","canonical":"meezan","forms":["meezan","meezan bank","meezan account","meezan bank account"],"hint":"Meezan","context":"Named account","risk":"protected"}
+{"id":"L0186","lang":"en","class":"account","canonical":"sadapay","forms":["sadapay","sada pay","sadapay wallet","sadapay account"],"hint":"SadaPay","context":"Named wallet","risk":"protected"}
+{"id":"L0187","lang":"en","class":"account","canonical":"jazzcash","forms":["jazzcash","jazz cash","jazzcash wallet","jazz cash account"],"hint":"JazzCash","context":"Named wallet rather than mobile load","risk":"protected"}
+{"id":"L0188","lang":"en","class":"account","canonical":"easypaisa","forms":["easypaisa","easy paisa","easypaisa wallet","easy paisa account"],"hint":"Easypaisa","context":"Named wallet","risk":"protected"}
+{"id":"L0189","lang":"en","class":"currency","canonical":"rupee","forms":["rs","rs.","rupee","rupees","pkr","pakistani rupees"],"hint":null,"context":"Local currency around an amount","risk":"protected"}
+{"id":"L0190","lang":"en","class":"currency","canonical":"paisa","forms":["paisa","one paisa","fifty paisa"],"hint":null,"context":"Local currency around an amount","risk":"protected"}
+{"id":"L0191","lang":"ur-Latn","class":"currency","canonical":"rupee","forms":["rupay","rupaye","rupai","rupaiye","rupe","rupiya","rupya"],"hint":null,"context":"Distinguish rupees from fractional units","risk":"protected"}
+{"id":"L0192","lang":"ur-Latn","class":"currency","canonical":"paisa","forms":["paisa","paise","paisay","paysay"],"hint":null,"context":"Distinguish rupees from fractional units","risk":"protected"}
+{"id":"L0193","lang":"en","class":"currency","canonical":"dollar","forms":["usd","us dollar","us dollars","dollars"],"hint":null,"context":"Foreign amounts require review","risk":"protected"}
+{"id":"L0194","lang":"en","class":"currency","canonical":"pound","forms":["gbp","british pounds","pounds","pound sterling"],"hint":null,"context":"Foreign amounts require review","risk":"protected"}
+{"id":"L0195","lang":"en","class":"currency","canonical":"dirham","forms":["aed","dirham","dirhams","uae dirham"],"hint":null,"context":"Foreign amounts require review","risk":"protected"}
+{"id":"L0196","lang":"en","class":"currency","canonical":"riyal","forms":["sar","riyals","riyal","saudi riyal"],"hint":null,"context":"Foreign amounts require review","risk":"protected"}
+{"id":"L0197","lang":"en","class":"currency","canonical":"euro","forms":["eur","euros","euro"],"hint":null,"context":"Foreign amounts require review","risk":"protected"}
+{"id":"L0198","lang":"en","class":"multiplier","canonical":"thousand","forms":["k","thousand","grand","thousand rupees"],"hint":null,"context":"Immediately follows a numeric value","risk":"protected"}
+{"id":"L0199","lang":"en","class":"multiplier","canonical":"hundred","forms":["hundred","hundreds","hundred rupees"],"hint":null,"context":"Immediately follows a numeric value","risk":"protected"}
+{"id":"L0200","lang":"en","class":"multiplier","canonical":"million","forms":["million","millions","mn"],"hint":null,"context":"Immediately follows a numeric value","risk":"protected"}
+{"id":"L0201","lang":"ur-Latn","class":"multiplier","canonical":"thousand","forms":["hazar","hazaar","hazar rupay","hazaar rupay"],"hint":null,"context":"Scale an adjacent number","risk":"protected"}
+{"id":"L0202","lang":"ur-Latn","class":"multiplier","canonical":"hundred","forms":["sau","sau rupay","sau rupaye","so rupay"],"hint":null,"context":"Scale an adjacent number","risk":"protected"}
+{"id":"L0203","lang":"ur-Latn","class":"multiplier","canonical":"lakh","forms":["lakh","lac","laakh","lakh rupay","lacs"],"hint":null,"context":"Scale an adjacent number","risk":"protected"}
+{"id":"L0204","lang":"ur-Latn","class":"multiplier","canonical":"crore","forms":["crore","karor","karoar","crores"],"hint":null,"context":"Scale an adjacent number","risk":"protected"}
+{"id":"L0205","lang":"ur-Latn","class":"number","canonical":"one","forms":["ek","aik","ik","aik hi"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0206","lang":"ur-Latn","class":"number","canonical":"two","forms":["do","do adad","do rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0207","lang":"ur-Latn","class":"number","canonical":"three","forms":["teen","tiin","teenon"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0208","lang":"ur-Latn","class":"number","canonical":"four","forms":["chaar","char","chaaron"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0209","lang":"ur-Latn","class":"number","canonical":"five","forms":["paanch","panch","paanch adad"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0210","lang":"ur-Latn","class":"number","canonical":"six","forms":["chay","chhe","cheh","chhay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0211","lang":"ur-Latn","class":"number","canonical":"seven","forms":["saat","saaton","saat adad"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0212","lang":"ur-Latn","class":"number","canonical":"eight","forms":["aath","aath adad","aath rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0213","lang":"ur-Latn","class":"number","canonical":"nine","forms":["nau","nau adad","nou"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0214","lang":"ur-Latn","class":"number","canonical":"ten","forms":["das","dus","dass"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0215","lang":"ur-Latn","class":"number","canonical":"eleven","forms":["gyarah","gyaara","gyara"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0216","lang":"ur-Latn","class":"number","canonical":"twelve","forms":["barah","baraah","baara"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0217","lang":"ur-Latn","class":"number","canonical":"fifteen","forms":["pandrah","pandra","pandara"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0218","lang":"ur-Latn","class":"number","canonical":"twenty","forms":["bees","bees rupay","bees rupe"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0219","lang":"ur-Latn","class":"number","canonical":"twenty_five","forms":["pachees","pachis","pachchees"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0220","lang":"ur-Latn","class":"number","canonical":"thirty","forms":["tees","tees rupay","tees rupe"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0221","lang":"ur-Latn","class":"number","canonical":"thirty_five","forms":["paintees","paintis","paintees rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0222","lang":"ur-Latn","class":"number","canonical":"forty","forms":["chalees","chalis","chaalis"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0223","lang":"ur-Latn","class":"number","canonical":"forty_five","forms":["paintalees","paintalis","pentaalis"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0224","lang":"ur-Latn","class":"number","canonical":"fifty","forms":["pachaas","pachas","pachaas rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0225","lang":"ur-Latn","class":"number","canonical":"sixty","forms":["saath rupay","saath rupe","saath rupaye"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0226","lang":"ur-Latn","class":"number","canonical":"seventy","forms":["sattar","sattar rupay","sattar rupe"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0227","lang":"ur-Latn","class":"number","canonical":"eighty","forms":["assi","assi rupay","assi rupe"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0228","lang":"ur-Latn","class":"number","canonical":"ninety","forms":["nabbe","navve","nabbay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0229","lang":"ur-Latn","class":"number","canonical":"one_and_half","forms":["dedh","derh","deyrh","dherh"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0230","lang":"ur-Latn","class":"number","canonical":"two_and_half","forms":["dhai","dhaai","dhai rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0231","lang":"ur-Latn","class":"number","canonical":"half","forms":["aadha","adha","aadhi","adhi"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0232","lang":"ur-Latn","class":"number","canonical":"plus_quarter","forms":["sawa","sawaa","sava"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0233","lang":"ur-Latn","class":"number","canonical":"minus_quarter","forms":["paunay","paune","ponay","pauney"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0234","lang":"ur-Latn","class":"number","canonical":"plus_half","forms":["saarhay","saadhe","saarhe"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0235","lang":"ur-Latn","class":"number","canonical":"hundred","forms":["ek sau","aik sau","ik sau"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0236","lang":"ur-Latn","class":"number","canonical":"one_fifty","forms":["dedh sau","derh sau","deyrh sau"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0237","lang":"ur-Latn","class":"number","canonical":"two_hundred","forms":["do sau","do so","do sau rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0238","lang":"ur-Latn","class":"number","canonical":"two_fifty","forms":["dhai sau","dhaai sau","dhai so"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0239","lang":"ur-Latn","class":"number","canonical":"three_hundred","forms":["teen sau","teen so","tiin sau"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0240","lang":"ur-Latn","class":"number","canonical":"four_hundred","forms":["chaar sau","char sau","char so"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0241","lang":"ur-Latn","class":"number","canonical":"five_hundred","forms":["paanch sau","panch sau","paanch so","panch so"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0242","lang":"ur-Latn","class":"number","canonical":"six_hundred","forms":["chay sau","chhe sau","cheh sau"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0243","lang":"ur-Latn","class":"number","canonical":"seven_hundred","forms":["saat sau","saat so","saat sau rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0244","lang":"ur-Latn","class":"number","canonical":"eight_hundred","forms":["aath sau","aath so","aath sau rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0245","lang":"ur-Latn","class":"number","canonical":"nine_hundred","forms":["nau sau","nou sau","nau so"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0246","lang":"ur-Latn","class":"number","canonical":"thousand","forms":["aik hazar","ek hazaar","aik hazaar","ek hazar"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0247","lang":"ur-Latn","class":"number","canonical":"fifteen_hundred","forms":["dedh hazar","derh hazaar","pandrah sau","pandra sau"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0248","lang":"ur-Latn","class":"number","canonical":"two_thousand","forms":["do hazar","do hazaar","do hazaar rupay"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0249","lang":"ur-Latn","class":"number","canonical":"twenty_five_hundred","forms":["dhai hazar","dhai hazaar","pachees sau"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0250","lang":"ur-Latn","class":"number","canonical":"five_thousand","forms":["panch hazar","paanch hazaar","paanch hazar"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0251","lang":"ur-Latn","class":"number","canonical":"ten_thousand","forms":["das hazar","dus hazaar","das hazaar"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0252","lang":"ur-Latn","class":"number","canonical":"hundred_thousand","forms":["ek lakh","aik lakh","aik lac","ek laakh"],"hint":null,"context":"Number word in an amount or count","risk":"protected"}
+{"id":"L0253","lang":"en","class":"number","canonical":"one","forms":["one","a single","one only"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0254","lang":"en","class":"number","canonical":"two","forms":["two","a pair","a pair of"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0255","lang":"en","class":"number","canonical":"half","forms":["half","one half","a half"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0256","lang":"en","class":"number","canonical":"quarter","forms":["quarter","a quarter","one quarter"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0257","lang":"en","class":"number","canonical":"hundred","forms":["a hundred","one hundred","one hundred rupees"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0258","lang":"en","class":"number","canonical":"five_hundred","forms":["five hundred","five hundred rupees","five hundred only"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0259","lang":"en","class":"number","canonical":"thousand","forms":["one thousand","a thousand","a grand","one grand"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0260","lang":"en","class":"number","canonical":"two_thousand","forms":["two thousand","two grand","two thousand rupees"],"hint":null,"context":"Explicit quantities or amounts","risk":"protected"}
+{"id":"L0261","lang":"en","class":"date","canonical":"today","forms":["today","tdy","this morning","this evening","tonight"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0262","lang":"en","class":"date","canonical":"yesterday","forms":["yesterday","yday","yesterday evening","last night"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0263","lang":"en","class":"date","canonical":"tomorrow","forms":["tomorrow","tmrw","tmr","tomorrow morning"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0264","lang":"en","class":"date","canonical":"two_ago","forms":["day before yesterday","the day before yesterday","two days ago","2 days ago"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0265","lang":"en","class":"date","canonical":"two_ahead","forms":["day after tomorrow","the day after tomorrow","in two days"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0266","lang":"en","class":"date","canonical":"past_week","forms":["last week","past week","previous week"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0267","lang":"en","class":"date","canonical":"current_week","forms":["this week","earlier this week","during the week"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0268","lang":"en","class":"date","canonical":"past_month","forms":["last month","previous month"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0269","lang":"en","class":"date","canonical":"monday","forms":["monday","mon","on monday"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0270","lang":"en","class":"date","canonical":"tuesday","forms":["tuesday","tue","tues"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0271","lang":"en","class":"date","canonical":"wednesday","forms":["wednesday","wed","weds"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0272","lang":"en","class":"date","canonical":"thursday","forms":["thursday","thu","thurs"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0273","lang":"en","class":"date","canonical":"friday","forms":["friday","fri","on friday"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0274","lang":"en","class":"date","canonical":"saturday","forms":["saturday","sat","on saturday"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0275","lang":"en","class":"date","canonical":"sunday","forms":["sunday","sun","on sunday"],"hint":null,"context":"Resolve relative to the local calendar","risk":"context"}
+{"id":"L0276","lang":"ur-Latn","class":"date","canonical":"today","forms":["aaj","aj","aaj hi","aaj subah","aaj shaam"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0277","lang":"ur-Latn","class":"date","canonical":"night","forms":["raat ko","raat mein","raat der se"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0278","lang":"ur-Latn","class":"date","canonical":"past_week","forms":["pichlay haftay","pichle hafte","guzashta haftay"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0279","lang":"ur-Latn","class":"date","canonical":"next_week","forms":["aglay haftay","agle hafte","aglay hafte"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0280","lang":"ur-Latn","class":"date","canonical":"past_month","forms":["pichlay maheenay","pichle mahine","guzashta maah"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0281","lang":"ur-Latn","class":"date","canonical":"monday","forms":["peer","peer ko","pir ko"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0282","lang":"ur-Latn","class":"date","canonical":"tuesday","forms":["mangal","mangal ko","mangal ke din"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0283","lang":"ur-Latn","class":"date","canonical":"wednesday","forms":["budh","budh ko","budh wale din"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0284","lang":"ur-Latn","class":"date","canonical":"thursday","forms":["jumeraat","jumerat","jumeraat ko"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0285","lang":"ur-Latn","class":"date","canonical":"friday","forms":["jumma","jumay ko","jummay ko","juma"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0286","lang":"ur-Latn","class":"date","canonical":"saturday","forms":["hafta","haftay ko","hafte ko"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0287","lang":"ur-Latn","class":"date","canonical":"sunday","forms":["itwaar","itwar","itwaar ko"],"hint":null,"context":"Resolve relative to local calendar","risk":"context"}
+{"id":"L0288","lang":"ur-Latn","class":"date","canonical":"yesterday","forms":["kal","kal subah","kal shaam","kal raat","kal hi"],"hint":null,"context":"Past completed action only","risk":"context"}
+{"id":"L0289","lang":"ur-Latn","class":"date","canonical":"two_ago","forms":["parson","parso","parson raat","parso subah"],"hint":null,"context":"Past completed action only","risk":"context"}
+{"id":"L0290","lang":"ur-Latn","class":"date","canonical":"tomorrow","forms":["kal","kal subah","kal shaam","kal raat","kal hi"],"hint":null,"context":"Future or planned action only","risk":"context"}
+{"id":"L0291","lang":"ur-Latn","class":"date","canonical":"two_ahead","forms":["parson","parso","parson raat","parso subah"],"hint":null,"context":"Future or planned action only","risk":"context"}
+{"id":"L0292","lang":"ur-Latn","class":"direction","canonical":"recipient","forms":["ko","usko","isko","unko","mujhe"],"hint":null,"context":"Recipient marker without a purpose","risk":"protected"}
+{"id":"L0293","lang":"ur-Latn","class":"direction","canonical":"time","forms":["ko","raat ko","shaam ko","subah ko"],"hint":null,"context":"Date or time rather than a recipient","risk":"protected"}
+{"id":"L0294","lang":"ur-Latn","class":"direction","canonical":"source","forms":["se","say","mujh se","us se","un se"],"hint":null,"context":"Source person or account","risk":"protected"}
+{"id":"L0295","lang":"ur-Latn","class":"direction","canonical":"method","forms":["se","say","haath se","apne haath se"],"hint":null,"context":"Method rather than a lender","risk":"protected"}
+{"id":"L0296","lang":"ur-Latn","class":"direction","canonical":"agent","forms":["ne","usne","us ne","unhon ne","maine","mein ne"],"hint":null,"context":"Completed verb actor","risk":"protected"}
+{"id":"L0297","lang":"ur-Latn","class":"direction","canonical":"speaker","forms":["maine","main ne","mein ne","mene","mainay"],"hint":null,"context":"Speaker as actor","risk":"protected"}
+{"id":"L0298","lang":"ur-Latn","class":"direction","canonical":"self","forms":["mujhe","mujhay","mjhe","mujh ko","mujhko"],"hint":null,"context":"Speaker as receiver","risk":"protected"}
+{"id":"L0299","lang":"ur-Latn","class":"direction","canonical":"gave","forms":["diye","diye thay","diye the","de diye","diye hain"],"hint":null,"context":"Value given without explicit purpose","risk":"protected"}
+{"id":"L0300","lang":"ur-Latn","class":"direction","canonical":"purchase","forms":["diye","liye","khareeday","khareed liye"],"hint":"expense","context":"Goods or services bought by speaker","risk":"protected"}
+{"id":"L0301","lang":"ur-Latn","class":"direction","canonical":"took","forms":["liye","le liye","liye thay","liye hain"],"hint":null,"context":"Received without clear purpose","risk":"protected"}
+{"id":"L0302","lang":"ur-Latn","class":"direction","canonical":"purpose","forms":["liye","ke liye","k liye","kay liye"],"hint":null,"context":"Purpose phrase rather than taking","risk":"protected"}
+{"id":"L0303","lang":"ur-Latn","class":"direction","canonical":"there","forms":["udhar","udhar hi","udhar se","udhar ja ke"],"hint":null,"context":"Location rather than credit","risk":"protected"}
+{"id":"L0304","lang":"ur-Latn","class":"direction","canonical":"credit","forms":["udhar","udhaar","udhar ke","qarz","karz"],"hint":null,"context":"Credit without actor or direction","risk":"protected"}
+{"id":"L0305","lang":"ur-Latn","class":"direction","canonical":"loan_out","forms":["diye","udhar diye","udhaar diye","qarz diya","karz diya"],"hint":"lent","context":"Speaker gives a new loan","risk":"protected"}
+{"id":"L0306","lang":"ur-Latn","class":"direction","canonical":"loan_in","forms":["liye","udhar liye","udhaar liye","qarz liya","karz liya"],"hint":"borrowed","context":"Speaker takes a new loan","risk":"protected"}
+{"id":"L0307","lang":"ur-Latn","class":"direction","canonical":"lender","forms":["ne","mujhe udhaar diye","mujhe qarz diya"],"hint":"borrowed","context":"Other person lends to speaker","risk":"protected"}
+{"id":"L0308","lang":"ur-Latn","class":"direction","canonical":"borrower","forms":["ne","mujh se udhaar liye","mujhse qarz liya"],"hint":"lent","context":"Other person takes from speaker","risk":"protected"}
+{"id":"L0309","lang":"en","class":"direction","canonical":"sent","forms":["sent","gave","handed over","sent over","paid"],"hint":null,"context":"Movement with unknown purpose","risk":"protected"}
+{"id":"L0310","lang":"en","class":"direction","canonical":"received","forms":["got","received","took","collected"],"hint":null,"context":"Movement with unknown purpose","risk":"protected"}
+{"id":"L0311","lang":"en","class":"direction","canonical":"source","forms":["from","out of","from my","off my"],"hint":null,"context":"Movement with unknown purpose","risk":"protected"}
+{"id":"L0312","lang":"en","class":"direction","canonical":"recipient","forms":["to","to my","into","into my"],"hint":null,"context":"Movement with unknown purpose","risk":"protected"}
+{"id":"L0313","lang":"en","class":"direction","canonical":"debt","forms":["owe","owes","in debt","debt","due"],"hint":null,"context":"Movement with unknown purpose","risk":"protected"}
+{"id":"L0314","lang":"en","class":"direction","canonical":"lent","forms":["lent","loaned","lent out","gave a loan"],"hint":"lent","context":"New debt owed to speaker","risk":"protected"}
+{"id":"L0315","lang":"en","class":"direction","canonical":"borrowed","forms":["borrowed","took a loan","got a loan","lent me"],"hint":"borrowed","context":"New debt owed by speaker","risk":"protected"}
+{"id":"L0316","lang":"en","class":"direction","canonical":"personal","forms":["covered me","paid for me","paid on my behalf","fronted for me"],"hint":"friend_paid","context":"Another payer and reimbursement due","risk":"protected"}
+{"id":"L0317","lang":"ur-Latn","class":"repayment","canonical":"got_back","forms":["wapas milay","wapis mile","waapis milay","wapas mile"],"hint":"repayment_in","context":"Debtor returns money to speaker","risk":"protected"}
+{"id":"L0318","lang":"ur-Latn","class":"repayment","canonical":"debtor","forms":["wapas diye","lauta diye","chuka diye","qarz utara"],"hint":"repayment_in","context":"Debtor returns money to speaker","risk":"protected"}
+{"id":"L0319","lang":"ur-Latn","class":"repayment","canonical":"recovery","forms":["wasool kiye","vasool kiye","wasool hue","wasooli hui"],"hint":"repayment_in","context":"Debtor returns money to speaker","risk":"protected"}
+{"id":"L0320","lang":"ur-Latn","class":"repayment","canonical":"gave_back","forms":["wapas diye","lauta diye","chuka diye","qarz utara"],"hint":"repayment_out","context":"Speaker returns borrowed money","risk":"protected"}
+{"id":"L0321","lang":"ur-Latn","class":"repayment","canonical":"returned","forms":["wapis kar diye","wapas kiye","lota diye","waapis kar diye"],"hint":"repayment_out","context":"Speaker returns borrowed money","risk":"protected"}
+{"id":"L0322","lang":"ur-Latn","class":"repayment","canonical":"settled","forms":["hisaab chukaya","qarz chukaya","karz utara","udhaar chukaya"],"hint":"repayment_out","context":"Speaker returns borrowed money","risk":"protected"}
+{"id":"L0323","lang":"en","class":"repayment","canonical":"paid_me","forms":["paid me back","repaid me","returned my money","paid back"],"hint":"repayment_in","context":"Debtor pays speaker","risk":"protected"}
+{"id":"L0324","lang":"en","class":"repayment","canonical":"got_back","forms":["got back","received back","collected on the loan"],"hint":"repayment_in","context":"Debtor pays speaker","risk":"protected"}
+{"id":"L0325","lang":"en","class":"repayment","canonical":"paid_back","forms":["paid back","repaid","returned the loan","paid off my debt"],"hint":"repayment_out","context":"Speaker pays creditor","risk":"protected"}
+{"id":"L0326","lang":"en","class":"repayment","canonical":"settle","forms":["settled","settled up","cleared the debt","squared up"],"hint":null,"context":"Identify actor and matching debt","risk":"protected"}
+{"id":"L0327","lang":"en","class":"repayment","canonical":"partial","forms":["part payment","partial payment","instalment","installment"],"hint":null,"context":"Identify actor and matching debt","risk":"protected"}
+{"id":"L0328","lang":"en","class":"repayment","canonical":"full","forms":["in full","fully paid","last installment","final payment"],"hint":null,"context":"Identify actor and matching debt","risk":"protected"}
+{"id":"L0329","lang":"ur-Latn","class":"repayment","canonical":"return","forms":["wapas","wapis","waapis","wapas kiye"],"hint":null,"context":"Identify actor and matching debt","risk":"protected"}
+{"id":"L0330","lang":"ur-Latn","class":"repayment","canonical":"partial","forms":["qist","kist","pehli qist","aadha qarz"],"hint":null,"context":"Identify actor and matching debt","risk":"protected"}
+{"id":"L0331","lang":"ur-Latn","class":"repayment","canonical":"full","forms":["poora qarz","saara udhaar","aakhri qist","sab chuka diya"],"hint":null,"context":"Identify actor and matching debt","risk":"protected"}
+{"id":"L0332","lang":"en","class":"intent","canonical":"spent","forms":["spent","spent on","spent at","paid for"],"hint":"expense","context":"Completed personal cost","risk":"context"}
+{"id":"L0333","lang":"en","class":"intent","canonical":"cost","forms":["cost me","set me back","ran me","charged me"],"hint":"expense","context":"Completed personal cost","risk":"context"}
+{"id":"L0334","lang":"en","class":"intent","canonical":"bought","forms":["bought","purchased","picked up","paid for my"],"hint":"expense","context":"Completed personal cost","risk":"context"}
+{"id":"L0335","lang":"en","class":"intent","canonical":"charged","forms":["debited","deducted","charged","billed me"],"hint":"expense","context":"Completed personal cost","risk":"context"}
+{"id":"L0336","lang":"ur-Latn","class":"intent","canonical":"spent","forms":["kharch kiye","kharch hue","kharcha hua","kharch kar diye"],"hint":"expense","context":"Completed personal purchase","risk":"context"}
+{"id":"L0337","lang":"ur-Latn","class":"intent","canonical":"cost","forms":["lagay","lage","lag gaye","lag gye","lag gae"],"hint":"expense","context":"Completed personal purchase","risk":"context"}
+{"id":"L0338","lang":"ur-Latn","class":"intent","canonical":"bought","forms":["khareeda","khareedi","khareeday","khareed liya"],"hint":"expense","context":"Completed personal purchase","risk":"context"}
+{"id":"L0339","lang":"ur-Latn","class":"intent","canonical":"paid","forms":["bhar diya","ada kiye","paise diye","de aaya"],"hint":"expense","context":"Completed personal purchase","risk":"context"}
+{"id":"L0340","lang":"ur-Latn","class":"intent","canonical":"deduction","forms":["kat gaye","katay","kat gye","kat gaya"],"hint":"expense","context":"Completed personal purchase","risk":"context"}
+{"id":"L0341","lang":"en","class":"intent","canonical":"earned","forms":["earned","made money","got paid","was paid"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0342","lang":"en","class":"intent","canonical":"credited","forms":["credited","credited to","came in","landed in"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0343","lang":"en","class":"intent","canonical":"freelance","forms":["freelance payment","freelance income","freelance earnings","client payment"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0344","lang":"en","class":"intent","canonical":"commission","forms":["commission","sales commission","commission received"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0345","lang":"en","class":"intent","canonical":"bonus","forms":["bonus","annual bonus","performance bonus","cash bonus"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0346","lang":"ur-Latn","class":"intent","canonical":"earned","forms":["kamaye","kamai hui","kama liye","kamayi"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0347","lang":"ur-Latn","class":"intent","canonical":"received","forms":["milay","mile","mil gaye","aa gaye","milay hain"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0348","lang":"ur-Latn","class":"intent","canonical":"reward","forms":["inaam","inaam mila","inaami raqam"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0349","lang":"mixed","class":"intent","canonical":"credited","forms":["credit hui","credit hua","credit ho gayi","receive hue"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0350","lang":"mixed","class":"intent","canonical":"client","forms":["client se aaye","client ne bheje","client ki payment aayi"],"hint":"income","context":"Earnings paid to speaker","risk":"context"}
+{"id":"L0351","lang":"en","class":"intent","canonical":"moved","forms":["moved","transferred","shifted","moved funds"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0352","lang":"en","class":"intent","canonical":"internal","forms":["self transfer","own account transfer","between my accounts"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0353","lang":"en","class":"intent","canonical":"wallet","forms":["topped up","wallet top up","added to my wallet","loaded my wallet"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0354","lang":"en","class":"intent","canonical":"withdrawal","forms":["withdrew","cash withdrawal","withdrew cash","atm withdrawal"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0355","lang":"en","class":"intent","canonical":"cashout","forms":["cash out","cashed out","took out cash","got cash out"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0356","lang":"en","class":"intent","canonical":"deposit","forms":["cash deposit","deposited cash","paid cash into"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0357","lang":"ur-Latn","class":"intent","canonical":"sent","forms":["bheje","bhejay","bhej diye","bhej diye thay"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0358","lang":"ur-Latn","class":"intent","canonical":"deposit","forms":["jama kiye","jama karaye","daal diye","daalay"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0359","lang":"ur-Latn","class":"intent","canonical":"withdrawal","forms":["nikaale","nikale","nikaal liye","nikal liye","naqad nikaale"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0360","lang":"ur-Latn","class":"intent","canonical":"own","forms":["apne khaate mein","apne khatay mein","mere khaate mein"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0361","lang":"mixed","class":"intent","canonical":"transfer","forms":["transfer kiye","transfer kar diye","transfer kia","shift kiye"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0362","lang":"mixed","class":"intent","canonical":"withdrawal","forms":["cash nikala","cash nikaala","cash withdraw kiya","atm se nikale"],"hint":"transfer","context":"Distinct owned endpoints required","risk":"protected"}
+{"id":"L0363","lang":"ur-Latn","class":"intent","canonical":"covered","forms":["meri jagah diye","mere liye diye","mera kharcha uthaya"],"hint":"friend_paid","context":"Other person paid for speaker who owes reimbursement","risk":"protected"}
+{"id":"L0364","lang":"ur-Latn","class":"intent","canonical":"owes","forms":["mujhe lautane hain","mujhe wapas dene hain","mere zimme hain"],"hint":"friend_paid","context":"Other person paid for speaker who owes reimbursement","risk":"protected"}
+{"id":"L0365","lang":"en","class":"split","canonical":"equal","forms":["equal split","split equally","equal shares","split evenly"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0366","lang":"en","class":"split","canonical":"halves","forms":["half each","half and half","fifty fifty","50 50"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0367","lang":"en","class":"split","canonical":"each","forms":["each","per person","a head","per head","apiece"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0368","lang":"en","class":"split","canonical":"total","forms":["total","in total","altogether","whole bill"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0369","lang":"en","class":"split","canonical":"group","forms":["between us","among us","for both of us","for all of us"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0370","lang":"en","class":"split","canonical":"paid","forms":["I paid","I covered","I picked up the bill"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0371","lang":"ur-Latn","class":"split","canonical":"equal","forms":["barabar","barabar barabar","barabar baant lo","barabar hissay"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0372","lang":"ur-Latn","class":"split","canonical":"halves","forms":["aadha aadha","adha adha","aadha mera","aadhi aadhi"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0373","lang":"ur-Latn","class":"split","canonical":"each","forms":["fi kas","fee kas","fi banda","har ek ka","har banday ka"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0374","lang":"ur-Latn","class":"split","canonical":"total","forms":["kul","kul mila ke","sab mila ke","poora hisaab"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0375","lang":"ur-Latn","class":"split","canonical":"group","forms":["hum dono","hum teenon","hum sab","hum donon"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0376","lang":"ur-Latn","class":"split","canonical":"share","forms":["hissa","hissay","hisse","baantna","baant lo"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0377","lang":"mixed","class":"split","canonical":"equal","forms":["equal baant lo","equal rakhna","barabar split karo"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0378","lang":"mixed","class":"split","canonical":"each","forms":["per head tha","each diya","each pay kiye"],"hint":"shared","context":"Speaker paid with named participants","risk":"protected"}
+{"id":"L0379","lang":"ur-Latn","class":"negation","canonical":"no","forms":["nahi","nahin","nhi","nai","naheen","ni"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0380","lang":"ur-Latn","class":"negation","canonical":"never","forms":["kabhi nahi","kabhi bhi nahi","kabhi nhi"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0381","lang":"ur-Latn","class":"negation","canonical":"stop","forms":["mat","mat karo","na karo","rehne do"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0382","lang":"ur-Latn","class":"negation","canonical":"unpaid","forms":["nahi diye","nhi diye","nahi diya","nahi bhara"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0383","lang":"ur-Latn","class":"negation","canonical":"failed","forms":["nahi hua","nhi hua","na hua","ho nahi saka"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0384","lang":"ur-Latn","class":"negation","canonical":"unreceived","forms":["nahi mile","nahi milay","nhi mile","nahi aaye"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0385","lang":"ur-Latn","class":"negation","canonical":"pending","forms":["abhi nahi","abhi tak nahi","abhi baqi hai"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0386","lang":"en","class":"negation","canonical":"no","forms":["no","not","never","nope"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0387","lang":"en","class":"negation","canonical":"did_not","forms":["didn't","did not","didnt"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0388","lang":"en","class":"negation","canonical":"has_not","forms":["hasn't","has not","hasnt","haven't","have not"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0389","lang":"en","class":"negation","canonical":"failed","forms":["failed","declined","didn't go through","rejected"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0390","lang":"en","class":"negation","canonical":"cancel","forms":["cancelled","canceled","called off","abandoned"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0391","lang":"en","class":"negation","canonical":"unpaid","forms":["unpaid","not paid","not yet paid","still pending"],"hint":null,"context":"Scope over action or affected field","risk":"protected"}
+{"id":"L0392","lang":"mixed","class":"negation","canonical":"failure","forms":["fail hua","fail ho gaya","decline hua","reject hua"],"hint":null,"context":"Check action completion","risk":"protected"}
+{"id":"L0393","lang":"mixed","class":"negation","canonical":"cancel","forms":["cancel kar diya","cancel hua","cancel ho gaya"],"hint":null,"context":"Check action completion","risk":"protected"}
+{"id":"L0394","lang":"ur-Latn","class":"filler","canonical":"address","forms":["yaar","yar","yaar suno","bhai","bhai jaan"],"hint":null,"context":"Conversational aside outside names or amounts","risk":"context"}
+{"id":"L0395","lang":"ur-Latn","class":"filler","canonical":"attention","forms":["suno","suno zara","zara sunna","dekho"],"hint":null,"context":"Conversational aside outside names or amounts","risk":"context"}
+{"id":"L0396","lang":"ur-Latn","class":"filler","canonical":"entry","forms":["likh lo","likh lena","yaad rakhna","darj karo"],"hint":null,"context":"Conversational aside outside names or amounts","risk":"context"}
+{"id":"L0397","lang":"ur-Latn","class":"filler","canonical":"ack","forms":["theek hai","theek","acha","achha","haan"],"hint":null,"context":"Conversational aside outside names or amounts","risk":"context"}
+{"id":"L0398","lang":"en","class":"filler","canonical":"polite","forms":["please","pls","plz","kindly"],"hint":null,"context":"Conversational aside","risk":"context"}
+{"id":"L0399","lang":"en","class":"filler","canonical":"entry","forms":["note this","log this","record this","add this"],"hint":null,"context":"Conversational aside","risk":"context"}
+{"id":"L0400","lang":"en","class":"filler","canonical":"aside","forms":["btw","by the way","just saying","fyi"],"hint":null,"context":"Conversational aside","risk":"context"}
+{"id":"L0401","lang":"mixed","class":"filler","canonical":"entry","forms":["note karlo","note karo","save karna","add kardo"],"hint":null,"context":"Conversational aside","risk":"context"}
