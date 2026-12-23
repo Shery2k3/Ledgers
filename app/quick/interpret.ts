@@ -210,6 +210,10 @@ export function interpret(
       (" " + s + " ").indexOf(" " + a.key + " ") -
       (" " + s + " ").indexOf(" " + c.key + " "),
   );
+  if (!ac.length && has(/\bvia [a-z]/))
+    return {
+      error: "Which account? Use an existing account name after “via”.",
+    };
   const merchant = group("merchant")[0];
   const cat = group("category").find((w) => w.hint !== "Other");
   const slots: [string, string][] = [
@@ -346,12 +350,46 @@ export function interpret(
     return { error: "Choose one amount, account and transaction type." };
   let intent: Intent | undefined;
   if (pattern === "unknown" && !hint) return unknown;
-  if (
+  if (together) intent = "shared";
+  else if (
     has(
       /\b(?:divide equally|thirds|half mera|half main|half mine|fi banda|aadha mera|ek tihai|a head|one third each|aadhe mere|baantenge|equal shares|split equally)\b/,
     )
   )
     intent = "shared";
+  else if (
+    repaid &&
+    actor &&
+    from &&
+    takingBack &&
+    !givingBack &&
+    has(/\b(?:i|maine|mene|main ne|mein ne)\b/)
+  )
+    intent = "repayment_in";
+  else if (repaid && actor && !friend && (meSource || meDestination)) {
+    if (meSource === meDestination || (meSource && givingBack && takingBack))
+      return unknown;
+    intent = meSource ? "repayment_out" : "repayment_in";
+  } else if (
+    repaid &&
+    !loan &&
+    actor &&
+    ((takingBack && contains(s, actor + " ko")) ||
+      (givingBack && contains(s, actor + " se")))
+  ) {
+    return { error: "Who paid whom? Say who gave the money back." };
+  } else if (
+    loan &&
+    !repaid &&
+    actor &&
+    ["lent", "loaned", "borrowed"].some((verb) =>
+      s.startsWith(actor + " " + verb + " "),
+    ) &&
+    !meSource &&
+    !meDestination &&
+    !has(/\b(?:lent me|loaned me)\b/)
+  )
+    return { error: "Who received the loan? Say who lent money to whom." };
   else if (loan && !repaid && has(/\b(?:borrowed|took a loan)\b.*\bfrom me\b/))
     intent = "lent";
   else if (
@@ -542,17 +580,27 @@ export function interpret(
       to = accounts.find((a) => normalize(a) === "cash") || "";
       account = ac.find((a) => a.name !== to)?.name || "";
     } else {
-      const reverse =
-        ac[1] &&
+      const sources = ac.filter(({ key }) =>
         [
-          "from " + ac[1].key,
-          "from my " + ac[1].key,
-          "from my own " + ac[1].key,
-          "source mera " + ac[1].key,
-          "source " + ac[1].key,
-          "debited " + ac[1].key,
-          ac[1].key + " se",
-        ].some((t) => contains(s, t));
+          "from " + key,
+          "from my " + key,
+          "from my own " + key,
+          "source mera " + key,
+          "source " + key,
+          "debited " + key,
+          key + " se",
+        ].some((t) => contains(s, t)),
+      );
+      const destinations = ac.filter(({ key }) => contains(s, "to " + key));
+      if (
+        sources.length > 1 ||
+        destinations.length > 1 ||
+        (sources.length && destinations[0] === sources[0])
+      )
+        return { error: "Use one source and one destination account." };
+      const reverse =
+        ac.length === 2 &&
+        (sources.length ? sources[0] === ac[1] : destinations[0] === ac[0]);
       account = ac[reverse ? 1 : 0]?.name;
       to = ac[reverse ? 0 : 1]?.name;
     }

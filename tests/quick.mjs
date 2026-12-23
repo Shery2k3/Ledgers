@@ -62,12 +62,15 @@ try {
   await shot("review");
   await click("Save transaction");
   await page.locator("dialog[open]").waitFor({ state: "hidden" });
+  if (process.env.LEDGERS_TEST_OFFLINE_RELOAD)
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.context().setOffline(true);
+  if (process.env.LEDGERS_TEST_OFFLINE_RELOAD) await page.reload();
   await start("Arsl");
   await query.press("ArrowDown");
   await query.press("Enter");
   assert.equal(await query.inputValue(), "Arsal ");
-  await query.fill("Arsal ne 500 wapis diye");
+  await query.fill("Arsal paid 560 back to me");
   await click("Review transaction");
   await page.getByText("Arsal · Paid you", { exact: true }).waitFor();
   await click("Record payment");

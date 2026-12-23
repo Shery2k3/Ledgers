@@ -240,6 +240,40 @@ test("mixed-language joint meals include Me and every confirmed guest", () => {
     assert.ok(draft(text, book).error, text);
 });
 
+test("repayments use explicit direction and transfers require distinct roles", () => {
+  const book = {
+    ...b,
+    people: { ...b.people, Wasay: true },
+    accounts: { Cash: 0, Card: 0, "HBL Visa": 0, "Naya Pay": 0, JazzCash: 0 },
+    entries: [
+      ...b.entries,
+      { ...entry("Borrowed", "Advance"), debts: { Wasay: -500000 } },
+    ],
+  };
+  for (const [text, intent] of [
+    ["Arsal paid 560 back to me", "repayment_in"],
+    ["maine Arsal se 440 wapis liye", "repayment_in"],
+    ["Wasay ne mujh se 320 wapas liye", "repayment_out"],
+  ])
+    assert.equal(draft(text, book).intent, intent, text);
+  const move = draft("Moved 850 to Cash from Naya Pay", book);
+  assert.deepEqual([move.account, move.to], ["Naya Pay", "Cash"]);
+  const bill = draft("bijli ka bill 12.35k JazzCash se diya", book);
+  assert.deepEqual(
+    [bill.intent, bill.amount, bill.account],
+    ["expense", "12350", "JazzCash"],
+  );
+  for (const text of [
+    "Transferred 700 from HBL Visa from Naya Pay",
+    "sent 400 to Naya Pay to Cash",
+    "tea 250 via Bank Alfalah",
+    "Arsal lent Hira 500",
+    "Arsal ko 380 wapis liye",
+    "Wasay se 480 wapas diye",
+  ])
+    assert.ok(draft(text, book).error, text);
+  assert.equal(suggestions("chai 90 Jaszcash", book)[0].label, "JazzCash");
+});
 
 test("ambiguous, signed and compound amounts stay out of the draft", () => {
   for (const text of [
