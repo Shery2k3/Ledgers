@@ -1,15 +1,15 @@
 import { useRef, useState } from "react";
-import { Download, ArrowDownLeft, ArrowUpRight, Pencil } from "lucide-react";
+import { Download, ChevronDown, Pencil } from "lucide-react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
   type Book,
   type Entry,
-  dues,
+  settlementSummary,
   originalDue,
   signedImport,
   stamp,
-  sum,
+  offsetAmount,
 } from "./ledger";
 import { personHistory, statement } from "./statement";
 
@@ -129,6 +129,7 @@ type PersonProps = {
   entries: Entry[];
   fmt: (n: number) => string;
   day: (s: string) => string;
+  settleAll: () => void;
   pay: (dir: number, id?: string) => void;
   view: (id: string) => void;
   edit: () => void;
@@ -141,18 +142,15 @@ export function Person({
   fmt,
   day,
   pay,
+  settleAll,
   view,
   edit,
   paid,
 }: PersonProps) {
-  const open = dues(book, person);
+  const { open, receive, owe, net } = settlementSummary(book, person);
   const history = personHistory(entries, person);
   const [all, setAll] = useState(!open.length);
   const [limit, setLimit] = useState(40);
-  const [receive, owe] = [1, -1].map((sign) =>
-    sum(open.map((d) => Math.max(0, d.left * sign))),
-  );
-  const net = receive - owe;
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -174,52 +172,59 @@ export function Person({
     <section className="personDetail" ref={root}>
       <div className="card personSummary">
         <div className="row">
-          <small>Net balance</small>
+          <span aria-live="polite">
+            {net > 0
+              ? "They owe you"
+              : net < 0
+                ? "You owe them"
+                : open.length
+                  ? "Even balance"
+                  : "All settled"}
+          </span>
           <button
             className="link"
             onClick={edit}
             aria-label="Edit person"
             title="Edit person"
           >
-            <Pencil size={17} />
+            <Pencil size={16} />
           </button>
         </div>
-        <strong className="netAmount">{fmt(Math.abs(net))}</strong>
-        <span className={net < 0 ? "red" : "green"}>
-          {net > 0
-            ? "They owe you"
-            : net < 0
-              ? "You owe them"
-              : open.length
-                ? "Even after offset"
-                : "All settled"}
-        </span>
-        {open.length > 0 && (
-          <div className="balanceActions">
-            {receive > 0 && (
-              <button onClick={() => pay(1)}>
-                <ArrowDownLeft className="green" />
-                Receive <strong>{fmt(receive)}</strong>
-              </button>
-            )}
-            {owe > 0 && (
-              <button onClick={() => pay(-1)}>
-                <ArrowUpRight className="red" />
-                Pay <strong>{fmt(owe)}</strong>
-              </button>
-            )}
-            {receive > 0 && owe > 0 && (
-              <button className="link" onClick={() => pay(0)}>
-                Offset balances
-              </button>
-            )}
-          </div>
-        )}
-        <div className="personLinks">
-          <button className="link" onClick={paid}>
+        <strong
+          className={"netAmount" + (net > 0 ? " green" : net < 0 ? " red" : "")}
+        >
+          {fmt(Math.abs(net))}
+        </strong>
+        {open.length > 0 ? (
+          <>
+            <button className="primary settleAll" onClick={settleAll}>
+              Settle all
+            </button>
+            <details className="balanceActions">
+              <summary>
+                More options <ChevronDown size={16} />
+              </summary>
+              {receive > 0 && (
+                <button onClick={() => pay(1)}>
+                  Receive <strong>{fmt(receive)}</strong>
+                </button>
+              )}
+              {owe > 0 && (
+                <button onClick={() => pay(-1)}>
+                  Pay <strong>{fmt(owe)}</strong>
+                </button>
+              )}
+              {receive > 0 && owe > 0 && (
+                <button onClick={() => pay(0)}>Offset balances</button>
+              )}
+              <button onClick={paid}>They paid for me</button>
+            </details>
+          </>
+        ) : (
+          <button className="link paidForMe" onClick={paid}>
             They paid for me
           </button>
-        </div>
+        )}
       </div>
       <div className="card personItems">
         <div className="personSwitch">
@@ -237,7 +242,7 @@ export function Person({
                 const n = e.archive
                   ? signedImport(e)
                   : offset
-                    ? sum(Object.values(e.payments!).filter((x) => x > 0))
+                    ? offsetAmount(e)
                     : e.debts[person];
                 return (
                   <button
@@ -286,7 +291,10 @@ export function Person({
                       {fmt(Math.abs(left))}
                       <small>{left > 0 ? "They owe" : "You owe"}</small>
                     </strong>
-                    <button onClick={() => pay(Math.sign(left), e.id)}>
+                    <button
+                      className="link"
+                      onClick={() => pay(Math.sign(left), e.id)}
+                    >
                       Settle
                     </button>
                   </div>

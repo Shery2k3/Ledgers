@@ -36,9 +36,15 @@ try {
   await fill("Name", "Renamed");
   await click("Save");
   await page.getByRole("heading", { name: "Renamed" }).waitFor();
-  await click("Settle");
-  await click("Record payment");
+  await click("Settle all");
+  await page.locator("dialog").getByText(/^You pay Rs 55$/).waitFor();
+  await click("Confirm settlement");
   await page.getByText("All settled").waitFor();
+  assert.equal(await page.locator(".netAmount").innerText(), "Rs 0");
+  assert.equal(
+    await page.getByRole("button", { name: "Settle all" }).count(),
+    0,
+  );
   await click("← People");
   await click("Add person");
   await fill("Name", "Unused");

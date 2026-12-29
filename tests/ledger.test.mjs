@@ -8,11 +8,35 @@ import {
   entry,
   dues,
   settle,
+  settleAll,
   split,
   parse,
   formatMoney,
   balance,
 } from "../app/ledger.ts";
+test("settle all closes only this person's remaining shares and books only the net", () => {
+  for (const owed of [0, 100, 301, 500]) {
+    const meal = bill(
+      { ...entry("Shared", "Lunch"), account: "Cash" },
+      { Me: 500, A: 500, B: 500 },
+      "Me",
+    );
+    const b = { ...initial, entries: [meal] };
+    b.entries.push(settle(b, "A", 199, "Cash", [meal.id]));
+    if (owed)
+      b.entries.push(bill(entry("Friend paid", "Dinner"), { Me: owed }, "A"));
+    const net = 301 - owed;
+    const next = settleAll(b, "A", net ? "Cash" : "", meal.date);
+    assert.deepEqual(dues(next, "A"), []);
+    assert.deepEqual(dues(next, "B"), dues(b, "B"));
+    assert.equal(balance(next, "Cash") - balance(b, "Cash"), net);
+    assert.deepEqual(
+      next.entries.slice(b.entries.length).map((e) => e.cash),
+      [...(owed ? [0] : []), ...(net ? [net] : [])],
+    );
+    assert.throws(() => settleAll(next, "A", "Cash", meal.date));
+  }
+});
 test("rounds in paisa, rejects overprecision", () => {
   assert.deepEqual(split(100, ["Me", "A", "B"], "Equal", {}), {
     Me: 34,

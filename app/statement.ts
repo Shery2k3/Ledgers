@@ -3,6 +3,7 @@ import {
   type Entry,
   dues,
   name,
+  offsetAmount,
   signedImport,
   sum,
 } from "./ledger.ts";
@@ -106,7 +107,7 @@ export function statement(
               date: e.date,
               title: "Offset",
               detail: "Both balances reduced",
-              amount: sum(Object.values(e.payments).filter((x) => x > 0)),
+              amount: offsetAmount(e),
             };
           return {
             date: e.date,

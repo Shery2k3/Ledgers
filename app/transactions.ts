@@ -1,5 +1,11 @@
 import Papa from "papaparse";
-import { type Entry, sum, signedImport, transferred } from "./ledger.ts";
+import {
+  type Entry,
+  sum,
+  signedImport,
+  transferred,
+  offsetAmount,
+} from "./ledger.ts";
 
 export type Filters = {
   from: string;
@@ -39,7 +45,7 @@ export function transactions(entries: Entry[], filters: Filters) {
         : e.cash;
       const debt = sum(Object.values(e.debts));
       const amount = offset
-        ? sum(Object.values(e.payments ?? {}).filter((x) => x > 0))
+        ? offsetAmount(e)
         : transfer
           ? transferred(e)
           : e.source

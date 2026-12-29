@@ -225,6 +225,61 @@ export function dues(b: Book, p: string) {
     .filter((d) => d.left)
     .sort((a, b) => a.e.date.localeCompare(b.e.date));
 }
+export function settlementSummary(b: Book, p: string) {
+  const open = dues(b, p);
+  const receive = sum(open.map(({ left }) => Math.max(0, left)));
+  const owe = sum(open.map(({ left }) => Math.max(0, -left)));
+  return {
+    open,
+    receive,
+    owe,
+    net: receive - owe,
+    offset: Math.min(receive, owe),
+  };
+}
+
+export function position(b: Book) {
+  const cash = sum(Object.keys(b.accounts).map((a) => balance(b, a)));
+  let owed = 0,
+    owe = 0;
+  for (const p of Object.keys(b.people)) {
+    const { receive, owe: payable } = settlementSummary(b, p);
+    owed += receive;
+    owe += payable;
+  }
+  return { cash, owed, owe, net: cash + owed - owe };
+}
+
+// Both sides of an offset are equal. Count only one side of the cancellation.
+export function offsetAmount(e: Entry) {
+  return sum(Object.values(e.payments ?? {}).filter((n) => n > 0));
+}
+
+export function activityAmount(e: Entry) {
+  if (e.kind === "Offset") return offsetAmount(e);
+  if (e.source) return signedImport(e);
+  return e.cash || -e.spend || sum(Object.values(e.debts));
+}
+
+export function settleAll(
+  b: Book,
+  p: string,
+  account: string,
+  date: string,
+): Book {
+  const { open, net, offset } = settlementSummary(b, p);
+  if (!open.length) throw Error("No outstanding items.");
+  if (net && !Object.hasOwn(b.accounts, account))
+    throw Error("Choose an account.");
+  const ids = open.map(({ e }) => e.id);
+  const next = { ...b, entries: [...b.entries] };
+  // Allocate the repayment against the remainder after cancelling mutual debts.
+  if (offset)
+    next.entries.push({ ...settle(next, p, offset, "", ids, true), date });
+  if (net) next.entries.push({ ...settle(next, p, net, account, ids), date });
+  return next;
+}
+
 export function settle(
   b: Book,
   p: string,
@@ -242,10 +297,12 @@ export function settle(
         : "You paid " + p,
   );
   const payments: Record<string, number> = {};
+  const selected = new Set(ids);
+  const open = dues(b, p);
   for (const target of offset ? [amount, -amount] : [amount]) {
     let remaining = target;
-    for (const { e: debt, left } of dues(b, p)) {
-      if (!remaining || left * target <= 0 || !ids.includes(debt.id)) continue;
+    for (const { e: debt, left } of open) {
+      if (!remaining || left * target <= 0 || !selected.has(debt.id)) continue;
       const n =
         Math.sign(target) * Math.min(Math.abs(remaining), Math.abs(left));
       payments[debt.id] = n;

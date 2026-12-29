@@ -8,39 +8,56 @@
 .heading:has(+ .personDetail) h1 {
   max-width: 100%;
 }
-.personSummary {
-  background:
-    radial-gradient(ellipse at top right, #183931, transparent 76%), #161c24;
+.personSummary .row {
+  color: var(--muted);
+  font-size: 15px;
 }
 .netAmount {
   display: block;
-  font-size: clamp(28px, 3vw, 38px);
-  letter-spacing: -0.03em;
-  margin: 4px 0;
+  font-size: clamp(30px, 3vw, 38px);
+  letter-spacing: -0.035em;
+  margin: 2px 0 20px;
 }
-.balanceActions,
+.settleAll {
+  width: 100%;
+}
+.balanceActions summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 14px 0 4px;
+  font-size: 14px;
+}
+.balanceActions summary::-webkit-details-marker {
+  display: none;
+}
+.balanceActions[open] svg {
+  transform: rotate(180deg);
+}
+.balanceActions button {
+  width: 100%;
+  justify-content: space-between;
+  background: transparent;
+  padding: 12px 0;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+}
+.balanceActions button:first-of-type {
+  margin-top: 12px;
+}
+.balanceActions summary:hover,
+.balanceActions button:hover {
+  color: var(--mint);
+}
+.personSummary .paidForMe {
+  padding-inline: 0;
+}
 .statementOptions {
   display: grid;
   gap: 10px;
-}
-.balanceActions {
-  margin-top: 22px;
-}
-.balanceActions button strong {
-  margin-left: auto;
-  text-align: right;
-}
-.personLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-  margin-top: 18px;
-}
-.personLinks .link {
-  padding: 6px 0;
-  color: #ccd6e2;
 }
 .personSwitch {
   display: flex;
@@ -63,7 +80,7 @@
   padding-bottom: 4px;
 }
 .personList .line > button {
-  padding: 9px 14px;
+  padding: 12px 0 12px 10px;
 }
 .personEmpty {
   padding: 26px 0 8px;
@@ -99,18 +116,11 @@
   .personItems {
     padding: 18px;
   }
-  .balanceActions {
-    margin-top: 16px;
-  }
-  .personLinks {
-    margin-top: 14px;
-    padding-top: 8px;
-  }
   .personList .line {
     gap: 9px;
   }
   .personList .line > button {
-    padding: 10px;
+    padding: 12px 0 12px 6px;
     font-size: 13px;
   }
   .personList .line > strong {

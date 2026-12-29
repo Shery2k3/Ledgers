@@ -28,6 +28,10 @@ import {
   sum,
   dues,
   settle,
+  settleAll,
+  settlementSummary,
+  balance,
+  offsetAmount,
   checkAllocations,
   formatMoney,
   defaultAccount,
@@ -646,6 +650,79 @@ function TransferSummary({
     return null;
   }
 }
+export function SettleAll({
+  b,
+  save,
+  p,
+  hidden,
+}: Props & { p: string; hidden: boolean }) {
+  const { accounts, money } = useChoices();
+  const [account, setAccount] = useState(accounts[0]);
+  const [date, setDate] = useState(() => stamp());
+  const [error, setError] = useState("");
+  const { open, offset, net } = settlementSummary(b, p);
+  const before = balance(b, account);
+  const exact = (n: number) => (n % 100 ? formatMoney(n, true) : money(n));
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        try {
+          save(settleAll(b, p, account, date));
+        } catch (e) {
+          setError(String(e));
+        }
+      }}
+    >
+      <div>
+        <h3>{p}</h3>
+        <small>
+          {open.length} outstanding {open.length === 1 ? "item" : "items"} ·
+          Debt after settlement {exact(0)}
+        </small>
+      </div>
+      {offset > 0 && (
+        <div className="row">
+          Cancel from each side <strong>{exact(offset)}</strong>
+        </div>
+      )}
+      {net ? (
+        <>
+          <div className="row">
+            {net > 0 ? "You receive" : "You pay"}{" "}
+            <strong>{exact(Math.abs(net))}</strong>
+          </div>
+          <Select
+            label="Account"
+            value={account}
+            set={setAccount}
+            items={accounts}
+          />
+          <small>
+            {!hidden && (
+              <>
+                {account} balance {exact(before)} → {exact(before + net)}.{" "}
+              </>
+            )}
+            Net position stays the same.
+          </small>
+        </>
+      ) : (
+        <small>No payment needed. Account balances stay the same.</small>
+      )}
+      <When value={date} change={setDate} />
+      {error && (
+        <small role="alert" className="red">
+          {error}
+        </small>
+      )}
+      <button className="primary" disabled={!open.length}>
+        Confirm settlement
+      </button>
+    </form>
+  );
+}
+
 export function Payment({
   b,
   save,
@@ -683,10 +760,7 @@ export function Payment({
         ),
       ),
     );
-  const original = old
-    ? Math.abs(old.cash) ||
-      sum(Object.values(old.payments!).filter((n) => n > 0))
-    : max(ids);
+  const original = old ? Math.abs(old.cash) || offsetAmount(old) : max(ids);
   const [value, V] = useState(draft?.amount || String(original / 100));
   let rest = 0;
   try {

@@ -59,6 +59,9 @@ import {
   initial,
   normalizeImports,
   signedImport,
+  activityAmount,
+  settlementSummary,
+  position,
   balance,
   sum,
   dues,
@@ -69,7 +72,7 @@ import {
   transferred,
   formatMoney,
 } from "./ledger";
-import { Add, Payment } from "./forms";
+import { Add, Payment, SettleAll } from "./forms";
 import { Importer } from "./import";
 import { Backups, useInstall } from "./device";
 const tabs = ["Overview", "Activity", "People", "Accounts", "Analytics"];
@@ -199,14 +202,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     );
   const accounts = choices.accounts,
     people = Object.keys(b.people);
-  const totals = (p: string) => {
-    const list = dues(b, p);
-    return [1, -1].map((sign) =>
-      sum(list.filter((d) => d.left * sign > 0).map((d) => Math.abs(d.left))),
-    );
-  };
-  const [owed, owe] = [0, 1].map((i) => sum(people.map((p) => totals(p)[i])));
-  const cash = sum(accounts.map((a) => balance(b, a)));
+  const { cash, owed, owe, net } = position(b);
   const entries = [...b.entries]
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -221,6 +217,12 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
   }
   const locked = entries.some((e) => e.payments?.[id]);
   const fmt = (n: number) => (hidden ? "••••" : money(n));
+  const activityMoney = (e: Entry, absolute = false) => {
+    const amount = activityAmount(e);
+    if (e.kind === "Offset" && amount % 100 && !hidden)
+      return formatMoney(amount, true);
+    return fmt(absolute || e.kind === "Friend paid" ? Math.abs(amount) : amount);
+  };
   function go(i: number, p = "") {
     setScope("All");
     setLimit(40);
@@ -323,15 +325,16 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
   function activity(list: Entry[]) {
     return list.length ? (
       list.map((e) => {
+        const offset = e.kind === "Offset";
+        const covered = e.kind === "Friend paid";
         const Icon =
-          e.kind === "Transfer"
+          e.kind === "Transfer" || offset
             ? ArrowLeftRight
             : e.cash > 0
               ? ArrowDownLeft
               : ReceiptText;
-        const amount = e.source
-          ? signedImport(e)
-          : e.cash || -e.spend || sum(Object.values(e.debts));
+        const amount = activityAmount(e);
+        const positive = amount > 0 && !offset;
         return (
           <button
             className="line"
@@ -344,7 +347,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
             {e.category ? (
               <Badge book={b} category={e.category} />
             ) : (
-              <i className={amount > 0 ? "mint" : ""}>
+              <i className={positive ? "mint" : ""}>
                 <Icon />
               </i>
             )}
@@ -354,19 +357,25 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 {day(e.date)} ·{" "}
                 {e.archive
                   ? (e.historyAccount ?? e.source?.[4])
-                  : e.kind === "Transfer" && e.spend
-                    ? "Transfer incl. fee"
-                    : e.category || e.kind}
+                  : offset
+                    ? "Mutual debts"
+                    : e.kind === "Transfer" && e.spend
+                      ? "Transfer incl. fee"
+                      : e.category || e.kind}
               </small>
             </div>
-            <strong className={e.archive ? "muted" : amount > 0 ? "green" : ""}>
-              {fmt(amount)}
+            <strong className={e.archive ? "muted" : positive ? "green" : ""}>
+              {activityMoney(e)}
               <small>
                 {e.archive
                   ? "Archived"
-                  : e.kind === "Shared"
-                    ? "Mine " + fmt(e.spend)
-                    : e.account || e.kind}
+                  : offset
+                    ? "No cash moved"
+                    : covered
+                      ? Object.keys(e.debts)[0] + " paid"
+                      : e.kind === "Shared"
+                        ? "Mine " + fmt(e.spend)
+                        : e.account || e.kind}
               </small>
             </strong>
           </button>
@@ -392,13 +401,13 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
     return (
       <>
         {shown.map((p) => {
-          const [a, c] = totals(p);
+          const { receive: a, owe: c, open } = settlementSummary(b, p);
           return (
             <button className="line" key={p} onClick={() => go(2, p)}>
               <i className="mint">{p[0].toUpperCase()}</i>
               <div>
                 {p}
-                <small>{dues(b, p).length} outstanding</small>
+                <small>{open.length} outstanding</small>
               </div>
               <strong className={a < c ? "red" : "green"}>
                 {a === c ? (a ? "Even" : "Settled") : fmt(a - c)}
@@ -587,7 +596,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                   </button>
                 </div>
                 <h2>{fmt(cash)}</h2>
-                <small>Net position · {fmt(cash + owed - owe)}</small>
+                <small>Net position · {fmt(net)}</small>
                 <div className="metrics">
                   {["Owed to you", "You owe"].map((x, i) => (
                     <button key={x} onClick={() => go(2)}>
@@ -739,13 +748,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                   [
                     e.title,
                     e.historyAccount,
-                    fmt(
-                      Math.abs(
-                        e.source
-                          ? signedImport(e)
-                          : e.cash || e.spend || sum(Object.values(e.debts)),
-                      ),
-                    ).replaceAll(",", ""),
+                    activityMoney(e, true).replaceAll(",", ""),
                     e.category,
                     e.date,
                     e.account,
@@ -853,6 +856,7 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
               fmt={fmt}
               day={day}
               pay={pay}
+              settleAll={() => M("Settle all")}
               view={(key) => {
                 I(key);
                 M("Transaction");
@@ -1044,6 +1048,9 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
         {modal === "Quick Add" && (
           <QuickAdd {...props} owner={vault.user?.id} manual={() => add()} />
         )}
+        {modal === "Settle all" && (
+          <SettleAll {...props} p={friend} hidden={hidden} />
+        )}
         {modal === "Settle up" && (
           <Payment {...props} p={friend} id={id} dir={dir} />
         )}
@@ -1095,12 +1102,18 @@ function Ledger({ vault, leave }: { vault: Vault; leave: () => void }) {
                 </div>
               )
             )}
-            <div>
-              Personal spend {money(item.spend)} · Income {money(item.income)}
-            </div>
+            {item.kind === "Offset" ? (
+              <div>
+                Both debts fell by {activityMoney(item)}. No cash moved.
+              </div>
+            ) : (
+              <div>
+                Personal spend {money(item.spend)} · Income {money(item.income)}
+              </div>
+            )}
             {Object.entries(item.debts).map(([p, n]) => (
               <button key={p} onClick={() => go(2, p)}>
-                {p} {money(n)}
+                {p} {item.kind !== "Offset" && money(n)}
               </button>
             ))}
             {Object.entries(item.payments || {}).map(([key, n]) => (
