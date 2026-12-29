@@ -1,5 +1,19 @@
 [
   {
+    "version": "2.2.1",
+    "date": "2026-12-29",
+    "changes": [
+      {
+        "title": "Settle all",
+        "detail": "Open a person in People and choose Settle all. Review how much you’ll pay or receive and your account balance before confirming."
+      },
+      {
+        "title": "UI enhancements",
+        "detail": "The person page puts the balance first. Recent activity shows who paid and how much debt was cancelled without cash changing hands."
+      }
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-23",
     "changes": [
